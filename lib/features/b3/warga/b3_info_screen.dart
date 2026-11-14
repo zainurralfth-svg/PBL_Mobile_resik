@@ -9,12 +9,11 @@ import '../../home/laporan_screen.dart';
 import '../../home/riwayat_penarikan_screen.dart';
 import '../../home/riwayat_setor_screen.dart';
 import 'b3_form_screen.dart';
-import 'b3_riwayat_screen.dart';
 
 // Warna mengikuti desain Sampah B3 (W2 / W3)
-const Color _hijauTua = Color(0xFF2E7D32);
-const Color _krem = Color(0xFFFAF4DC);
-const Color _hijauChip = Color(0xFFEAE4BE);
+const Color _hijauTua = Color(0xFF2B6A1F);
+const Color _krem = Color(0xFFFAF4DB);
+const Color _hijauChip = Color(0xFFE8EBC9);
 const Color _hijauBadge = Color(0xFFCDE8C0);
 
 /// Layar "Sampah B3" untuk warga.
@@ -93,19 +92,12 @@ class _B3InfoScreenState extends State<B3InfoScreen> {
           style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
         ),
       ),
-      body: Column(
-        children: [
-          const B3TabSwitch(riwayatAktif: false),
-          Expanded(
-            child: RefreshIndicator(
-              color: _hijauTua,
-              onRefresh: _muat,
-              child: _buildBody(),
-            ),
-          ),
-        ],
+      body: RefreshIndicator(
+        color: _hijauTua,
+        onRefresh: _muat,
+        child: _buildBody(),
       ),
-      bottomNavigationBar: const B3BottomBar(),
+      bottomNavigationBar: _bottomBar(),
     );
   }
 
@@ -149,14 +141,7 @@ class _B3InfoScreenState extends State<B3InfoScreen> {
       children: [
         if (periode != null) _kartuPeriode(periode) else _kartuKosong(),
         const SizedBox(height: 20),
-        _judulSeksi(
-          'Pendaftaran Saya',
-          'Lihat Semua',
-          () => Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const B3RiwayatScreen()),
-          ),
-        ),
+        _judulSeksi('Pendaftaran Saya', 'Lihat Semua', () => _segera('Riwayat B3')),
         const SizedBox(height: 8),
         if (_pendaftaran.isEmpty)
           _kartuPutih(
@@ -279,11 +264,12 @@ class _B3InfoScreenState extends State<B3InfoScreen> {
                         context,
                         MaterialPageRoute(
                           builder: (_) => B3FormScreen(
+                            idPeriode: p.id,
                             periodeLabel: '${p.judul} · Rute Kec. ${p.kecamatan}',
                             tanggalJemput: formatTanggalHari(p.tglJemput),
                             desaOptions: p.desa,
-                            beratMin: p.beratMin.toDouble(),
-                            beratMax: p.beratMax.toDouble(),
+                            beratMin: p.beratMin,
+                            beratMax: p.beratMax,
                           ),
                         ),
                       )
@@ -530,150 +516,11 @@ class _B3InfoScreenState extends State<B3InfoScreen> {
     );
   }
 
-  // ---------- Komponen umum ----------
+  // ---------- Bar bawah: bubble B3 / Setor / Penarikan + navigasi ----------
+  // Sama dengan bar bawah di layar Riwayat Setor dan Riwayat Penarikan,
+  // supaya ketiga layar Bank Sampah terasa satu kelompok.
 
-  Widget _kartuPutih({required Widget child}) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: child,
-    );
-  }
-
-  Widget _badge(String status) {
-    Color bg;
-    Color fg;
-    switch (status) {
-      case 'Dibuka':
-      case 'Diverifikasi':
-        bg = _hijauBadge;
-        fg = _hijauTua;
-        break;
-      case 'Dijadwalkan':
-        bg = const Color(0xFFD6E4F7);
-        fg = const Color(0xFF2D5BA3);
-        break;
-      case 'Menunggu verifikasi':
-        bg = const Color(0xFFFFF3CD);
-        fg = const Color(0xFF7A5B00);
-        break;
-      case 'Tidak sesuai':
-      case 'Tidak ada di tempat':
-        bg = const Color(0xFFFDECEA);
-        fg = const Color(0xFFB71C1C);
-        break;
-      default:
-        bg = const Color(0xFFEEEEEE);
-        fg = Colors.black54;
-    }
-
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        status,
-        style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w600),
-      ),
-    );
-  }
-}
-
-// =====================================================================
-// Komponen bersama layar B3 (dipakai layar Daftar dan layar Riwayat)
-// =====================================================================
-
-/// Pilihan "Daftar | Riwayat" di bagian B3. Yang aktif diberi garis bawah.
-/// Berpindah memakai pushReplacement supaya tumpukan layar tidak bertambah.
-class B3TabSwitch extends StatelessWidget {
-  final bool riwayatAktif;
-  final Color warna;
-
-  const B3TabSwitch({
-    super.key,
-    required this.riwayatAktif,
-    this.warna = _hijauTua,
-  });
-
-  void _buka(BuildContext context, Widget layar) {
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(builder: (_) => layar),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      color: warna,
-      child: Row(
-        children: [
-          _tab(
-            'Daftar',
-            !riwayatAktif,
-            riwayatAktif ? () => _buka(context, const B3InfoScreen()) : null,
-          ),
-          _tab(
-            'Riwayat',
-            riwayatAktif,
-            riwayatAktif ? null : () => _buka(context, const B3RiwayatScreen()),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _tab(String label, bool aktif, VoidCallback? onTap) {
-    return Expanded(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: aktif ? Colors.white : Colors.transparent,
-                width: 3,
-              ),
-            ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: aktif ? Colors.white : Colors.white70,
-              fontWeight: aktif ? FontWeight.bold : FontWeight.w500,
-              fontSize: 15,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Bar bawah Bank Sampah: bubble B3 / Setor / Penarikan + navigasi utama.
-/// Sama dengan bar di layar Riwayat Setor dan Riwayat Penarikan.
-class B3BottomBar extends StatelessWidget {
-  const B3BottomBar({super.key});
-
-  @override
-  Widget build(BuildContext context) {
+  Widget _bottomBar() {
     return Container(
       color: Colors.white,
       child: SafeArea(
@@ -719,7 +566,7 @@ class B3BottomBar extends StatelessWidget {
                 ],
               ),
             ),
-            _nav(context),
+            _nav(),
           ],
         ),
       ),
@@ -781,7 +628,7 @@ class B3BottomBar extends StatelessWidget {
     );
   }
 
-  Widget _nav(BuildContext context) {
+  Widget _nav() {
     const items = [
       (Icons.home_outlined, Icons.home, 'Home'),
       (Icons.assignment_outlined, Icons.assignment, 'Laporan'),
@@ -856,6 +703,67 @@ class B3BottomBar extends StatelessWidget {
             ),
           );
         }),
+      ),
+    );
+  }
+
+  // ---------- Komponen umum ----------
+
+  Widget _kartuPutih({required Widget child}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.06),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: child,
+    );
+  }
+
+  Widget _badge(String status) {
+    Color bg;
+    Color fg;
+    switch (status) {
+      case 'Dibuka':
+      case 'Diverifikasi':
+        bg = _hijauBadge;
+        fg = _hijauTua;
+        break;
+      case 'Dijadwalkan':
+        bg = const Color(0xFFD6E4F7);
+        fg = const Color(0xFF2D5BA3);
+        break;
+      case 'Menunggu verifikasi':
+        bg = const Color(0xFFFFF3CD);
+        fg = const Color(0xFF7A5B00);
+        break;
+      case 'Tidak sesuai':
+      case 'Tidak ada di tempat':
+        bg = const Color(0xFFFDECEA);
+        fg = const Color(0xFFB71C1C);
+        break;
+      default:
+        bg = const Color(0xFFEEEEEE);
+        fg = Colors.black54;
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(10),
+      ),
+      child: Text(
+        status,
+        style: TextStyle(color: fg, fontSize: 11, fontWeight: FontWeight.w600),
       ),
     );
   }

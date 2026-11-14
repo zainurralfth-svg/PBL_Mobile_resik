@@ -76,6 +76,37 @@ class B3Service {
         .toList();
   }
 
+  /// Kirim pendaftaran B3 baru. Mengembalikan data dari server
+  /// (id_pendaftaran, status, ...).
+  static Future<Map<String, dynamic>> daftar({
+    required String userId,
+    required String tipe,
+    int? idPeriode,
+    required List<String> jenis,
+    required double beratKg,
+    required String desa,
+    required String alamat,
+    String keterangan = '',
+  }) async {
+    if (useDummyPendaftaran) {
+      await Future.delayed(const Duration(milliseconds: 800));
+      return {'id_pendaftaran': 21, 'status': 'Terdaftar'};
+    }
+
+    final body = await _post(Uri.parse('${ApiConfig.baseUrl}/b3/pendaftaran'), {
+      'user_id': userId,
+      'tipe': tipe,
+      'id_periode': idPeriode,
+      'jenis': jenis,
+      'estimasi_kg': beratKg,
+      'desa': desa,
+      'alamat': alamat,
+      'keterangan': keterangan,
+    });
+    final data = body['data'];
+    return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
+  }
+
   // ---------- helper ----------
 
   static Future<Map<String, dynamic>> _get(Uri uri) async {
@@ -94,6 +125,35 @@ class B3Service {
     }
 
     if (response.statusCode != 200 || body['success'] == false) {
+      throw Exception(
+        (body['message'] ?? 'Terjadi kesalahan (kode ${response.statusCode}).')
+            .toString(),
+      );
+    }
+    return body;
+  }
+
+  static Future<Map<String, dynamic>> _post(
+    Uri uri,
+    Map<String, dynamic> payload,
+  ) async {
+    final response = await http
+        .post(uri, headers: ApiConfig.headers, body: jsonEncode(payload))
+        .timeout(const Duration(seconds: 15));
+
+    Map<String, dynamic> body;
+    try {
+      body = jsonDecode(response.body) as Map<String, dynamic>;
+    } on FormatException {
+      // Server membalas HTML (misalnya error 500), bukan JSON.
+      throw Exception(
+        'Server mengirim respons tak terduga (kode ${response.statusCode}).',
+      );
+    }
+
+    // POST yang berhasil bisa membalas 200 atau 201 (Created).
+    final ok = response.statusCode == 200 || response.statusCode == 201;
+    if (!ok || body['success'] == false) {
       throw Exception(
         (body['message'] ?? 'Terjadi kesalahan (kode ${response.statusCode}).')
             .toString(),
