@@ -11,8 +11,7 @@ import 'b3_konfirmasi_screen.dart';
 
 /// Data isian form. Dioper ke W5 supaya ringkasannya sama dengan isian.
 class B3FormData {
-  /// id periode dari W2 (`p.id`). Null kalau form dibuka sendiri (mode contoh).
-  final int? idPeriode;
+  final int idPeriode;
   final String periodeLabel;
   final String tanggalJemput;
   final List<String> jenis;
@@ -22,7 +21,7 @@ class B3FormData {
   final String keterangan;
 
   const B3FormData({
-    this.idPeriode,
+    this.idPeriode = 0,
     this.periodeLabel = 'Oktober 2026 · Rute Kec. Bogor',
     this.tanggalJemput = 'Kamis, 29 Okt 2026',
     this.jenis = const ['Baterai', 'Lampu'],
@@ -37,8 +36,7 @@ class B3FormData {
 }
 
 class B3FormScreen extends StatefulWidget {
-  /// id periode dari W2 (`p.id`).
-  final int? idPeriode;
+  final int idPeriode;
   final String periodeLabel;
   final String tanggalJemput;
 
@@ -52,7 +50,7 @@ class B3FormScreen extends StatefulWidget {
 
   const B3FormScreen({
     super.key,
-    this.idPeriode,
+    this.idPeriode = 0,
     this.periodeLabel = 'Periode Oktober 2026 · Rute Kec. Bogor',
     this.tanggalJemput = 'Kamis, 29 Okt 2026',
     this.desaOptions,

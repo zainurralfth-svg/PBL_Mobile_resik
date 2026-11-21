@@ -1,15 +1,9 @@
 // lib/features/b3/warga/b3_konfirmasi_screen.dart
 //
-// W5 · Konfirmasi Pendaftaran B3 (warga).
-// Tombol "Kirim Pendaftaran" memanggil B3Service.daftar() (ikut saklar
-// B3Service.useDummyPendaftaran: true = data contoh, false = API asli).
+// W5 · Konfirmasi Pendaftaran B3 (warga). Tombol kirim memanggil B3Service.daftar.
 // Alur: W4 Form -> [W5 Konfirmasi] -> W6 Terkirim
 
-import 'dart:async';
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../services/b3_service.dart';
 import 'b3_form_screen.dart' show B3FormData;
@@ -26,6 +20,9 @@ class B3KonfirmasiScreen extends StatefulWidget {
 }
 
 class _B3KonfirmasiScreenState extends State<B3KonfirmasiScreen> {
+  B3FormData get data => widget.data;
+  bool _loading = false;
+
   static const _green = Color(0xFF2E7D32);
   static const _greenDark = Color(0xFF1B5E20);
   static const _cream = Color(0xFFFAF4DC);
@@ -34,33 +31,11 @@ class _B3KonfirmasiScreenState extends State<B3KonfirmasiScreen> {
   static const _warnBg = Color(0xFFF6EBC4);
   static const _warnFg = Color(0xFF7A5B00);
 
-  bool _submitting = false;
-
-  B3FormData get data => widget.data;
-
-  Future<void> _kirim() async {
-    if (_submitting) return;
-    setState(() => _submitting = true);
-
+  Future<void> _kirim(BuildContext context) async {
+    if (_loading) return;
+    setState(() => _loading = true);
     try {
-      // Identitas warga: sama seperti yang dibaca W2 (b3_info_screen).
-      final prefs = await SharedPreferences.getInstance();
-      final user =
-          jsonDecode(prefs.getString('user_data') ?? '{}')
-              as Map<String, dynamic>;
-      final userId = (user['id_masyarakat'] ?? user['id_pns'] ?? '')
-          .toString();
-      final tipe = (user['tipe'] ?? prefs.getString('user_type') ?? '')
-          .toString();
-
-      if (userId.isEmpty) {
-        _showError('Sesi login tidak ditemukan. Silakan login ulang.');
-        return;
-      }
-
       final hasil = await B3Service.daftar(
-        userId: userId,
-        tipe: tipe,
         idPeriode: data.idPeriode,
         jenis: data.jenis,
         beratKg: data.beratKg,
@@ -68,44 +43,27 @@ class _B3KonfirmasiScreenState extends State<B3KonfirmasiScreen> {
         alamat: data.alamat,
         keterangan: data.keterangan,
       );
-
-      // Kontrak backend memakai `id_pendaftaran` (lihat b3_model.dart).
-      final id = hasil['id_pendaftaran'] ?? hasil['id'];
-      final noPendaftaran =
-          (hasil['no_pendaftaran'] ??
-                  (id != null ? '#B3-${id.toString().padLeft(5, '0')}' : '-'))
-              .toString();
-
       if (!mounted) return;
-      // pushReplacement: dari W6 tidak bisa kembali ke W5 (cegah kirim ganda).
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (_) => B3TerkirimScreen(
             data: data,
-            noPendaftaran: noPendaftaran,
-            status: (hasil['status'] ?? 'Terdaftar').toString(),
+            noPendaftaran: (hasil['no_pendaftaran'] ?? '-').toString(),
+            status: 'Terdaftar',
           ),
         ),
       );
-    } on TimeoutException {
-      _showError('Koneksi timeout. Periksa internet lalu coba lagi.');
     } catch (e) {
-      _showError(e.toString().replaceFirst('Exception: ', ''));
-    } finally {
-      if (mounted) setState(() => _submitting = false);
+      if (!mounted) return;
+      setState(() => _loading = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          duration: const Duration(seconds: 5),
+        ),
+      );
     }
-  }
-
-  void _showError(String msg) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(msg),
-        backgroundColor: const Color(0xFFFF5252),
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
   }
 
   @override
@@ -265,7 +223,7 @@ class _B3KonfirmasiScreenState extends State<B3KonfirmasiScreen> {
             child: SizedBox(
               height: 52,
               child: OutlinedButton(
-                onPressed: _submitting ? null : () => Navigator.pop(context),
+                onPressed: _loading ? null : () => Navigator.pop(context),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: _greenDark,
                   backgroundColor: _card,
@@ -287,18 +245,16 @@ class _B3KonfirmasiScreenState extends State<B3KonfirmasiScreen> {
             child: SizedBox(
               height: 52,
               child: ElevatedButton(
-                onPressed: _submitting ? null : _kirim,
+                onPressed: _loading ? null : () => _kirim(context),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _green,
                   foregroundColor: Colors.white,
-                  disabledBackgroundColor: _green.withValues(alpha: 0.6),
-                  disabledForegroundColor: Colors.white,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(26),
                   ),
                 ),
-                child: _submitting
+                child: _loading
                     ? const SizedBox(
                         width: 22,
                         height: 22,
