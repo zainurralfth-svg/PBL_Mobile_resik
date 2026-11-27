@@ -14,7 +14,7 @@ const bool kB3UseDummyData = false;
 
 // ==================== PALET WARNA ====================
 class _C {
-  static const green = Color(0xFF2D6A1E);
+  static const green = Color.fromARGB(255, 43, 30, 106);
   static const greenDark = Color(0xFF1F4F14);
   static const cream = Color(0xFFFFF8E1);
   static const card = Color(0xFFFFFCF0);
