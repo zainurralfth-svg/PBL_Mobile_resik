@@ -1,7 +1,6 @@
 class ApiConfig {
   // 🔧 KONTROL MODE: false = Local/Maintenance, true = Production
   static const bool isProduction = false;
-
   // 🌐 Base URL dinamis berdasarkan mode
   static String get _baseUrl {
     if (isProduction) {
@@ -100,7 +99,13 @@ class ApiConfig {
   // ✅ HELPER GAMBAR (Otomatis ikut base URL local/prod)
   static String imageUrl(String? path) {
     if (path == null || path.isEmpty) return '';
-    if (path.startsWith('http')) return path;
+    final parsedUrl = Uri.tryParse(path);
+    if (parsedUrl != null && parsedUrl.hasScheme) {
+      if (parsedUrl.host == 'localhost' || parsedUrl.host == '127.0.0.1') {
+        return '$_baseUrl${parsedUrl.path}';
+      }
+      return path;
+    }
     String cleanPath = path.replaceFirst(RegExp(r'^storage/|^uploads/'), '');
     return '$storageUrl/$cleanPath';
   }

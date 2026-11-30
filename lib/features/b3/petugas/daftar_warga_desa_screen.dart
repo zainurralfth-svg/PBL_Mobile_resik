@@ -60,6 +60,7 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
             String status = item['status'] ?? '';
             if (_selectedFilter == 'Belum' && status == 'pending') return true;
             if (_selectedFilter == 'Dijemput' && status == 'selesai') return true;
+            if (_selectedFilter == 'Tidak ada' && status == 'tidak_ada') return true;
             return false;
           }).toList();
 
@@ -94,6 +95,8 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
                   _buildFilterChip('Belum'),
                   const SizedBox(width: 8),
                   _buildFilterChip('Dijemput'),
+                  const SizedBox(width: 8),
+                  _buildFilterChip('Tidak ada'),
                 ],
               ),
             ),
@@ -145,11 +148,19 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
   }
 
   Widget _buildWargaCard(Map<String, dynamic> item) {
-    String statusDb = item['status'] ?? 'pending';
-    String statusText = statusDb == 'selesai' ? 'Selesai Dijemput' : 'Dijadwalkan';
-    Color statusBgColor = statusDb == 'selesai' ? const Color(0xFFE8F5E9) : const Color(0xFFD3E3FD);
-    Color statusTextColor = statusDb == 'selesai' ? const Color(0xFF2E7D32) : const Color(0xFF045DBF);
-
+  String statusDb = item['status'] ?? 'pending';
+  String statusText = 'Dijadwalkan';
+  Color statusBgColor = const Color(0xFFD3E3FD);
+  Color statusTextColor = const Color(0xFF045DBF);
+   if (statusDb == 'selesai') {
+    statusText = 'Selesai Dijemput';
+    statusBgColor = const Color(0xFFE8F5E9);
+    statusTextColor = const Color(0xFF2E7D32);
+   } else if (statusDb == 'tidak_ada') {
+    statusText = 'Tidak Ada di Tempat';
+    statusBgColor = const Color(0xFFFFF3E0);
+    statusTextColor = const Color(0xFFE65100);
+   }
     String jenisB3 = 'Limbah B3';
     if (item['items'] != null && (item['items'] as List).isNotEmpty) {
       jenisB3 = item['items'].map((i) => i['jenis_b3']).join(', ');
