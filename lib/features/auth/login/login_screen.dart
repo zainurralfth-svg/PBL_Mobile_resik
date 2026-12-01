@@ -5,6 +5,7 @@ import '../../../config/api_config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'dart:async';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -83,7 +84,7 @@ class _LoginScreenState extends State<LoginScreen> {
         Uri.parse(ApiConfig.login),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({'email': email, 'password': password}),
-      );
+      ).timeout(const Duration(seconds: 30));
 
       setState(() => _isLoading = false);
       final result = jsonDecode(response.body);
@@ -141,7 +142,7 @@ class _LoginScreenState extends State<LoginScreen> {
             final saldoResponse = await http
                 .get(
                   Uri.parse(
-                    '${ApiConfig.baseUrl}/api/get-saldo?user_id=$userId&tipe=$tipe',
+                    '${ApiConfig.baseUrl}/get-saldo?user_id=$userId&tipe=$tipe',
                   ),
                   headers: {'Accept': 'application/json'},
                 )
@@ -155,6 +156,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     .toDouble();
               }
             }
+          } on TimeoutException {
+            if (mounted) setState(() => _isLoading = false);
+            _showSnackBar(
+              'Server terlalu lama merespons. Pastikan server Laravel aktif dan HP terhubung ke Wi-Fi yang sama.',
+            );
           } catch (e) {
             debugPrint("⚠️ Gagal fetch saldo awal: $e");
           }

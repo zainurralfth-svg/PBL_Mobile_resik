@@ -59,10 +59,11 @@ class _LaporanScreenState extends State<LaporanScreen> {
       maxHeight: 1800,
       imageQuality: 85,
     );
-    if (picked != null) {
-      final bytes = await picked.readAsBytes();
+    if (picked != null && mounted) {
+      final imageBytes = await picked.readAsBytes();
       if (!mounted) return;
-      setState(() => _imageBytes = bytes);
+
+      setState(() => _imageBytes = imageBytes);
     }
   }
 
@@ -758,7 +759,10 @@ class _LaporanScreenState extends State<LaporanScreen> {
                               ? Stack(
                                   fit: StackFit.expand,
                                   children: [
-                                    Image.memory(_imageBytes!, fit: BoxFit.cover),
+                                    Image.memory(
+                                      _imageBytes!,
+                                      fit: BoxFit.cover,
+                                    ),
                                     Container(
                                       decoration: BoxDecoration(
                                         gradient: LinearGradient(
