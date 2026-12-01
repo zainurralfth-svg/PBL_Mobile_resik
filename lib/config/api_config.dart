@@ -1,7 +1,6 @@
 class ApiConfig {
   // 🔧 KONTROL MODE: false = Local/Maintenance, true = Production
   static const bool isProduction = false;
-
   // 🌐 Base URL dinamis berdasarkan mode
   static String get _baseUrl {
     if (isProduction) {
@@ -10,7 +9,7 @@ class ApiConfig {
       // 📱 Android Emulator  → 'http://10.0.2.2:8000'
       // 🍎 iOS Simulator/Web → 'http://localhost:8000'
       // 📱 HP Fisikal (WiFi) → 'http://192.168.1.xx:8000' (ganti xx dengan IP Laptop)
-      return 'http://localhost:8000';
+      return 'http://localhost:8000'; // ganti dengan IPv4 laptop kamu
     }
   }
 
@@ -81,13 +80,32 @@ class ApiConfig {
   static String riwayatSetorPetugas(int idPetugas) =>
       '$baseUrl/riwayat-setor-admin/$idPetugas';
 
+  // ==================== ♻️ B3 PETUGAS (PENJEMPUTAN) ====================
+  // id_petugas dikirim lewat query / body (lihat PetugasSession.getId()).
+  static String get petugasB3Ringkasan => '$baseUrl/petugas/b3-ringkasan';
+  static String get petugasB3Rute => '$baseUrl/petugas/b3-rute';
+  static String get petugasB3Tasks => '$baseUrl/petugas/b3-tasks';
+  static String petugasB3TaskStatus(dynamic idTask) =>
+      '$baseUrl/petugas/b3-tasks/$idTask/status'; // POST multipart (foto)
+  static String get petugasB3Muatan => '$baseUrl/petugas/b3-muatan';
+  static String get petugasB3RuteSelesai => '$baseUrl/petugas/b3-rute/selesai';
+  static String get petugasB3Riwayat => '$baseUrl/petugas/b3-riwayat';
+  static String petugasB3TaskTidakAda(dynamic idTask) =>
+      '$baseUrl/petugas/b3-tasks/$idTask/tidak-ada';
+
   // ==================== 📍 INFO TPS ====================
   static String get infoTps => '$baseUrl/tps';
 
   // ✅ HELPER GAMBAR (Otomatis ikut base URL local/prod)
   static String imageUrl(String? path) {
     if (path == null || path.isEmpty) return '';
-    if (path.startsWith('http')) return path;
+    final parsedUrl = Uri.tryParse(path);
+    if (parsedUrl != null && parsedUrl.hasScheme) {
+      if (parsedUrl.host == 'localhost' || parsedUrl.host == '127.0.0.1') {
+        return '$_baseUrl${parsedUrl.path}';
+      }
+      return path;
+    }
     String cleanPath = path.replaceFirst(RegExp(r'^storage/|^uploads/'), '');
     return '$storageUrl/$cleanPath';
   }
