@@ -84,17 +84,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
 
     if (picked != null && mounted) {
-<<<<<<< HEAD
-      final bytes = await picked.readAsBytes();
-      setState(() {
-        _profileImageBytes = bytes;
-=======
       final imageBytes = await picked.readAsBytes();
       if (!mounted) return;
 
       setState(() {
         _profileImageBytes = imageBytes;
->>>>>>> ca8707e27bd99250833fc9c68811e2e82931065b
       });
 
       // ✅ AUTO-SAVE SETELAH PILIH FOTO
