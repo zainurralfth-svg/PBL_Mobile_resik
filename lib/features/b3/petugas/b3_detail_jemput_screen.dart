@@ -243,6 +243,8 @@ class B3DetailJemputScreen extends StatelessWidget {
           }).join('\n');
     final foto = ApiConfig.imageUrl(dataWarga?['foto_bukti']?.toString());
     final sudahDijemput = dataWarga?['status_db'] == 'menunggu_verifikasi';
+    final bisaDijemput = dataWarga?['bisa_dijemput'] == true;
+    final terkunci = !bisaDijemput || dataWarga?['status_db'] == 'diverifikasi';
 
     return Scaffold(
       backgroundColor: const Color(0xFFFAF7EE),
@@ -351,7 +353,7 @@ class B3DetailJemputScreen extends StatelessWidget {
                   SizedBox(
                     width: double.infinity,
                     child: ElevatedButton(
-                      onPressed: dataWarga?['status_db'] == 'diverifikasi' ? null : () async {
+                      onPressed: terkunci ? null : () async {
                         final hasil = await Navigator.push<double>(
                           context,
                           MaterialPageRoute(
@@ -370,14 +372,23 @@ class B3DetailJemputScreen extends StatelessWidget {
                       },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFF1B5E20),
+                        disabledBackgroundColor: Colors.grey,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
-                      child: Text(sudahDijemput ? 'Perbarui Data Penjemputan' : 'Tandai Dijemput', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                      child: Text(
+                        !bisaDijemput
+                            ? 'Bisa dijemput mulai ${dataWarga?['mulai_jemput'] ?? '-'}'
+                            : sudahDijemput
+                                ? 'Perbarui Data Penjemputan'
+                                : 'Tandai Dijemput',
+                        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                      ),
                     ),
                   ),
-                  if (const ['terdaftar', 'dijadwalkan', 'tidak_ada_di_tempat']
-                    .contains(dataWarga?['status_db'])) ...[
+                  if (bisaDijemput &&
+                      const ['terdaftar', 'dijadwalkan', 'tidak_ada_di_tempat']
+                          .contains(dataWarga?['status_db'])) ...[
                     const SizedBox(height: 8),
                     SizedBox(
                       width: double.infinity,

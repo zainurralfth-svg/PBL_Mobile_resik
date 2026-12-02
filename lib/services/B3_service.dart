@@ -118,6 +118,13 @@ class B3Service {
     return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
   }
 
+    /// Jenis B3 yang aktif, dari tabel Jenis & Harga (kategori B3) di web.
+  static Future<List<String>> getJenis() async {
+    final body = await _get(Uri.parse(ApiConfig.b3Jenis));
+    final data = body['data'];
+    if (data is! List) return [];
+    return data.map((e) => (e as Map)['nama'].toString()).toList();
+  }
   // ---------- helper ----------
 
   static Future<Map<String, dynamic>> _post(
