@@ -10,6 +10,7 @@ import 'riwayat_penjemputan_admin_screen.dart';
 import 'qr_barcode_screen.dart';
 import 'package:provider/provider.dart';
 import '../../providers/statistik_provider.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class RiwayatSetorAdminScreen extends StatefulWidget {
   const RiwayatSetorAdminScreen({super.key});
@@ -209,12 +210,12 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE8F5E9),
+                  color: AppColors.cardBg,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
                   Icons.edit_rounded,
-                  color: Color(0xFF2E7D32),
+                  color: AppColors.primary,
                   size: 20,
                 ),
               ),
@@ -225,7 +226,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1B5E20),
+                    color: AppColors.primaryDark,
                   ),
                 ),
               ),
@@ -242,10 +243,10 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFF1F8E9), Color(0xFFE8F5E9)],
+                      colors: [AppColors.pageBg, AppColors.cardBg],
                     ),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFC8E6C9)),
+                    border: Border.all(color: AppColors.inactive),
                   ),
                   child: Row(
                     children: [
@@ -258,7 +259,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                         child: const Icon(
                           Icons.person_outline_rounded,
                           size: 16,
-                          color: Color(0xFF2E7D32),
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(width: 10),
@@ -280,7 +281,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                               style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                color: Color(0xFF1B5E20),
+                                color: AppColors.primaryDark,
                               ),
                             ),
                           ],
@@ -297,7 +298,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                     child: Padding(
                       padding: EdgeInsets.all(20),
                       child: CircularProgressIndicator(
-                        color: Color(0xFF2E7D32),
+                        color: AppColors.primary,
                       ),
                     ),
                   )
@@ -310,7 +311,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1B5E20),
+                          color: AppColors.primaryDark,
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -368,7 +369,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: Color(0xFF1B5E20),
+                        color: AppColors.primaryDark,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -408,10 +409,10 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFE8F5E9), Color(0xFFC8E6C9)],
+                      colors: [AppColors.cardBg, AppColors.inactive],
                     ),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFF4CAF50)),
+                    border: Border.all(color: AppColors.primary),
                   ),
                   child: Column(
                     children: [
@@ -431,7 +432,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                         style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1B5E20),
+                          color: AppColors.primaryDark,
                         ),
                       ),
                     ],
@@ -516,7 +517,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                 _konfirmasiSetor(item['id_transaksi'], selectedJenisId, berat!);
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2E7D32),
+                backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
@@ -625,7 +626,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
+                  color: AppColors.textPrimary,
                 ),
               ),
             ),
@@ -751,7 +752,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -759,12 +760,12 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
           icon: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F8E9),
+              color: AppColors.pageBg,
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.arrow_back_ios_new,
-              color: Color(0xFF2E7D32),
+              color: AppColors.primary,
               size: 16,
             ),
           ),
@@ -781,7 +782,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 ),
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -795,7 +796,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
             const Text(
               'Riwayat Setor',
               style: TextStyle(
-                color: Color(0xFF1A1A1A),
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
                 letterSpacing: 0.3,
@@ -846,12 +847,12 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                colors: [AppColors.gradientStart, AppColors.gradientEnd],
               ),
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF2E7D32).withOpacity(0.2),
+                  color: AppColors.primary.withOpacity(0.2),
                   blurRadius: 12,
                   offset: const Offset(0, 4),
                 ),
@@ -913,7 +914,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
           Expanded(
             child: RefreshIndicator(
               onRefresh: _loadData,
-              color: const Color(0xFF2E7D32),
+              color: AppColors.primary,
               child: _isLoading
                   ? const Center(child: CircularProgressIndicator())
                   : _filteredTransactions.isEmpty
@@ -928,13 +929,13 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                                 Container(
                                   padding: const EdgeInsets.all(20),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFE8F5E9),
+                                    color: AppColors.cardBg,
                                     shape: BoxShape.circle,
                                   ),
                                   child: const Icon(
                                     Icons.inbox_rounded,
                                     size: 60,
-                                    color: Color(0xFF2E7D32),
+                                    color: AppColors.primary,
                                   ),
                                 ),
                                 const SizedBox(height: 16),
@@ -1014,7 +1015,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
         decoration: BoxDecoration(
           gradient: isSelected
               ? const LinearGradient(
-                  colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 )
               : null,
           color: isSelected ? null : Colors.grey.shade100,
@@ -1054,7 +1055,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
       statusText = 'DIBATALKAN';
       statusIcon = Icons.cancel_rounded;
     } else {
-      statusColor = const Color(0xFF2E7D32);
+      statusColor = AppColors.primary;
       statusText = 'SELESAI';
       statusIcon = Icons.check_circle_rounded;
     }
@@ -1107,7 +1108,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1A1A1A),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -1208,10 +1209,10 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                     ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: canEdit
-                          ? const Color(0xFF2E7D32)
+                          ? AppColors.primary
                           : Colors.grey,
                       side: BorderSide(
-                        color: canEdit ? const Color(0xFF2E7D32) : Colors.grey,
+                        color: canEdit ? AppColors.primary : Colors.grey,
                       ),
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       shape: RoundedRectangleBorder(
@@ -1234,7 +1235,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                       style: TextStyle(fontSize: 12),
                     ),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF2E7D32),
+                      backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       shape: RoundedRectangleBorder(
@@ -1268,7 +1269,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
                 color: isSelesai
-                    ? const Color(0xFF2E7D32).withOpacity(0.05)
+                    ? AppColors.primary.withOpacity(0.05)
                     : Colors.red.withOpacity(0.05),
                 borderRadius: BorderRadius.circular(10),
               ),
@@ -1277,7 +1278,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                   Icon(
                     isSelesai ? Icons.check_circle : Icons.cancel,
                     size: 16,
-                    color: isSelesai ? const Color(0xFF2E7D32) : Colors.red,
+                    color: isSelesai ? AppColors.primary : Colors.red,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -1288,7 +1289,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: isSelesai ? const Color(0xFF2E7D32) : Colors.red,
+                        color: isSelesai ? AppColors.primary : Colors.red,
                       ),
                     ),
                   ),
@@ -1319,10 +1320,10 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: const Color(0xFFE8F5E9),
+              color: AppColors.cardBg,
               borderRadius: BorderRadius.circular(6),
             ),
-            child: Icon(icon, size: 12, color: const Color(0xFF2E7D32)),
+            child: Icon(icon, size: 12, color: AppColors.primary),
           ),
           const SizedBox(width: 8),
           SizedBox(
@@ -1344,8 +1345,8 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                 fontSize: 12,
                 fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
                 color: isBold
-                    ? const Color(0xFF2E7D32)
-                    : const Color(0xFF1A1A1A),
+                    ? AppColors.primary
+                    : AppColors.textPrimary,
               ),
             ),
           ),
@@ -1368,15 +1369,15 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
         decoration: BoxDecoration(
           gradient: isActive
               ? const LinearGradient(
-                  colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 )
               : null,
-          color: isActive ? null : const Color(0xFFE8F5E9),
+          color: isActive ? null : AppColors.cardBg,
           borderRadius: BorderRadius.circular(20),
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: const Color(0xFF2E7D32).withOpacity(0.3),
+                    color: AppColors.primary.withOpacity(0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -1389,14 +1390,14 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
             Icon(
               icon,
               size: 18,
-              color: isActive ? Colors.white : const Color(0xFF2E7D32),
+              color: isActive ? Colors.white : AppColors.primary,
             ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 label,
                 style: TextStyle(
-                  color: isActive ? Colors.white : const Color(0xFF2E7D32),
+                  color: isActive ? Colors.white : AppColors.primary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -1470,7 +1471,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: isActive
                   ? BoxDecoration(
-                      color: const Color(0xFF4CAF50),
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.circular(20),
                     )
                   : null,

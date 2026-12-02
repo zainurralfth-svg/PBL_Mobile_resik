@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -21,7 +22,7 @@ class WelcomeScreen extends StatelessWidget {
               'assets/images/welcome_bg3.png',
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
-                return Container(color: const Color(0xFFE8F5E9));
+                return Container(color: AppColors.cardBg);
               },
             ),
           ),
@@ -97,7 +98,7 @@ class WelcomeScreen extends StatelessWidget {
                                 textAlign: TextAlign.justify,
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: Color(0xFF1B5E20),
+                                  color: AppColors.primaryDark,
                                   fontFamily: 'Montserrat',
                                   height: 1.5,
                                   fontWeight: FontWeight.w500,

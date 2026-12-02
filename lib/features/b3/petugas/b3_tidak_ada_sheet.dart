@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../../../config/api_config.dart';
 import 'petugas_session.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class B3TidakAdaSheet extends StatefulWidget {
   final dynamic idTask;
@@ -28,8 +29,8 @@ class B3TidakAdaSheet extends StatefulWidget {
 }
 
 class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
-  static const _hijau = Color(0xFF1B5E20);
-  static const _oranye = Color(0xFFE65100);
+  static const _hijau = AppColors.primaryDark;
+  static const _oranye = AppColors.b3;
 
   // kode (dikirim ke server) -> label. Harus sama dengan B3Pendaftaran::ALASAN_TIDAK_ADA
   static const Map<String, String> _alasan = {
@@ -125,7 +126,7 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
         16 + MediaQuery.of(context).viewInsets.bottom,
       ),
       decoration: const BoxDecoration(
-        color: Color(0xFFFAF7EE),
+        color: AppColors.pageBg,
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: SafeArea(

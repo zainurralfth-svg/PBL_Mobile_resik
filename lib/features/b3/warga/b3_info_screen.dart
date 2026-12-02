@@ -11,11 +11,12 @@ import '../../home/riwayat_setor_screen.dart';
 import 'b3_detail_screen.dart';
 import 'b3_form_screen.dart';
 import 'b3_riwayat_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 // Warna mengikuti desain Sampah B3 (W2 / W3)
-const Color _hijauTua = Color(0xFF2E7D32);
-const Color _krem = Color(0xFFFAF4DC);
-const Color _hijauChip = Color(0xFFEAE4BE);
+const Color _hijauTua = AppColors.primary;
+const Color _krem = AppColors.cardBg;
+const Color _hijauChip = AppColors.cardBg;
 const Color _hijauBadge = Color(0xFFCDE8C0);
 
 /// Layar "Sampah B3" untuk warga.
@@ -762,15 +763,15 @@ class B3BottomBar extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: isActive
               ? const LinearGradient(
-                  colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 )
               : null,
-          color: isActive ? null : const Color(0xFFE8F5E9),
+          color: isActive ? null : AppColors.cardBg,
           borderRadius: BorderRadius.circular(20),
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: const Color(0xFF4CAF50).withOpacity(0.3),
+                    color: AppColors.primary.withOpacity(0.3),
                     blurRadius: 6,
                     offset: const Offset(0, 3),
                   ),
@@ -783,14 +784,14 @@ class B3BottomBar extends StatelessWidget {
             Icon(
               icon,
               size: 18,
-              color: isActive ? Colors.white : const Color(0xFF2E7D32),
+              color: isActive ? Colors.white : AppColors.primary,
             ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 label,
                 style: TextStyle(
-                  color: isActive ? Colors.white : const Color(0xFF2E7D32),
+                  color: isActive ? Colors.white : AppColors.primary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -851,7 +852,7 @@ class B3BottomBar extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: aktif
                   ? const BoxDecoration(
-                      color: Color(0xFF4CAF50),
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.all(Radius.circular(20)),
                     )
                   : null,

@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../../config/api_config.dart';
 import 'riwayat_setor_admin_screen.dart';
 import 'riwayat_penjemputan_admin_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class NotificationListScreenAdmin extends StatefulWidget {
   const NotificationListScreenAdmin({super.key});
@@ -169,8 +170,8 @@ class _NotificationListScreenAdminState
   }
 
   Color _getColorByType(String type) {
-    if (type.contains('deposit')) return const Color(0xFF4CAF50);
-    if (type.contains('pickup')) return const Color(0xFF2196F3);
+    if (type.contains('deposit')) return AppColors.primary;
+    if (type.contains('pickup')) return AppColors.teal;
     return Colors.grey;
   }
 
@@ -188,18 +189,18 @@ class _NotificationListScreenAdminState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Color(0xFF1B5E20)),
+          icon: const Icon(Icons.arrow_back, color: AppColors.primaryDark),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
           'Notifikasi',
           style: TextStyle(
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
             fontWeight: FontWeight.bold,
           ),
         ),
@@ -234,7 +235,7 @@ class _NotificationListScreenAdminState
             child: TabBar(
               controller: _tabController,
               indicator: BoxDecoration(
-                color: const Color(0xFF4CAF50),
+                color: AppColors.primary,
                 borderRadius: BorderRadius.circular(12),
               ),
               indicatorSize: TabBarIndicatorSize.tab,
@@ -252,7 +253,7 @@ class _NotificationListScreenAdminState
           Expanded(
             child: _isLoading
                 ? const Center(
-                    child: CircularProgressIndicator(color: Color(0xFF4CAF50)),
+                    child: CircularProgressIndicator(color: AppColors.primary),
                   )
                 : _filteredNotifications.isEmpty
                 ? Center(
@@ -278,12 +279,12 @@ class _NotificationListScreenAdminState
                           decoration: BoxDecoration(
                             color: isRead
                                 ? Colors.white
-                                : const Color(0xFFF1F8E9),
+                                : AppColors.pageBg,
                             borderRadius: BorderRadius.circular(16),
                             border: Border.all(
                               color: isRead
                                   ? Colors.grey.shade200
-                                  : const Color(0xFF4CAF50),
+                                  : AppColors.primary,
                               width: isRead ? 1 : 2.5,
                             ),
                             boxShadow: [
@@ -340,7 +341,7 @@ class _NotificationListScreenAdminState
                                                 fontSize: 14,
                                                 color: isRead
                                                     ? Colors.grey.shade700
-                                                    : const Color(0xFF1B5E20),
+                                                    : AppColors.primaryDark,
                                               ),
                                             ),
                                           ),

@@ -6,6 +6,7 @@ import 'home_user_screen.dart';
 import 'laporan_screen.dart';
 import 'riwayat_setor_screen.dart';
 import 'detail_tps_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class InfoTpsScreen extends StatefulWidget {
   const InfoTpsScreen({super.key});
@@ -90,7 +91,7 @@ class _InfoTpsScreenState extends State<InfoTpsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       body: Column(
         children: [
           // ============ CUSTOM APPBAR ============
@@ -99,7 +100,7 @@ class _InfoTpsScreenState extends State<InfoTpsScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                colors: [AppColors.gradientStart, AppColors.gradientEnd],
               ),
             ),
             child: SafeArea(
@@ -244,7 +245,7 @@ class _InfoTpsScreenState extends State<InfoTpsScreen> {
                 Expanded(
                   child: RefreshIndicator(
                     onRefresh: _handleRefresh,
-                    color: const Color(0xFF4CAF50),
+                    color: AppColors.primary,
                     backgroundColor: Colors.white,
                     child: _isLoading
                         ? _buildSkeletonLoading()
@@ -356,7 +357,7 @@ class _InfoTpsScreenState extends State<InfoTpsScreen> {
               _errorMessage!,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: Color(0xFF1A1A1A),
+                color: AppColors.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -368,7 +369,7 @@ class _InfoTpsScreenState extends State<InfoTpsScreen> {
             icon: const Icon(Icons.refresh, size: 18),
             label: const Text('Coba Lagi'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4CAF50),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
@@ -393,8 +394,8 @@ class _InfoTpsScreenState extends State<InfoTpsScreen> {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFF4CAF50).withOpacity(0.1),
-                  const Color(0xFF81C784).withOpacity(0.1),
+                  AppColors.primary.withOpacity(0.1),
+                  AppColors.primaryLight.withOpacity(0.1),
                 ],
               ),
               shape: BoxShape.circle,
@@ -402,7 +403,7 @@ class _InfoTpsScreenState extends State<InfoTpsScreen> {
             child: const Icon(
               Icons.location_off_rounded,
               size: 60,
-              color: Color(0xFF4CAF50),
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(height: 20),
@@ -411,7 +412,7 @@ class _InfoTpsScreenState extends State<InfoTpsScreen> {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF1B5E20),
+              color: AppColors.primaryDark,
             ),
           ),
           const SizedBox(height: 8),
@@ -432,7 +433,7 @@ class _InfoTpsScreenState extends State<InfoTpsScreen> {
             icon: const Icon(Icons.refresh_rounded, size: 18),
             label: const Text('Refresh'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4CAF50),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
@@ -494,12 +495,12 @@ class _InfoTpsScreenState extends State<InfoTpsScreen> {
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFF4CAF50), Color(0xFF81C784)],
+                    colors: [AppColors.gradientStart, AppColors.gradientEnd],
                   ),
                   borderRadius: BorderRadius.circular(12),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF4CAF50).withOpacity(0.3),
+                      color: AppColors.primary.withOpacity(0.3),
                       blurRadius: 8,
                       offset: const Offset(0, 3),
                     ),
@@ -522,7 +523,7 @@ class _InfoTpsScreenState extends State<InfoTpsScreen> {
                       style: const TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1B5E20),
+                        color: AppColors.primaryDark,
                         height: 1.3,
                       ),
                       maxLines: 1,
@@ -653,12 +654,12 @@ class _InfoTpsScreenState extends State<InfoTpsScreen> {
               decoration: isActive
                   ? BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                        colors: [AppColors.gradientStart, AppColors.gradientEnd],
                       ),
                       borderRadius: BorderRadius.circular(30),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF4CAF50).withOpacity(0.3),
+                          color: AppColors.primary.withOpacity(0.3),
                           blurRadius: 6,
                           offset: const Offset(0, 3),
                         ),

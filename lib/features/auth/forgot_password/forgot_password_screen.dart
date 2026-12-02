@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../../../config/api_config.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class ForgotPasswordScreen extends StatefulWidget {
   const ForgotPasswordScreen({super.key});
@@ -110,7 +111,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: const Color(0xFF2E7D32),
+        backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -125,7 +126,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF4CAF50), Color(0xFF66BB6A)],
+            colors: [AppColors.gradientStart, AppColors.gradientEnd],
           ),
         ),
         child: SafeArea(
@@ -162,7 +163,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                           style: TextStyle(
                             fontSize: 24, // ← Dari 28 jadi 24
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1B5E20),
+                            color: AppColors.primaryDark,
                             fontFamily: 'Montserrat',
                           ),
                         ),
@@ -182,7 +183,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                                 horizontal: 20,
                               ), // ← Tambah ini
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF1F8E9),
+                                color: AppColors.pageBg,
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: const Column(
@@ -191,12 +192,12 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                                   Icon(
                                     Icons.lock_reset,
                                     size: 60, // ← Dari 80 jadi 60
-                                    color: Color(0xFF2E7D32),
+                                    color: AppColors.primary,
                                   ),
                                   SizedBox(height: 8),
                                   Text(
                                     'Ilustrasi Lupa Password',
-                                    style: TextStyle(color: Color(0xFF1B5E20)),
+                                    style: TextStyle(color: AppColors.primaryDark),
                                   ),
                                 ],
                               ),
@@ -211,7 +212,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold, // ← Tambah ini
-                            color: Color(0xFF1B5E20),
+                            color: AppColors.primaryDark,
                             fontFamily: 'Montserrat',
                           ),
                         ),
@@ -225,14 +226,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                           ), // ← Tambah ini
                           child: Container(
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF1F8E9),
+                              color: AppColors.pageBg,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: TextField(
                               controller: _emailCtrl,
                               keyboardType: TextInputType.emailAddress,
                               style: const TextStyle(
-                                color: Color(0xFF1B5E20),
+                                color: AppColors.primaryDark,
                                 fontFamily: 'Montserrat',
                               ),
                               decoration: InputDecoration(
@@ -243,7 +244,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                                 ),
                                 prefixIcon: const Icon(
                                   Icons.email_outlined,
-                                  color: Color(0xFF2E7D32),
+                                  color: AppColors.primary,
                                 ),
                                 border: OutlineInputBorder(
                                   borderRadius: BorderRadius.circular(12),
@@ -267,7 +268,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                           child: const Text(
                             'Kembali ke Login?',
                             style: TextStyle(
-                              color: Color(0xFF4CAF50),
+                              color: AppColors.primary,
                               fontSize: 14,
                               fontFamily: 'Montserrat',
                             ),
@@ -284,7 +285,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen>
                             width: double.infinity,
                             height: 52,
                             decoration: BoxDecoration(
-                              color: const Color(0xFF2E7D32),
+                              color: AppColors.primary,
                               borderRadius: BorderRadius.circular(12),
                               boxShadow: [
                                 BoxShadow(

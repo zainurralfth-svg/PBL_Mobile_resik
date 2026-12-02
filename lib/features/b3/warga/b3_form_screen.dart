@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'b3_konfirmasi_screen.dart';
 import '../../../services/B3_service.dart';
+import 'package:resik/theme/app_colors.dart';
 
 /// Data isian form. Dioper ke W5 supaya ringkasannya sama dengan isian.
 class B3FormData {
@@ -63,11 +64,11 @@ class B3FormScreen extends StatefulWidget {
 }
 
 class _B3FormScreenState extends State<B3FormScreen> {
-  static const _green = Color(0xFF2E7D32);
-  static const _greenDark = Color(0xFF1B5E20);
-  static const _cream = Color(0xFFFAF4DC);
-  static const _field = Color(0xFFFFFDF5);
-  static const _chipIdle = Color(0xFFEAE4BE);
+  static const _green = AppColors.primary;
+  static const _greenDark = AppColors.primaryDark;
+  static const _cream = AppColors.cardBg;
+  static const _field = AppColors.pageBg;
+  static const _chipIdle = AppColors.cardBg;
   static const _banner = Color(0xFFE9E3B8);
 
   double get _minBerat => widget.beratMin;

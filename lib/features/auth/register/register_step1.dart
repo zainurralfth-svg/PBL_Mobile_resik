@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../../services/dinas_service.dart';
 import '../../../services/desa_service.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class RegisterStep1 extends StatefulWidget {
   const RegisterStep1({super.key});
@@ -77,9 +78,9 @@ class _RegisterStep1State extends State<RegisterStep1> {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: Color(0xFF2E7D32),
+              primary: AppColors.primary,
               onPrimary: Colors.white,
-              onSurface: Color(0xFF1B5E20),
+              onSurface: AppColors.primaryDark,
             ),
           ),
           child: child!,
@@ -145,7 +146,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: const Color(0xFF2E7D32),
+        backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -160,7 +161,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF4CAF50), Color(0xFF66BB6A)],
+            colors: [AppColors.gradientStart, AppColors.gradientEnd],
           ),
         ),
         child: SafeArea(
@@ -177,7 +178,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1B5E20),
+                        color: AppColors.primaryDark,
                         fontFamily: 'Montserrat',
                       ),
                     ),
@@ -185,7 +186,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
                       'Lengkapi Data Diri Anda',
                       style: TextStyle(
                         fontSize: 14,
-                        color: Color(0xFF1B5E20),
+                        color: AppColors.primaryDark,
                         fontFamily: 'Montserrat',
                       ),
                     ),
@@ -237,7 +238,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
                                 hint: 'Tanggal Lahir',
                                 suffixIcon: const Icon(
                                   Icons.calendar_today,
-                                  color: Color(0xFF2E7D32),
+                                  color: AppColors.primary,
                                   size: 20,
                                 ),
                               ),
@@ -269,7 +270,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
                             _isLoadingDinas
                                 ? const Center(
                                     child: CircularProgressIndicator(
-                                      color: Color(0xFF2E7D32),
+                                      color: AppColors.primary,
                                     ),
                                   )
                                 : _dinasData.isEmpty
@@ -287,7 +288,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
                           _isLoadingDesa
                               ? const Center(
                                   child: CircularProgressIndicator(
-                                    color: Color(0xFF2E7D32),
+                                    color: AppColors.primary,
                                   ),
                                 )
                               : _desaData.isEmpty
@@ -323,7 +324,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
                                 height: 50,
                                 width: 50,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFF2E7D32),
+                                  color: AppColors.primary,
                                   shape: BoxShape.circle,
                                   boxShadow: [
                                     BoxShadow(
@@ -363,7 +364,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
         style: const TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF1B5E20),
+          color: AppColors.primaryDark,
           fontFamily: 'Montserrat',
         ),
       ),
@@ -378,14 +379,14 @@ class _RegisterStep1State extends State<RegisterStep1> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F8E9),
+        color: AppColors.pageBg,
         borderRadius: BorderRadius.circular(12),
       ),
       child: TextField(
         controller: controller,
         maxLines: maxLines,
         style: const TextStyle(
-          color: Color(0xFF1B5E20),
+          color: AppColors.primaryDark,
           fontFamily: 'Montserrat',
         ),
         decoration: InputDecoration(
@@ -416,7 +417,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F8E9),
+        color: AppColors.pageBg,
         borderRadius: BorderRadius.circular(12),
       ),
       child: DropdownButtonFormField<String>(
@@ -433,7 +434,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
           ),
           contentPadding: const EdgeInsets.symmetric(horizontal: 12),
         ),
-        icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF2E7D32)),
+        icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.primary),
         items: items.map((e) {
           return DropdownMenuItem(
             value: e,
@@ -455,7 +456,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F8E9),
+        color: AppColors.pageBg,
         borderRadius: BorderRadius.circular(12),
       ),
       child: DropdownButtonFormField<String>(
@@ -478,7 +479,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
             vertical: 8,
           ),
         ),
-        icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF2E7D32)),
+        icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.primary),
         items: items.map((item) {
           return DropdownMenuItem(
             value: item[valueKey].toString(),
@@ -528,7 +529,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
   Widget _buildDropdownDinas() {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F8E9),
+        color: AppColors.pageBg,
         borderRadius: BorderRadius.circular(12),
       ),
       child: DropdownButtonFormField<String>(
@@ -551,7 +552,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
             vertical: 8,
           ),
         ),
-        icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF2E7D32)),
+        icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.primary),
         items: _dinasData.map((item) {
           return DropdownMenuItem(
             value: item['id_dinas'].toString(),
@@ -575,7 +576,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
   Widget _buildDropdownDesa() {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F8E9),
+        color: AppColors.pageBg,
         borderRadius: BorderRadius.circular(12),
       ),
       child: DropdownButtonFormField<String>(
@@ -598,7 +599,7 @@ class _RegisterStep1State extends State<RegisterStep1> {
             vertical: 8,
           ),
         ),
-        icon: const Icon(Icons.keyboard_arrow_down, color: Color(0xFF2E7D32)),
+        icon: const Icon(Icons.keyboard_arrow_down, color: AppColors.primary),
         items: _desaData.map((item) {
           return DropdownMenuItem(
             value: item['id_desa'].toString(),

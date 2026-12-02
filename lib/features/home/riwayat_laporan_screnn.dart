@@ -9,6 +9,7 @@ import 'laporan_screen.dart';
 import 'detail_laporan_screen.dart';
 import 'riwayat_setor_screen.dart';
 import 'info_tps_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class RiwayatLaporanScreen extends StatefulWidget {
   const RiwayatLaporanScreen({super.key});
@@ -96,7 +97,7 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -104,14 +105,14 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
         leading: Container(
           margin: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFFF1F8F4),
+            color: AppColors.pageBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFC8E6C9), width: 1.5),
+            border: Border.all(color: AppColors.inactive, width: 1.5),
           ),
           child: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios_new,
-              color: Color(0xFF2E7D32),
+              color: AppColors.primary,
               size: 16,
             ),
             onPressed: () => Navigator.push(
@@ -127,7 +128,7 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [const Color(0xFF2E7D32), const Color(0xFF4CAF50)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -143,7 +144,7 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
             const Text(
               'Riwayat Laporan',
               style: TextStyle(
-                color: Color(0xFF1A1A1A),
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
                 letterSpacing: 0.3,
@@ -159,7 +160,7 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
           Expanded(
             child: _isLoading
                 ? const Center(
-                    child: CircularProgressIndicator(color: Color(0xFF2E7D32)),
+                    child: CircularProgressIndicator(color: AppColors.primary),
                   )
                 : _errorMessage != null
                 ? Center(
@@ -182,7 +183,7 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
                         Text(
                           _errorMessage!,
                           style: const TextStyle(
-                            color: Color(0xFF1A1A1A),
+                            color: AppColors.textPrimary,
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
@@ -194,7 +195,7 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
                           icon: const Icon(Icons.refresh, size: 18),
                           label: const Text('Coba Lagi'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2E7D32),
+                            backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 24,
@@ -216,20 +217,20 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
                         Container(
                           padding: const EdgeInsets.all(24),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFE8F5E9),
+                            color: AppColors.cardBg,
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
                             Icons.report_outlined,
                             size: 64,
-                            color: Color(0xFF2E7D32),
+                            color: AppColors.primary,
                           ),
                         ),
                         const SizedBox(height: 20),
                         const Text(
                           'Belum ada riwayat laporan',
                           style: TextStyle(
-                            color: Color(0xFF1A1A1A),
+                            color: AppColors.textPrimary,
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
@@ -253,7 +254,7 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
                           icon: const Icon(Icons.add_circle_outline, size: 20),
                           label: const Text('Buat Laporan Sekarang'),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2E7D32),
+                            backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(
                               horizontal: 24,
@@ -269,7 +270,7 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
                   )
                 : RefreshIndicator(
                     onRefresh: _onRefresh,
-                    color: const Color(0xFF2E7D32),
+                    color: AppColors.primary,
                     child: ListView.separated(
                       padding: const EdgeInsets.all(16),
                       itemCount: _laporanData.length,
@@ -393,7 +394,7 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
                                 color: Colors.grey.shade200,
                                 child: const Center(
                                   child: CircularProgressIndicator(
-                                    color: Color(0xFF2E7D32),
+                                    color: AppColors.primary,
                                     strokeWidth: 2,
                                   ),
                                 ),
@@ -417,8 +418,8 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
                               colors: [
-                                const Color(0xFFE8F5E9),
-                                const Color(0xFFC8E6C9),
+                                AppColors.cardBg,
+                                AppColors.inactive,
                               ],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
@@ -426,7 +427,7 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
                           ),
                           child: const Icon(
                             Icons.image_outlined,
-                            color: Color(0xFF2E7D32),
+                            color: AppColors.primary,
                             size: 48,
                           ),
                         ),
@@ -533,7 +534,7 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
                     style: const TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF1A1A1A),
+                      color: AppColors.textPrimary,
                       height: 1.3,
                     ),
                     maxLines: 2,
@@ -619,9 +620,9 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
       case 'berhasil':
       case 'selesai':
         return {
-          'gradientColors': [const Color(0xFF66BB6A), const Color(0xFF2E7D32)],
+          'gradientColors': [AppColors.primaryLight, AppColors.primary],
           'icon': Icons.check_circle_rounded,
-          'shadowColor': const Color(0xFF2E7D32),
+          'shadowColor': AppColors.primary,
         };
       case 'ditolak':
         return {
@@ -656,7 +657,7 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
         decoration: BoxDecoration(
-          color: isActive ? const Color(0xFF2E7D32) : const Color(0xFFE8F5E9),
+          color: isActive ? AppColors.primary : AppColors.cardBg,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
@@ -665,13 +666,13 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
             Icon(
               icon,
               size: 18,
-              color: isActive ? Colors.white : const Color(0xFF2E7D32),
+              color: isActive ? Colors.white : AppColors.primary,
             ),
             const SizedBox(width: 6),
             Text(
               label,
               style: TextStyle(
-                color: isActive ? Colors.white : const Color(0xFF2E7D32),
+                color: isActive ? Colors.white : AppColors.primary,
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
@@ -744,7 +745,7 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
                   : const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: isActive
                   ? BoxDecoration(
-                      color: const Color(0xFF4CAF50),
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.circular(30),
                     )
                   : null,

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../config/api_config.dart';
 import 'artikel_detail_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class ArtikelListScreen extends StatefulWidget {
   const ArtikelListScreen({super.key});
@@ -102,7 +103,7 @@ class _ArtikelListScreenState extends State<ArtikelListScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       body: Column(
         children: [
           // ============ CUSTOM APPBAR ============
@@ -111,7 +112,7 @@ class _ArtikelListScreenState extends State<ArtikelListScreen>
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                colors: [AppColors.gradientStart, AppColors.gradientEnd],
               ),
             ),
             child: SafeArea(
@@ -215,7 +216,7 @@ class _ArtikelListScreenState extends State<ArtikelListScreen>
       opacity: _fadeAnimation,
       child: RefreshIndicator(
         onRefresh: _handleRefresh,
-        color: const Color(0xFF4CAF50),
+        color: AppColors.primary,
         backgroundColor: Colors.white,
         child: ListView.builder(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -367,7 +368,7 @@ class _ArtikelListScreenState extends State<ArtikelListScreen>
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                colors: [AppColors.gradientStart, AppColors.gradientEnd],
               ),
               borderRadius: BorderRadius.circular(8),
             ),
@@ -389,7 +390,7 @@ class _ArtikelListScreenState extends State<ArtikelListScreen>
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1B5E20),
+                    color: AppColors.primaryDark,
                   ),
                 ),
                 Text(
@@ -414,7 +415,7 @@ class _ArtikelListScreenState extends State<ArtikelListScreen>
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF4CAF50).withOpacity(0.2),
+              color: AppColors.primary.withOpacity(0.2),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -586,7 +587,7 @@ class _ArtikelListScreenState extends State<ArtikelListScreen>
                         ),
                         child: const Icon(
                           Icons.arrow_forward_rounded,
-                          color: Color(0xFF4CAF50),
+                          color: AppColors.primary,
                           size: 14,
                         ),
                       ),
@@ -687,7 +688,7 @@ class _ArtikelListScreenState extends State<ArtikelListScreen>
                       style: const TextStyle(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF1B5E20),
+                        color: AppColors.primaryDark,
                         height: 1.3,
                       ),
                       maxLines: 2,
@@ -720,12 +721,12 @@ class _ArtikelListScreenState extends State<ArtikelListScreen>
                         ),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                            colors: [AppColors.gradientStart, AppColors.gradientEnd],
                           ),
                           borderRadius: BorderRadius.circular(8),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF4CAF50).withOpacity(0.3),
+                              color: AppColors.primary.withOpacity(0.3),
                               blurRadius: 4,
                               offset: const Offset(0, 2),
                             ),
@@ -773,8 +774,8 @@ class _ArtikelListScreenState extends State<ArtikelListScreen>
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFF4CAF50).withOpacity(0.1),
-                  const Color(0xFF81C784).withOpacity(0.1),
+                  AppColors.primary.withOpacity(0.1),
+                  AppColors.primaryLight.withOpacity(0.1),
                 ],
               ),
               shape: BoxShape.circle,
@@ -782,7 +783,7 @@ class _ArtikelListScreenState extends State<ArtikelListScreen>
             child: const Icon(
               Icons.menu_book_rounded,
               size: 60,
-              color: Color(0xFF4CAF50),
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(height: 20),
@@ -791,7 +792,7 @@ class _ArtikelListScreenState extends State<ArtikelListScreen>
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF1B5E20),
+              color: AppColors.primaryDark,
             ),
           ),
           const SizedBox(height: 8),
@@ -812,7 +813,7 @@ class _ArtikelListScreenState extends State<ArtikelListScreen>
             icon: const Icon(Icons.refresh_rounded, size: 18),
             label: const Text('Refresh'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4CAF50),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
@@ -851,7 +852,7 @@ class _ArtikelListScreenState extends State<ArtikelListScreen>
               _errorMessage!,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: Color(0xFF1A1A1A),
+                color: AppColors.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -863,7 +864,7 @@ class _ArtikelListScreenState extends State<ArtikelListScreen>
             icon: const Icon(Icons.refresh, size: 18),
             label: const Text('Coba Lagi'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4CAF50),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
@@ -887,16 +888,16 @@ class _ArtikelListScreenState extends State<ArtikelListScreen>
   }
 
   Color _getKategoriColor(String? kategori) {
-    if (kategori == null) return const Color(0xFF4CAF50);
+    if (kategori == null) return AppColors.primary;
     final k = kategori.toLowerCase();
     if (k.contains('lingkungan') || k.contains('hijau'))
-      return const Color(0xFF4CAF50);
+      return AppColors.primary;
     if (k.contains('kesehatan')) return const Color(0xFFE91E63);
-    if (k.contains('teknologi')) return const Color(0xFF1976D2);
+    if (k.contains('teknologi')) return AppColors.teal;
     if (k.contains('pendidikan')) return const Color(0xFF7B1FA2);
     if (k.contains('ekonomi') || k.contains('bisnis'))
       return const Color(0xFFFFA000);
-    return const Color(0xFF4CAF50);
+    return AppColors.primary;
   }
 
   String _estimateReadingTime(String content) {

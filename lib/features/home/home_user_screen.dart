@@ -23,6 +23,7 @@ import 'package:resik/features/home/home_user_screen.dart';
 
 // ✅ TAMBAHKAN IMPORT INI:
 import '../shared/jenis_sampah_list_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class HomeUserScreen extends StatefulWidget {
   final double? initialSaldo;
@@ -464,15 +465,15 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
         decoration: BoxDecoration(
           gradient: isActive
               ? const LinearGradient(
-                  colors: [Color(0xFF4CAF50), Color(0xFF81C784)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 )
               : null,
-          color: isActive ? null : const Color(0xFFE8F5E9),
+          color: isActive ? null : AppColors.cardBg,
           borderRadius: BorderRadius.circular(20),
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: const Color(0xFF4CAF50).withOpacity(0.3),
+                    color: AppColors.primary.withOpacity(0.3),
                     blurRadius: 6,
                     offset: const Offset(0, 3),
                   ),
@@ -485,14 +486,14 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
             Icon(
               icon,
               size: 18,
-              color: isActive ? Colors.white : const Color(0xFF4CAF50),
+              color: isActive ? Colors.white : AppColors.primary,
             ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 label,
                 style: TextStyle(
-                  color: isActive ? Colors.white : const Color(0xFF4CAF50),
+                  color: isActive ? Colors.white : AppColors.primary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -539,7 +540,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: isActive
                   ? BoxDecoration(
-                      color: const Color(0xFF4CAF50),
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.circular(20),
                     )
                   : null,
@@ -579,7 +580,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF4CAF50), Color(0xFF81C784)],
+          colors: [AppColors.gradientStart, AppColors.gradientEnd],
         ),
       ),
       child: SafeArea(
@@ -621,7 +622,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                   ? NetworkImage(_userData!['foto'])
                   : null,
               child: _userData?['foto'] == null
-                  ? const Icon(Icons.person, size: 40, color: Color(0xFF1B5E20))
+                  ? const Icon(Icons.person, size: 40, color: AppColors.primaryDark)
                   : null,
             ),
           ),
@@ -737,10 +738,10 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F8E9), // Warna hijau sangat muda (background)
+        color: AppColors.pageBg, // Warna hijau sangat muda (background)
         borderRadius: BorderRadius.circular(12),
         // Menggunakan border solid sebagai alternatif karena package dotted_border belum ada
-        border: Border.all(color: const Color(0xFF81C784), width: 1.5),
+        border: Border.all(color: AppColors.primaryLight, width: 1.5),
       ),
       child: Row(
         children: [
@@ -750,7 +751,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
               color: Colors.white,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.eco, color: Color(0xFF4CAF50), size: 24),
+            child: const Icon(Icons.eco, color: AppColors.primary, size: 24),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -760,7 +761,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                 const Text(
                   'Pendaftaran B3 dibuka',
                   style: TextStyle(
-                    color: Color(0xFF1B5E20),
+                    color: AppColors.primaryDark,
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                   ),
@@ -778,7 +779,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
           ElevatedButton(
             onPressed: () => _navigateToPage('b3'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4CAF50),
+              backgroundColor: AppColors.primary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -805,7 +806,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
       ),
       child: RefreshIndicator(
         onRefresh: _handleRefresh,
-        color: const Color(0xFF4CAF50),
+        color: AppColors.primary,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
@@ -835,7 +836,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4CAF50),
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Material(
@@ -933,7 +934,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: const Color(0xFF4CAF50), size: 28),
+          Icon(icon, color: AppColors.primary, size: 28),
           const SizedBox(height: 8),
           Text(
             title,
@@ -955,7 +956,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1B5E20),
+                    color: AppColors.primaryDark,
                     fontFamily: 'Montserrat',
                   ),
                 ),
@@ -973,14 +974,14 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
         style: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF1B5E20),
+          color: AppColors.primaryDark,
         ),
       ),
       TextButton(
         onPressed: onViewAll, // ✅ Gunakan callback dari parameter
         child: const Text(
           'Lihat Semua',
-          style: TextStyle(color: Color(0xFF4CAF50)),
+          style: TextStyle(color: AppColors.primary),
         ),
       ),
     ],
@@ -1101,7 +1102,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF1B5E20),
+                              color: AppColors.primaryDark,
                               height: 1.3,
                             ),
                             maxLines: 2,
@@ -1118,7 +1119,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                                   const Icon(
                                     Icons.calendar_today_rounded,
                                     size: 10,
-                                    color: Color(0xFF4CAF50),
+                                    color: AppColors.primary,
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
@@ -1126,7 +1127,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                                     style: const TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF1B5E20),
+                                      color: AppColors.primaryDark,
                                     ),
                                   ),
                                 ],
@@ -1140,8 +1141,8 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
                                     colors: [
-                                      Color(0xFF2E7D32),
-                                      Color(0xFF4CAF50),
+                                      AppColors.primary,
+                                      AppColors.primary,
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(6),
@@ -1251,7 +1252,7 @@ Widget _buildJenisSampahGrid() => GridView.count(
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: Colors.grey.shade200),
         ),
-        child: Icon(icon, size: 32, color: const Color(0xFF4CAF50)),
+        child: Icon(icon, size: 32, color: AppColors.primary),
       ),
       const SizedBox(height: 4),
       Text(

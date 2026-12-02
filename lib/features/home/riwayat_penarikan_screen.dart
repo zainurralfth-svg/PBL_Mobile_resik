@@ -10,6 +10,7 @@ import 'laporan_screen.dart';
 import 'info_tps_screen.dart';
 import 'package:intl/intl.dart';
 import '../b3/warga/b3_info_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class RiwayatPenarikanScreen extends StatefulWidget {
   const RiwayatPenarikanScreen({super.key});
@@ -150,7 +151,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       body: Column(
         children: [
           // ============ CUSTOM APPBAR ============
@@ -159,7 +160,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                colors: [AppColors.gradientStart, AppColors.gradientEnd],
               ),
             ),
             child: SafeArea(
@@ -267,7 +268,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
           Expanded(
             child: RefreshIndicator(
               onRefresh: _handleRefresh,
-              color: const Color(0xFF4CAF50),
+              color: AppColors.primary,
               backgroundColor: Colors.white,
               child: FadeTransition(
                 opacity: _fadeAnimation,
@@ -341,7 +342,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
         decoration: BoxDecoration(
           gradient: isActive
               ? const LinearGradient(
-                  colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 )
               : null,
           color: isActive ? null : const Color(0xFFF5F5F5),
@@ -350,7 +351,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: const Color(0xFF4CAF50).withOpacity(0.3),
+                    color: AppColors.primary.withOpacity(0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -394,15 +395,15 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
         decoration: BoxDecoration(
           gradient: isActive
               ? const LinearGradient(
-                  colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 )
               : null,
-          color: isActive ? null : const Color(0xFFE8F5E9),
+          color: isActive ? null : AppColors.cardBg,
           borderRadius: BorderRadius.circular(20),
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: const Color(0xFF4CAF50).withOpacity(0.3),
+                    color: AppColors.primary.withOpacity(0.3),
                     blurRadius: 6,
                     offset: const Offset(0, 3),
                   ),
@@ -415,14 +416,14 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
             Icon(
               icon,
               size: 18,
-              color: isActive ? Colors.white : const Color(0xFF2E7D32),
+              color: isActive ? Colors.white : AppColors.primary,
             ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 label,
                 style: TextStyle(
-                  color: isActive ? Colors.white : const Color(0xFF2E7D32),
+                  color: isActive ? Colors.white : AppColors.primary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -499,7 +500,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: isActive
                   ? const BoxDecoration(
-                      color: Color(0xFF4CAF50),
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.all(Radius.circular(20)),
                     )
                   : null,
@@ -540,7 +541,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
           SizedBox(
             height: MediaQuery.of(context).size.height - 300,
             child: const Center(
-              child: CircularProgressIndicator(color: Color(0xFF4CAF50)),
+              child: CircularProgressIndicator(color: AppColors.primary),
             ),
           ),
         ],
@@ -584,7 +585,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
                     icon: const Icon(Icons.refresh_rounded, size: 18),
                     label: const Text('Coba Lagi'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4CAF50),
+                      backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
@@ -629,8 +630,8 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          const Color(0xFF4CAF50).withOpacity(0.1),
-                          const Color(0xFF81C784).withOpacity(0.1),
+                          AppColors.primary.withOpacity(0.1),
+                          AppColors.primaryLight.withOpacity(0.1),
                         ],
                       ),
                       shape: BoxShape.circle,
@@ -638,7 +639,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
                     child: const Icon(
                       Icons.account_balance_wallet_rounded,
                       size: 60,
-                      color: Color(0xFF4CAF50),
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -649,7 +650,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1B5E20),
+                      color: AppColors.primaryDark,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -707,8 +708,8 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
         statusIcon = Icons.schedule_rounded;
         break;
       case 'berhasil':
-        statusColor = const Color(0xFF2E7D32);
-        statusBgColor = const Color(0xFFE8F5E9);
+        statusColor = AppColors.primary;
+        statusBgColor = AppColors.cardBg;
         statusText = 'BERHASIL';
         statusIcon = Icons.check_circle_rounded;
         break;
@@ -783,7 +784,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1B5E20),
+                          color: AppColors.primaryDark,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -842,7 +843,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFFF9FBF9),
+                color: AppColors.pageBg,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Column(
@@ -853,13 +854,13 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
                     namaPenerima,
                     Icons.person_outline_rounded,
                   ),
-                  const Divider(height: 16, color: Color(0xFFE8F5E9)),
+                  const Divider(height: 16, color: AppColors.cardBg),
                   _buildInfoRow(
                     'Metode',
                     jenisLayanan == 'bank' ? namaBank : jenisEWallet,
                     Icons.payment_rounded,
                   ),
-                  const Divider(height: 16, color: Color(0xFFE8F5E9)),
+                  const Divider(height: 16, color: AppColors.cardBg),
                   _buildInfoRow(
                     'Nomor',
                     jenisLayanan == 'bank'
@@ -878,8 +879,8 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    const Color(0xFFE8F5E9),
-                    const Color(0xFFE8F5E9).withOpacity(0.5),
+                    AppColors.cardBg,
+                    AppColors.cardBg.withOpacity(0.5),
                   ],
                 ),
                 borderRadius: BorderRadius.circular(10),
@@ -894,7 +895,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
                         'Jumlah Penarikan',
                         style: TextStyle(
                           fontSize: 11,
-                          color: Color(0xFF1B5E20),
+                          color: AppColors.primaryDark,
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -904,7 +905,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2E7D32),
+                          color: AppColors.primary,
                         ),
                       ),
                     ],
@@ -999,10 +1000,10 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: const Color(0xFFE8F5E9),
+            color: AppColors.cardBg,
             borderRadius: BorderRadius.circular(6),
           ),
-          child: Icon(icon, size: 12, color: const Color(0xFF2E7D32)),
+          child: Icon(icon, size: 12, color: AppColors.primary),
         ),
         const SizedBox(width: 8),
         SizedBox(
@@ -1022,7 +1023,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
             value,
             style: const TextStyle(
               fontSize: 12,
-              color: Color(0xFF1B5E20),
+              color: AppColors.primaryDark,
               fontWeight: FontWeight.w600,
             ),
           ),

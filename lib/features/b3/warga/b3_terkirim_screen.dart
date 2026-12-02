@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 
 import 'b3_form_screen.dart' show B3FormData;
 import 'b3_riwayat_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class B3TerkirimScreen extends StatelessWidget {
   /// Kalau tidak diisi, dipakai data contoh (bisa dibuka sendiri).
@@ -24,11 +25,11 @@ class B3TerkirimScreen extends StatelessWidget {
     this.status = 'Terdaftar',
   });
 
-  static const _green = Color(0xFF2E7D32);
-  static const _greenDark = Color(0xFF1B5E20);
-  static const _cream = Color(0xFFFAF4DC);
-  static const _card = Color(0xFFFFFDF5);
-  static const _badgeBg = Color(0xFFEAE4BE);
+  static const _green = AppColors.primary;
+  static const _greenDark = AppColors.primaryDark;
+  static const _cream = AppColors.cardBg;
+  static const _card = AppColors.pageBg;
+  static const _badgeBg = AppColors.cardBg;
 
   @override
   Widget build(BuildContext context) {

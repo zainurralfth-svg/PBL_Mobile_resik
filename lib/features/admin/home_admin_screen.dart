@@ -17,6 +17,7 @@ import 'notification_list_screen_admin.dart';
 
 import 'package:provider/provider.dart';
 import '../../providers/statistik_provider.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class HomeAdminScreen extends StatefulWidget {
   const HomeAdminScreen({super.key});
@@ -216,7 +217,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
+                  color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -237,9 +238,9 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(ctx, false),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF4CAF50),
+                        foregroundColor: AppColors.primary,
                         side: const BorderSide(
-                          color: Color(0xFF4CAF50),
+                          color: AppColors.primary,
                           width: 1.5,
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 14),
@@ -426,15 +427,15 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
         decoration: BoxDecoration(
           gradient: isActive
               ? const LinearGradient(
-                  colors: [Color(0xFF4CAF50), Color(0xFF81C784)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 )
               : null,
-          color: isActive ? null : const Color(0xFFE8F5E9),
+          color: isActive ? null : AppColors.cardBg,
           borderRadius: BorderRadius.circular(20),
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: const Color(0xFF4CAF50).withOpacity(0.3),
+                    color: AppColors.primary.withOpacity(0.3),
                     blurRadius: 6,
                     offset: const Offset(0, 3),
                   ),
@@ -447,14 +448,14 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
             Icon(
               icon,
               size: 18,
-              color: isActive ? Colors.white : const Color(0xFF4CAF50),
+              color: isActive ? Colors.white : AppColors.primary,
             ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 label,
                 style: TextStyle(
-                  color: isActive ? Colors.white : const Color(0xFF4CAF50),
+                  color: isActive ? Colors.white : AppColors.primary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -496,7 +497,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: isActive
                   ? BoxDecoration(
-                      color: const Color(0xFF4CAF50),
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.circular(20),
                     )
                   : null,
@@ -535,7 +536,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF4CAF50), Color(0xFF81C784)],
+          colors: [AppColors.gradientStart, AppColors.gradientEnd],
         ),
       ),
       child: SafeArea(
@@ -546,7 +547,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
               child: RefreshIndicator(
                 onRefresh: _handleRefresh,
                 color: Colors.white,
-                backgroundColor: const Color(0xFF2E7D32),
+                backgroundColor: AppColors.primary,
                 child: _buildBody(),
               ),
             ),
@@ -571,7 +572,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                 ? NetworkImage(foto)
                 : null,
             child: (foto == null || foto.toString().isEmpty)
-                ? const Icon(Icons.person, size: 40, color: Color(0xFF1B5E20))
+                ? const Icon(Icons.person, size: 40, color: AppColors.primaryDark)
                 : null,
           ),
           const SizedBox(width: 12),
@@ -746,7 +747,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
               borderRadius: BorderRadius.circular(16),
             ),
             child: const Center(
-              child: CircularProgressIndicator(color: Color(0xFF2196F3)),
+              child: CircularProgressIndicator(color: AppColors.teal),
             ),
           );
         }
@@ -758,15 +759,15 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Color(0xFFE8F5E9),
-                Color(0xFFC8E6C9),
+                AppColors.cardBg,
+                AppColors.inactive,
                 Color(0xFFA5D6A7),
               ],
             ),
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF4CAF50).withOpacity(0.15),
+                color: AppColors.primary.withOpacity(0.15),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -781,7 +782,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                        colors: [AppColors.gradientStart, AppColors.gradientEnd],
                       ),
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -797,7 +798,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1B5E20),
+                      color: AppColors.primaryDark,
                     ),
                   ),
                 ],
@@ -822,7 +823,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                       '${stats['hari_ini'] ?? 0}',
                       'Transaksi',
                       Icons.receipt_long_rounded,
-                      const Color(0xFF2196F3),
+                      AppColors.teal,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -831,7 +832,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                       '${stats['selesai'] ?? 0}',
                       'Selesai',
                       Icons.check_circle_outline_rounded,
-                      const Color(0xFF4CAF50),
+                      AppColors.primary,
                     ),
                   ),
                 ],
@@ -876,7 +877,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                         'Total Nominal',
                         _formatRupiah(stats['total_nominal_hari_ini'] ?? 0),
                         Icons.attach_money_rounded,
-                        const Color(0xFF2E7D32),
+                        AppColors.primary,
                       ),
                     ),
                     Container(
@@ -925,7 +926,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2E7D32),
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.eco, color: Colors.white, size: 24),
@@ -938,7 +939,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                     const Text(
                       'Penjemputan B3 Hari Ini',
                       style: TextStyle(
-                        color: Color(0xFF1B5E20),
+                        color: AppColors.primaryDark,
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
                       ),
@@ -960,7 +961,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text('Sudah dijemput', style: TextStyle(fontSize: 11, color: Colors.grey)),
-              Text('$dijemput / $totalWarga warga', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF1B5E20))),
+              Text('$dijemput / $totalWarga warga', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
             ],
           ),
           const SizedBox(height: 8),
@@ -968,8 +969,8 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               value: progress,
-              backgroundColor: const Color(0xFFE8F5E9),
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF2E7D32)),
+              backgroundColor: AppColors.cardBg,
+              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
               minHeight: 6,
             ),
           ),
@@ -988,7 +989,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                 ).then((_) => _fetchB3Summary());
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2E7D32),
+                backgroundColor: AppColors.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -1103,14 +1104,14 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
         style: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF1B5E20),
+          color: AppColors.primaryDark,
         ),
       ),
       TextButton(
         onPressed: onViewAll,
         child: const Text(
           'Lihat Semua',
-          style: TextStyle(color: Color(0xFF4CAF50)),
+          style: TextStyle(color: AppColors.primary),
         ),
       ),
     ],
@@ -1202,7 +1203,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: Colors.grey.shade200),
         ),
-        child: Icon(icon, size: 32, color: const Color(0xFF4CAF50)),
+        child: Icon(icon, size: 32, color: AppColors.primary),
       ),
       const SizedBox(height: 4),
       Text(

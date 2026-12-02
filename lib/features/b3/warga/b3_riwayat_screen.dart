@@ -8,19 +8,20 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../config/api_config.dart';
 import 'b3_detail_screen.dart';
 import 'b3_info_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 /// Ubah ke false setelah endpoint API B3 siap.
 const bool kB3UseDummyData = false;
 
 // ==================== PALET WARNA ====================
 class _C {
-  static const green = Color(0xFF2D6A1E);
-  static const greenDark = Color(0xFF1F4F14);
-  static const cream = Color(0xFFFFF8E1);
-  static const card = Color(0xFFFFFCF0);
-  static const chipIdle = Color(0xFFEDE5B8);
-  static const text = Color(0xFF2B2B2B);
-  static const muted = Color(0xFF6B6B6B);
+  static const green = AppColors.primary;
+  static const greenDark = AppColors.primaryDark;
+  static const cream = AppColors.pageBg;
+  static const card = AppColors.pageBg;
+  static const chipIdle = AppColors.cardBg;
+  static const text = AppColors.textPrimary;
+  static const muted = AppColors.textSecondary;
 }
 
 // ==================== MODEL ====================
@@ -497,7 +498,7 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
     switch (s) {
       case B3Status.terdaftar:
         label = 'Terdaftar';
-        bg = const Color(0xFFEDE5B8);
+        bg = AppColors.cardBg;
         fg = const Color(0xFF6B5B00);
         break;
       case B3Status.dijadwalkan:
@@ -513,7 +514,7 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
       case B3Status.diverifikasi:
         label = 'Diverifikasi';
         bg = const Color(0xFFD7EDCF);
-        fg = const Color(0xFF2D6A1E);
+        fg = AppColors.primary;
         break;
       case B3Status.tidakSesuai:
         label = 'Tidak sesuai';

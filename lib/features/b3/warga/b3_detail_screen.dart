@@ -5,19 +5,20 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../config/api_config.dart';
+import 'package:resik/theme/app_colors.dart';
 
 /// Ubah ke false setelah endpoint detail B3 siap.
 const bool kB3DetailUseDummy = false;
 
 class _C {
-  static const green = Color(0xFF2D6A1E);
-  static const cream = Color(0xFFFFF8E1);
-  static const card = Color(0xFFFFFCF0);
-  static const iconBg = Color(0xFFE3EDCF);
-  static const muted = Color(0xFF6B6B6B);
-  static const pending = Color(0xFFE2DDB9);
-  static const pendingText = Color(0xFF9A9777);
-  static const divider = Color(0xFFE9E3C8);
+  static const green = AppColors.primary;
+  static const cream = AppColors.pageBg;
+  static const card = AppColors.pageBg;
+  static const iconBg = AppColors.cardBg;
+  static const muted = AppColors.textSecondary;
+  static const pending = AppColors.warningBg;
+  static const pendingText = AppColors.warningText;
+  static const divider = AppColors.cardBg;
   static const red = Color(0xFFB3261E);
 }
 
@@ -501,7 +502,7 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
     switch (s) {
       case B3DetailStatus.terdaftar:
         label = 'Terdaftar';
-        bg = const Color(0xFFEDE5B8);
+        bg = AppColors.cardBg;
         fg = const Color(0xFF6B5B00);
         break;
       case B3DetailStatus.dijadwalkan:

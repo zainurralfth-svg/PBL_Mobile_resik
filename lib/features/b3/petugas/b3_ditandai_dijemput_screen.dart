@@ -6,13 +6,14 @@ import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import '../../../config/api_config.dart';
 import 'petugas_session.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class _C {
-  static const green = Color(0xFF2D6A1E);
-  static const cream = Color(0xFFFFF8E1);
-  static const card = Color(0xFFFFFCF0);
-  static const border = Color(0xFFE9E3C8);
-  static const muted = Color(0xFF6B6B6B);
+  static const green = AppColors.primary;
+  static const cream = AppColors.pageBg;
+  static const card = AppColors.pageBg;
+  static const border = AppColors.cardBg;
+  static const muted = AppColors.textSecondary;
 }
 
 class B3DitandaiDijemputScreen extends StatefulWidget {

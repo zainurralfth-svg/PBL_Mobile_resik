@@ -8,19 +8,20 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../../../config/api_config.dart';
 import 'petugas_session.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class _C {
-  static const green = Color(0xFF2D6A1E);
-  static const cream = Color(0xFFFFF8E1);
-  static const card = Color(0xFFFFFCF0);
-  static const olive = Color(0xFFE8E2B5);
-  static const biru = Color(0xFFDCE8F5);
-  static const iconBg = Color(0xFFE3EDCF);
-  static const divider = Color(0xFFE9E3C8);
-  static const note = Color(0xFFF6E7B8);
-  static const noteText = Color(0xFF7A6420);
-  static const text = Color(0xFF2B2B2B);
-  static const muted = Color(0xFF6B6B6B);
+  static const green = AppColors.primary;
+  static const cream = AppColors.pageBg;
+  static const card = AppColors.pageBg;
+  static const olive = AppColors.cardBg;
+  static const biru = AppColors.tealLight;
+  static const iconBg = AppColors.cardBg;
+  static const divider = AppColors.cardBg;
+  static const note = AppColors.warningBg;
+  static const noteText = AppColors.warningText;
+  static const text = AppColors.textPrimary;
+  static const muted = AppColors.textSecondary;
 }
 
 class _Muatan {

@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import '../../../config/api_config.dart';
 import '../auth/login/login_screen.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -260,7 +261,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Foto profil berhasil diupdate!'),
-              backgroundColor: Color(0xFF22C55E),
+              backgroundColor: AppColors.primary,
             ),
           );
         }
@@ -343,7 +344,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Data pribadi berhasil diupdate!'),
-              backgroundColor: Color(0xFF22C55E),
+              backgroundColor: AppColors.primary,
             ),
           );
         } else {
@@ -437,7 +438,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Informasi kontak berhasil diupdate!'),
-              backgroundColor: Color(0xFF22C55E),
+              backgroundColor: AppColors.primary,
             ),
           );
         } else {
@@ -494,12 +495,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF22C55E), Color(0xFF16A34A)],
+                        colors: [AppColors.gradientStart, AppColors.gradientEnd],
                       ),
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF22C55E).withOpacity(0.4),
+                          color: AppColors.primary.withOpacity(0.4),
                           blurRadius: 16,
                           offset: const Offset(0, 6),
                         ),
@@ -519,7 +520,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1B5E20),
+                      color: AppColors.primaryDark,
                       fontFamily: 'Poppins',
                     ),
                   ),
@@ -532,7 +533,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       'Masukkan email baru yang ingin Anda gunakan:',
                       style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF6B7280),
+                        color: AppColors.textSecondary,
                         fontFamily: 'Poppins',
                       ),
                       textAlign: TextAlign.center,
@@ -547,10 +548,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         hintStyle: TextStyle(color: Colors.grey[400]),
                         prefixIcon: const Icon(
                           Icons.email_outlined,
-                          color: Color(0xFF22C55E),
+                          color: AppColors.primary,
                         ),
                         filled: true,
-                        fillColor: const Color(0xFFF9FAFB),
+                        fillColor: AppColors.pageBg,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(color: Colors.grey[300]!),
@@ -562,7 +563,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: const BorderSide(
-                            color: Color(0xFF22C55E),
+                            color: AppColors.primary,
                             width: 2,
                           ),
                         ),
@@ -609,7 +610,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ScaffoldMessenger.of(context).showSnackBar(
                               SnackBar(
                                 content: Text(result['message']),
-                                backgroundColor: const Color(0xFF22C55E),
+                                backgroundColor: AppColors.primary,
                               ),
                             );
                           } else {
@@ -624,13 +625,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           }
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF22C55E),
+                          backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                           elevation: 4,
-                          shadowColor: const Color(0xFF22C55E).withOpacity(0.4),
+                          shadowColor: AppColors.primary.withOpacity(0.4),
                         ),
                         child: const Text(
                           'Kirim Kode Verifikasi',
@@ -647,17 +648,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8F5E9),
+                        color: AppColors.cardBg,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: const Color(0xFF22C55E).withOpacity(0.3),
+                          color: AppColors.primary.withOpacity(0.3),
                         ),
                       ),
                       child: Row(
                         children: [
                           const Icon(
                             Icons.check_circle_outline,
-                            color: Color(0xFF22C55E),
+                            color: AppColors.primary,
                             size: 20,
                           ),
                           const SizedBox(width: 8),
@@ -666,7 +667,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               'Kode telah dikirim ke ${_newEmailCtrl.text}',
                               style: const TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF1B5E20),
+                                color: AppColors.primaryDark,
                                 fontFamily: 'Poppins',
                               ),
                             ),
@@ -680,7 +681,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       'Masukkan kode verifikasi 4 digit:',
                       style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF6B7280),
+                        color: AppColors.textSecondary,
                         fontFamily: 'Poppins',
                       ),
                       textAlign: TextAlign.center,
@@ -695,10 +696,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         hintStyle: TextStyle(color: Colors.grey[400]),
                         prefixIcon: const Icon(
                           Icons.lock_outline,
-                          color: Color(0xFF22C55E),
+                          color: AppColors.primary,
                         ),
                         filled: true,
-                        fillColor: const Color(0xFFF9FAFB),
+                        fillColor: AppColors.pageBg,
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(color: Colors.grey[300]!),
@@ -710,7 +711,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: const BorderSide(
-                            color: Color(0xFF22C55E),
+                            color: AppColors.primary,
                             width: 2,
                           ),
                         ),
@@ -756,7 +757,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ScaffoldMessenger.of(context).showSnackBar(
                               const SnackBar(
                                 content: Text('Kode verifikasi benar'),
-                                backgroundColor: Color(0xFF22C55E),
+                                backgroundColor: AppColors.primary,
                               ),
                             );
                           } else {
@@ -771,13 +772,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           }
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF22C55E),
+                          backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                           elevation: 4,
-                          shadowColor: const Color(0xFF22C55E).withOpacity(0.4),
+                          shadowColor: AppColors.primary.withOpacity(0.4),
                         ),
                         child: const Text(
                           'Verifikasi Kode',
@@ -802,7 +803,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       child: const Text(
                         '← Kirim Ulang Kode',
                         style: TextStyle(
-                          color: Color(0xFF22C55E),
+                          color: AppColors.primary,
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -812,17 +813,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     Container(
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8F5E9),
+                        color: AppColors.cardBg,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: const Color(0xFF22C55E).withOpacity(0.3),
+                          color: AppColors.primary.withOpacity(0.3),
                         ),
                       ),
                       child: Row(
                         children: [
                           const Icon(
                             Icons.check_circle,
-                            color: Color(0xFF22C55E),
+                            color: AppColors.primary,
                             size: 24,
                           ),
                           const SizedBox(width: 12),
@@ -835,7 +836,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF1B5E20),
+                                    color: AppColors.primaryDark,
                                     fontFamily: 'Poppins',
                                   ),
                                 ),
@@ -844,7 +845,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   'Email akan diubah ke ${_newEmailCtrl.text}',
                                   style: const TextStyle(
                                     fontSize: 12,
-                                    color: Color(0xFF6B7280),
+                                    color: AppColors.textSecondary,
                                     fontFamily: 'Poppins',
                                   ),
                                 ),
@@ -894,7 +895,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 content: Text(
                                   result['message'] ?? 'Email berhasil diubah!',
                                 ),
-                                backgroundColor: const Color(0xFF22C55E),
+                                backgroundColor: AppColors.primary,
                               ),
                             );
                           } else {
@@ -909,13 +910,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           }
                         },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF22C55E),
+                          backgroundColor: AppColors.primary,
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                           elevation: 4,
-                          shadowColor: const Color(0xFF22C55E).withOpacity(0.4),
+                          shadowColor: AppColors.primary.withOpacity(0.4),
                         ),
                         child: const Text(
                           'Simpan Perubahan',
@@ -990,12 +991,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFF22C55E), Color(0xFF16A34A)],
+                          colors: [AppColors.gradientStart, AppColors.gradientEnd],
                         ),
                         shape: BoxShape.circle,
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF22C55E).withOpacity(0.4),
+                            color: AppColors.primary.withOpacity(0.4),
                             blurRadius: 16,
                             offset: const Offset(0, 6),
                           ),
@@ -1015,7 +1016,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1B5E20),
+                        color: AppColors.primaryDark,
                         fontFamily: 'Poppins',
                       ),
                     ),
@@ -1027,7 +1028,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         'Kode verifikasi akan dikirim ke email Anda untuk keamanan.',
                         style: TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF6B7280),
+                          color: AppColors.textSecondary,
                           fontFamily: 'Poppins',
                         ),
                         textAlign: TextAlign.center,
@@ -1038,10 +1039,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE3F2FD),
+                          color: AppColors.tealLight,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: const Color(0xFF2196F3).withOpacity(0.3),
+                            color: AppColors.teal.withOpacity(0.3),
                           ),
                         ),
                         child: Row(
@@ -1060,7 +1061,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     'Email terdaftar',
                                     style: TextStyle(
                                       fontSize: 11,
-                                      color: Color(0xFF6B7280),
+                                      color: AppColors.textSecondary,
                                       fontFamily: 'Poppins',
                                     ),
                                   ),
@@ -1070,7 +1071,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF1976D2),
+                                      color: AppColors.teal,
                                       fontFamily: 'Poppins',
                                     ),
                                     overflow: TextOverflow.ellipsis,
@@ -1111,7 +1112,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     result['message'] ??
                                         'Kode OTP telah dikirim',
                                   ),
-                                  backgroundColor: const Color(0xFF22C55E),
+                                  backgroundColor: AppColors.primary,
                                 ),
                               );
                             } else {
@@ -1126,7 +1127,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             }
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF22C55E),
+                            backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -1166,10 +1167,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE8F5E9),
+                          color: AppColors.cardBg,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: const Color(0xFF22C55E).withOpacity(0.3),
+                            color: AppColors.primary.withOpacity(0.3),
                           ),
                         ),
                         child: Row(
@@ -1178,7 +1179,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           children: [
                             const Icon(
                               Icons.check_circle_outline,
-                              color: Color(0xFF22C55E),
+                              color: AppColors.primary,
                               size: 20,
                             ),
                             const SizedBox(width: 8),
@@ -1191,7 +1192,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     'Kode verifikasi telah dikirim ke:',
                                     style: TextStyle(
                                       fontSize: 11,
-                                      color: Color(0xFF6B7280),
+                                      color: AppColors.textSecondary,
                                       fontFamily: 'Poppins',
                                     ),
                                   ),
@@ -1201,7 +1202,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.bold,
-                                      color: Color(0xFF1B5E20),
+                                      color: AppColors.primaryDark,
                                       fontFamily: 'Poppins',
                                     ),
                                   ),
@@ -1217,7 +1218,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         'Masukkan kode verifikasi 4 digit:',
                         style: TextStyle(
                           fontSize: 13,
-                          color: Color(0xFF6B7280),
+                          color: AppColors.textSecondary,
                           fontFamily: 'Poppins',
                         ),
                         textAlign: TextAlign.center,
@@ -1232,10 +1233,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           hintStyle: TextStyle(color: Colors.grey[400]),
                           prefixIcon: const Icon(
                             Icons.lock_outline,
-                            color: Color(0xFF22C55E),
+                            color: AppColors.primary,
                           ),
                           filled: true,
-                          fillColor: const Color(0xFFF9FAFB),
+                          fillColor: AppColors.pageBg,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide(color: Colors.grey[300]!),
@@ -1247,7 +1248,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: const BorderSide(
-                              color: Color(0xFF22C55E),
+                              color: AppColors.primary,
                               width: 2,
                             ),
                           ),
@@ -1308,7 +1309,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   content: Text(
                                     'Verifikasi berhasil! Silakan masukkan password baru',
                                   ),
-                                  backgroundColor: Color(0xFF22C55E),
+                                  backgroundColor: AppColors.primary,
                                 ),
                               );
                             } else {
@@ -1324,7 +1325,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             }
                           },
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF22C55E),
+                            backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(12),
@@ -1357,7 +1358,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         child: const Text(
                           '← Kirim Ulang Kode',
                           style: TextStyle(
-                            color: Color(0xFF22C55E),
+                            color: AppColors.primary,
                             fontWeight: FontWeight.w600,
                             fontFamily: 'Poppins',
                           ),
@@ -1371,7 +1372,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1B5E20),
+                          color: AppColors.primaryDark,
                           fontFamily: 'Poppins',
                         ),
                       ),
@@ -1385,7 +1386,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           hintStyle: TextStyle(color: Colors.grey[400]),
                           prefixIcon: const Icon(
                             Icons.lock_outline,
-                            color: Color(0xFF22C55E),
+                            color: AppColors.primary,
                           ),
                           suffixIcon: IconButton(
                             icon: Icon(
@@ -1401,7 +1402,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             },
                           ),
                           filled: true,
-                          fillColor: const Color(0xFFF9FAFB),
+                          fillColor: AppColors.pageBg,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide(color: Colors.grey[300]!),
@@ -1413,7 +1414,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: const BorderSide(
-                              color: Color(0xFF22C55E),
+                              color: AppColors.primary,
                               width: 2,
                             ),
                           ),
@@ -1435,7 +1436,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           hintStyle: TextStyle(color: Colors.grey[400]),
                           prefixIcon: const Icon(
                             Icons.lock_outline,
-                            color: Color(0xFF22C55E),
+                            color: AppColors.primary,
                           ),
                           suffixIcon: IconButton(
                             icon: Icon(
@@ -1451,7 +1452,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             },
                           ),
                           filled: true,
-                          fillColor: const Color(0xFFF9FAFB),
+                          fillColor: AppColors.pageBg,
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide(color: Colors.grey[300]!),
@@ -1463,7 +1464,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: const BorderSide(
-                              color: Color(0xFF22C55E),
+                              color: AppColors.primary,
                               width: 2,
                             ),
                           ),
@@ -1544,7 +1545,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               : null,
                           style: ElevatedButton.styleFrom(
                             backgroundColor: isStrong
-                                ? const Color(0xFF22C55E)
+                                ? AppColors.primary
                                 : Colors.grey[300],
                             foregroundColor: isStrong
                                 ? Colors.white
@@ -1554,7 +1555,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             elevation: isStrong ? 4 : 0,
                             shadowColor: isStrong
-                                ? const Color(0xFF22C55E).withOpacity(0.4)
+                                ? AppColors.primary.withOpacity(0.4)
                                 : Colors.transparent,
                           ),
                           child: const Text(
@@ -1622,10 +1623,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isStrong ? const Color(0xFFE8F5E9) : const Color(0xFFFFF3E0),
+        color: isStrong ? AppColors.cardBg : const Color(0xFFFFF3E0),
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: isStrong ? const Color(0xFF22C55E) : const Color(0xFFFF9800),
+          color: isStrong ? AppColors.primary : const Color(0xFFFF9800),
           width: 1.5,
         ),
       ),
@@ -1638,7 +1639,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 isStrong ? Icons.check_circle : Icons.info_outline,
                 size: 18,
                 color: isStrong
-                    ? const Color(0xFF22C55E)
+                    ? AppColors.primary
                     : const Color(0xFFFF9800),
               ),
               const SizedBox(width: 8),
@@ -1648,7 +1649,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
                   color: isStrong
-                      ? const Color(0xFF1B5E20)
+                      ? AppColors.primaryDark
                       : const Color(0xFFF57C00),
                   fontFamily: 'Poppins',
                 ),
@@ -1686,7 +1687,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Container(
             padding: const EdgeInsets.all(2),
             decoration: BoxDecoration(
-              color: isMet ? const Color(0xFF22C55E) : Colors.grey[300],
+              color: isMet ? AppColors.primary : Colors.grey[300],
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -1700,7 +1701,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             text,
             style: TextStyle(
               fontSize: 11,
-              color: isMet ? const Color(0xFF1B5E20) : Colors.grey[600],
+              color: isMet ? AppColors.primaryDark : Colors.grey[600],
               fontWeight: isMet ? FontWeight.w600 : FontWeight.normal,
               fontFamily: 'Poppins',
             ),
@@ -1718,14 +1719,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Icon(
             isMet ? Icons.check_circle : Icons.circle_outlined,
             size: 16,
-            color: isMet ? const Color(0xFF4CAF50) : Colors.grey[400],
+            color: isMet ? AppColors.primary : Colors.grey[400],
           ),
           const SizedBox(width: 8),
           Text(
             text,
             style: TextStyle(
               fontSize: 11,
-              color: isMet ? const Color(0xFF1B5E20) : Colors.grey[600],
+              color: isMet ? AppColors.primaryDark : Colors.grey[600],
               fontFamily: 'Poppins',
             ),
           ),
@@ -1788,7 +1789,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 14,
-                  color: Color(0xFF6B7280),
+                  color: AppColors.textSecondary,
                   fontFamily: 'Poppins',
                 ),
               ),
@@ -1812,7 +1813,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         'Batal',
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF6B7280),
+                          color: AppColors.textSecondary,
                           fontFamily: 'Poppins',
                         ),
                       ),
@@ -1921,10 +1922,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF4CAF50),
-              Color(0xFF81C784),
-              Color(0xFFC8E6C9),
-              Color(0xFFF1F8E9),
+              AppColors.primary,
+              AppColors.primaryLight,
+              AppColors.inactive,
+              AppColors.pageBg,
             ],
             stops: [0.0, 0.4, 0.7, 1.0],
           ),
@@ -1944,9 +1945,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            Color(0xFF22C55E),
-                            Color(0xFF4CAF50),
-                            Color(0xFF81C784),
+                            AppColors.primary,
+                            AppColors.primary,
+                            AppColors.primaryLight,
                           ],
                         ),
                       ),
@@ -2090,13 +2091,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                     ) => const Icon(
                                                       Icons.person,
                                                       size: 50,
-                                                      color: Color(0xFF22C55E),
+                                                      color: AppColors.primary,
                                                     ),
                                               )
                                             : const Icon(
                                                 Icons.person,
                                                 size: 50,
-                                                color: Color(0xFF22C55E),
+                                                color: AppColors.primary,
                                               )),
                                 ),
                               ),
@@ -2305,7 +2306,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                           await _saveDataPribadi(); // ← HANYA INI, TIDAK PERLU UPLOAD FOTO LAGI
                                         },
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF22C55E),
+                                    backgroundColor: AppColors.primary,
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(
                                       vertical: 12,
@@ -2393,7 +2394,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 child: ElevatedButton(
                                   onPressed: _isSaving ? null : _saveKontak,
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF22C55E),
+                                    backgroundColor: AppColors.primary,
                                     foregroundColor: Colors.white,
                                     padding: const EdgeInsets.symmetric(
                                       vertical: 12,
@@ -2502,7 +2503,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       children: [
         Row(
           children: [
-            Icon(icon, size: 18, color: const Color(0xFF22C55E)),
+            Icon(icon, size: 18, color: AppColors.primary),
             const SizedBox(width: 8),
             Text(
               title,
@@ -2540,13 +2541,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
+        color: AppColors.pageBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFE5E7EB)),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: const Color(0xFF22C55E)),
+          Icon(icon, size: 18, color: AppColors.primary),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -2556,7 +2557,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   label,
                   style: const TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF6B7280),
+                    color: AppColors.textSecondary,
                     fontFamily: 'Poppins',
                   ),
                 ),
@@ -2649,7 +2650,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         style: const TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF111827),
+                          color: AppColors.textPrimary,
                           fontFamily: 'Poppins',
                         ),
                       ),
@@ -2669,13 +2670,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
+        color: AppColors.pageBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: const Color(0xFFE5E7EB)),
       ),
       child: Row(
         children: [
-          Icon(icon, size: 18, color: const Color(0xFF22C55E)),
+          Icon(icon, size: 18, color: AppColors.primary),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -2685,7 +2686,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   label,
                   style: const TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF6B7280),
+                    color: AppColors.textSecondary,
                     fontFamily: 'Poppins',
                   ),
                 ),
@@ -2695,7 +2696,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   style: const TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF111827),
+                    color: AppColors.textPrimary,
                     fontFamily: 'Poppins',
                   ),
                 ),
@@ -2719,13 +2720,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Container(
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: const Color(0xFFF9FAFB),
+          color: AppColors.pageBg,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: const Color(0xFFE5E7EB)),
         ),
         child: Row(
           children: [
-            Icon(icon, size: 18, color: const Color(0xFF22C55E)),
+            Icon(icon, size: 18, color: AppColors.primary),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -2735,7 +2736,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     label,
                     style: const TextStyle(
                       fontSize: 11,
-                      color: Color(0xFF6B7280),
+                      color: AppColors.textSecondary,
                       fontFamily: 'Poppins',
                     ),
                   ),
@@ -2746,8 +2747,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: onTap != null
-                          ? const Color(0xFF22C55E)
-                          : const Color(0xFF111827),
+                          ? AppColors.primary
+                          : AppColors.textPrimary,
                       fontFamily: 'Poppins',
                     ),
                   ),

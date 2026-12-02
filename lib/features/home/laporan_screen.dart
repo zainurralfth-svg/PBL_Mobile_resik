@@ -12,6 +12,7 @@ import 'home_user_screen.dart';
 import 'riwayat_laporan_screnn.dart';
 import 'riwayat_setor_screen.dart';
 import 'info_tps_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class LaporanScreen extends StatefulWidget {
   const LaporanScreen({super.key});
@@ -97,7 +98,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1B5E20),
+                      color: AppColors.primaryDark,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -112,7 +113,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
                         child: _buildSourceOption(
                           icon: Icons.camera_alt_rounded,
                           label: 'Kamera',
-                          color: const Color(0xFF4CAF50),
+                          color: AppColors.primary,
                           onTap: () {
                             Navigator.pop(context);
                             _pickImage(ImageSource.camera);
@@ -124,7 +125,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
                         child: _buildSourceOption(
                           icon: Icons.photo_library_rounded,
                           label: 'Galeri',
-                          color: const Color(0xFF2196F3),
+                          color: AppColors.teal,
                           onTap: () {
                             Navigator.pop(context);
                             _pickImage(ImageSource.gallery);
@@ -350,12 +351,12 @@ class _LaporanScreenState extends State<LaporanScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF4CAF50), Color(0xFF66BB6A)],
+                    colors: [AppColors.gradientStart, AppColors.gradientEnd],
                   ),
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF4CAF50).withOpacity(0.4),
+                      color: AppColors.primary.withOpacity(0.4),
                       blurRadius: 16,
                       offset: const Offset(0, 6),
                     ),
@@ -373,7 +374,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1B5E20),
+                  color: AppColors.primaryDark,
                 ),
               ),
               const SizedBox(height: 8),
@@ -400,7 +401,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF4CAF50),
+                    backgroundColor: AppColors.primary,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
@@ -444,12 +445,12 @@ class _LaporanScreenState extends State<LaporanScreen> {
           height: 36,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+              colors: [AppColors.gradientStart, AppColors.gradientEnd],
             ),
             borderRadius: BorderRadius.circular(10),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF4CAF50).withOpacity(0.3),
+                color: AppColors.primary.withOpacity(0.3),
                 blurRadius: 8,
                 offset: const Offset(0, 3),
               ),
@@ -476,7 +477,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1B5E20),
+                  color: AppColors.primaryDark,
                 ),
               ),
               const SizedBox(height: 2),
@@ -514,7 +515,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFF4CAF50), width: 2),
+        borderSide: const BorderSide(color: AppColors.primary, width: 2),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
@@ -587,7 +588,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: isActive
                   ? const BoxDecoration(
-                      color: Color(0xFF4CAF50),
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.all(Radius.circular(20)),
                     )
                   : null,
@@ -623,7 +624,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       body: Column(
         children: [
           // ============ CUSTOM APPBAR ============
@@ -632,7 +633,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                colors: [AppColors.gradientStart, AppColors.gradientEnd],
               ),
             ),
             child: SafeArea(
@@ -789,7 +790,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
                                             ),
                                             child: const Icon(
                                               Icons.check_circle,
-                                              color: Color(0xFF4CAF50),
+                                              color: AppColors.primary,
                                               size: 20,
                                             ),
                                           ),
@@ -850,7 +851,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
                                       child: const Icon(
                                         Icons.add_a_photo_rounded,
                                         size: 40,
-                                        color: Color(0xFF4CAF50),
+                                        color: AppColors.primary,
                                       ),
                                     ),
                                     const SizedBox(height: 12),
@@ -859,7 +860,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
                                       style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.bold,
-                                        color: Color(0xFF1B5E20),
+                                        color: AppColors.primaryDark,
                                       ),
                                     ),
                                     const SizedBox(height: 4),
@@ -912,7 +913,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
                               hint: 'Pilih tanggal',
                               prefix: const Icon(
                                 Icons.event,
-                                color: Color(0xFF4CAF50),
+                                color: AppColors.primary,
                                 size: 20,
                               ),
                             ),
@@ -934,7 +935,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
                               hint: 'Otomatis dari profil',
                               prefix: const Icon(
                                 Icons.badge_rounded,
-                                color: Color(0xFF4CAF50),
+                                color: AppColors.primary,
                                 size: 20,
                               ),
                             ),
@@ -956,7 +957,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
                               hint: 'Tap tombol lokasi untuk deteksi otomatis',
                               prefix: const Icon(
                                 Icons.place_rounded,
-                                color: Color(0xFF4CAF50),
+                                color: AppColors.primary,
                                 size: 20,
                               ),
                               suffix: _isGettingLocation
@@ -967,7 +968,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
                                         height: 16,
                                         child: CircularProgressIndicator(
                                           strokeWidth: 2,
-                                          color: Color(0xFF4CAF50),
+                                          color: AppColors.primary,
                                         ),
                                       ),
                                     )
@@ -978,8 +979,8 @@ class _LaporanScreenState extends State<LaporanScreen> {
                                         decoration: BoxDecoration(
                                           gradient: const LinearGradient(
                                             colors: [
-                                              Color(0xFF2E7D32),
-                                              Color(0xFF4CAF50),
+                                              AppColors.primary,
+                                              AppColors.primary,
                                             ],
                                           ),
                                           borderRadius: BorderRadius.circular(
@@ -1032,13 +1033,13 @@ class _LaporanScreenState extends State<LaporanScreen> {
                       child: ElevatedButton(
                         onPressed: _isLoading ? null : _submitLaporan,
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF2E7D32),
+                          backgroundColor: AppColors.primary,
                           disabledBackgroundColor: Colors.grey[400],
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(14),
                           ),
                           elevation: 0,
-                          shadowColor: const Color(0xFF2E7D32).withOpacity(0.4),
+                          shadowColor: AppColors.primary.withOpacity(0.4),
                         ),
                         child: _isLoading
                             ? const Row(
@@ -1091,14 +1092,14 @@ class _LaporanScreenState extends State<LaporanScreen> {
   Widget _buildFieldLabel(String text, IconData icon) {
     return Row(
       children: [
-        Icon(icon, size: 14, color: const Color(0xFF4CAF50)),
+        Icon(icon, size: 14, color: AppColors.primary),
         const SizedBox(width: 6),
         Text(
           text,
           style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
           ),
         ),
       ],

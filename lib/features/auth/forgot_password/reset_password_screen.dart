@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../../../config/api_config.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   final String email;
@@ -155,7 +156,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         ),
         backgroundColor: isError
             ? const Color(0xFFE53935)
-            : const Color(0xFF22C55E),
+            : AppColors.primary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
@@ -172,13 +173,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         _passwordCtrl.text == _confirmPasswordCtrl.text;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF2E7D32), Color(0xFF4CAF50), Color(0xFF66BB6A)],
+            colors: [AppColors.gradientStart, AppColors.primary, AppColors.gradientEnd],
           ),
         ),
         child: SafeArea(
@@ -234,7 +235,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   padding: const EdgeInsets.all(14),
                   decoration: const BoxDecoration(
                     gradient: LinearGradient(
-                      colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                      colors: [AppColors.gradientStart, AppColors.gradientEnd],
                     ),
                     shape: BoxShape.circle,
                   ),
@@ -361,12 +362,12 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: isConfirmMatch
-                                  ? const Color(0xFFE8F5E9)
+                                  ? AppColors.cardBg
                                   : const Color(0xFFFFEBEE),
                               borderRadius: BorderRadius.circular(10),
                               border: Border.all(
                                 color: isConfirmMatch
-                                    ? const Color(0xFF22C55E).withOpacity(0.3)
+                                    ? AppColors.primary.withOpacity(0.3)
                                     : const Color(0xFFE53935).withOpacity(0.3),
                               ),
                             ),
@@ -379,7 +380,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                       : Icons.cancel,
                                   size: 14,
                                   color: isConfirmMatch
-                                      ? const Color(0xFF22C55E)
+                                      ? AppColors.primary
                                       : const Color(0xFFE53935),
                                 ),
                                 const SizedBox(width: 6),
@@ -391,7 +392,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                                     fontSize: 11,
                                     fontWeight: FontWeight.w600,
                                     color: isConfirmMatch
-                                        ? const Color(0xFF1B5E20)
+                                        ? AppColors.primaryDark
                                         : const Color(0xFFC62828),
                                     fontFamily: 'Montserrat',
                                   ),
@@ -417,7 +418,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                             child: const Text(
                               'Kembali ke Login',
                               style: TextStyle(
-                                color: Color(0xFF4CAF50),
+                                color: AppColors.primary,
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                                 fontFamily: 'Montserrat',
@@ -444,7 +445,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+              colors: [AppColors.gradientStart, AppColors.gradientEnd],
             ),
             borderRadius: BorderRadius.circular(8),
           ),
@@ -456,7 +457,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
             fontFamily: 'Montserrat',
           ),
         ),
@@ -474,11 +475,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   }) {
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FAFB),
+        color: AppColors.pageBg,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: showMatchIndicator
-              ? (isValid ? const Color(0xFF22C55E) : const Color(0xFFE53935))
+              ? (isValid ? AppColors.primary : const Color(0xFFE53935))
               : Colors.grey.shade200,
           width: showMatchIndicator ? 2 : 1.5,
         ),
@@ -487,7 +488,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         controller: controller,
         obscureText: obscureText,
         style: const TextStyle(
-          color: Color(0xFF1B5E20),
+          color: AppColors.primaryDark,
           fontFamily: 'Montserrat',
           fontSize: 14,
           fontWeight: FontWeight.w500,
@@ -502,8 +503,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           prefixIcon: Icon(
             Icons.lock_outline_rounded,
             color: showMatchIndicator
-                ? (isValid ? const Color(0xFF22C55E) : const Color(0xFFE53935))
-                : const Color(0xFF4CAF50),
+                ? (isValid ? AppColors.primary : const Color(0xFFE53935))
+                : AppColors.primary,
             size: 20,
           ),
           suffixIcon: IconButton(
@@ -533,7 +534,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       const Color(0xFFFF9800),
       const Color(0xFFFFC107),
       const Color(0xFF8BC34A),
-      const Color(0xFF22C55E),
+      AppColors.primary,
     ];
 
     final labels = [
@@ -587,11 +588,11 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: isStrong ? const Color(0xFFE8F5E9) : const Color(0xFFF5F5F5),
+        color: isStrong ? AppColors.cardBg : const Color(0xFFF5F5F5),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: isStrong
-              ? const Color(0xFF22C55E).withOpacity(0.3)
+              ? AppColors.primary.withOpacity(0.3)
               : Colors.grey.shade200,
         ),
       ),
@@ -603,7 +604,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               Icon(
                 isStrong ? Icons.check_circle : Icons.info_outline,
                 size: 16,
-                color: isStrong ? const Color(0xFF22C55E) : Colors.grey[500],
+                color: isStrong ? AppColors.primary : Colors.grey[500],
               ),
               const SizedBox(width: 8),
               Text(
@@ -611,7 +612,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
-                  color: isStrong ? const Color(0xFF1B5E20) : Colors.grey[700],
+                  color: isStrong ? AppColors.primaryDark : Colors.grey[700],
                   fontFamily: 'Montserrat',
                 ),
               ),
@@ -648,7 +649,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
           Container(
             padding: const EdgeInsets.all(2),
             decoration: BoxDecoration(
-              color: isMet ? const Color(0xFF22C55E) : Colors.grey[300],
+              color: isMet ? AppColors.primary : Colors.grey[300],
               shape: BoxShape.circle,
             ),
             child: Icon(
@@ -662,7 +663,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             text,
             style: TextStyle(
               fontSize: 11,
-              color: isMet ? const Color(0xFF1B5E20) : Colors.grey[600],
+              color: isMet ? AppColors.primaryDark : Colors.grey[600],
               fontWeight: isMet ? FontWeight.w600 : FontWeight.normal,
               fontFamily: 'Montserrat',
             ),
@@ -681,7 +682,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       decoration: BoxDecoration(
         gradient: canSubmit
             ? const LinearGradient(
-                colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                colors: [AppColors.gradientStart, AppColors.gradientEnd],
               )
             : null,
         color: canSubmit ? null : Colors.grey[300],
@@ -689,7 +690,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         boxShadow: canSubmit
             ? [
                 BoxShadow(
-                  color: const Color(0xFF4CAF50).withOpacity(0.4),
+                  color: AppColors.primary.withOpacity(0.4),
                   blurRadius: 12,
                   offset: const Offset(0, 6),
                 ),

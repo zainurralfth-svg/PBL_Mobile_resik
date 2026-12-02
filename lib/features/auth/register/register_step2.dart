@@ -3,6 +3,7 @@ import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'package:intl/intl.dart';
 import '../../../config/api_config.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class RegisterStep2 extends StatefulWidget {
   final String nama;
@@ -101,7 +102,7 @@ class _RegisterStep2State extends State<RegisterStep2>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: const Color(0xFF2E7D32),
+        backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -113,7 +114,7 @@ class _RegisterStep2State extends State<RegisterStep2>
       context: context,
       barrierDismissible: false,
       builder: (context) => const Center(
-        child: CircularProgressIndicator(color: Color(0xFF2E7D32)),
+        child: CircularProgressIndicator(color: AppColors.primary),
       ),
     );
   }
@@ -245,7 +246,7 @@ class _RegisterStep2State extends State<RegisterStep2>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF4CAF50), Color(0xFF66BB6A)],
+            colors: [AppColors.gradientStart, AppColors.gradientEnd],
           ),
         ),
         child: SafeArea(
@@ -262,7 +263,7 @@ class _RegisterStep2State extends State<RegisterStep2>
                       style: TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1B5E20),
+                        color: AppColors.primaryDark,
                         fontFamily: 'Montserrat',
                       ),
                     ),
@@ -270,7 +271,7 @@ class _RegisterStep2State extends State<RegisterStep2>
                       'Lengkapi Data Diri Anda',
                       style: TextStyle(
                         fontSize: 14,
-                        color: Color(0xFF1B5E20),
+                        color: AppColors.primaryDark,
                         fontFamily: 'Montserrat',
                       ),
                     ),
@@ -326,7 +327,7 @@ class _RegisterStep2State extends State<RegisterStep2>
                                 _obscurePassword
                                     ? Icons.visibility_off
                                     : Icons.visibility,
-                                color: const Color(0xFF2E7D32),
+                                color: AppColors.primary,
                               ),
                               onPressed: () {
                                 setState(() {
@@ -352,7 +353,7 @@ class _RegisterStep2State extends State<RegisterStep2>
                               _obscureConfirmPassword
                                   ? Icons.visibility_off
                                   : Icons.visibility,
-                              color: const Color(0xFF2E7D32),
+                              color: AppColors.primary,
                             ),
                             onPressed: () {
                               setState(() {
@@ -377,7 +378,7 @@ class _RegisterStep2State extends State<RegisterStep2>
                                 color:
                                     (isStrongPassword &&
                                         _confirmPasswordCtrl.text.isNotEmpty)
-                                    ? const Color(0xFF2E7D32)
+                                    ? AppColors.primary
                                     : Colors.grey[400],
                                 borderRadius: BorderRadius.circular(12),
                                 boxShadow: [
@@ -423,7 +424,7 @@ class _RegisterStep2State extends State<RegisterStep2>
         style: const TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF1B5E20),
+          color: AppColors.primaryDark,
           fontFamily: 'Montserrat',
         ),
       ),
@@ -441,7 +442,7 @@ class _RegisterStep2State extends State<RegisterStep2>
     return Container(
       key: key,
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F8E9),
+        color: AppColors.pageBg,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: Colors.transparent),
       ),
@@ -450,7 +451,7 @@ class _RegisterStep2State extends State<RegisterStep2>
         keyboardType: keyboardType,
         obscureText: obscureText,
         style: const TextStyle(
-          color: Color(0xFF1B5E20),
+          color: AppColors.primaryDark,
           fontFamily: 'Montserrat',
         ),
         decoration: InputDecoration(
@@ -481,10 +482,10 @@ class _RegisterStep2State extends State<RegisterStep2>
       margin: const EdgeInsets.only(top: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: isStrong ? const Color(0xFFE8F5E9) : const Color(0xFFFFF3E0),
+        color: isStrong ? AppColors.cardBg : const Color(0xFFFFF3E0),
         borderRadius: BorderRadius.circular(8),
         border: Border.all(
-          color: isStrong ? const Color(0xFF4CAF50) : const Color(0xFFFF9800),
+          color: isStrong ? AppColors.primary : const Color(0xFFFF9800),
           width: 1,
         ),
       ),
@@ -496,7 +497,7 @@ class _RegisterStep2State extends State<RegisterStep2>
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF1B5E20),
+              color: AppColors.primaryDark,
             ),
           ),
           const SizedBox(height: 8),
@@ -524,14 +525,14 @@ class _RegisterStep2State extends State<RegisterStep2>
           Icon(
             isMet ? Icons.check_circle : Icons.circle_outlined,
             size: 16,
-            color: isMet ? const Color(0xFF4CAF50) : Colors.grey[400],
+            color: isMet ? AppColors.primary : Colors.grey[400],
           ),
           const SizedBox(width: 8),
           Text(
             text,
             style: TextStyle(
               fontSize: 11,
-              color: isMet ? const Color(0xFF1B5E20) : Colors.grey[600],
+              color: isMet ? AppColors.primaryDark : Colors.grey[600],
             ),
           ),
         ],

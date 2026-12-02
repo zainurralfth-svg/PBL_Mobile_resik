@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../config/api_config.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class ArtikelDetailScreen extends StatelessWidget {
   final Map<String, dynamic> artikel;
@@ -69,7 +70,7 @@ class ArtikelDetailScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
@@ -253,7 +254,7 @@ class ArtikelDetailScreen extends StatelessWidget {
                       ),
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(
-                          colors: [Color(0xFFE8F5E9), Color(0xFFC8E6C9)],
+                          colors: [AppColors.cardBg, AppColors.inactive],
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                         ),
@@ -268,14 +269,14 @@ class ArtikelDetailScreen extends StatelessWidget {
                         children: [
                           const Icon(
                             Icons.label_rounded,
-                            color: Color(0xFF2E7D32),
+                            color: AppColors.primary,
                             size: 11,
                           ),
                           const SizedBox(width: 5),
                           Text(
                             artikel['kategori'].toString().toUpperCase(),
                             style: const TextStyle(
-                              color: Color(0xFF2E7D32),
+                              color: AppColors.primary,
                               fontSize: 10,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.8,
@@ -295,7 +296,7 @@ class ArtikelDetailScreen extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
-                        color: Color(0xFF1A1A1A),
+                        color: AppColors.textPrimary,
                         height: 1.4,
                         letterSpacing: -0.3,
                       ),
@@ -324,7 +325,7 @@ class ArtikelDetailScreen extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF5F7FA),
+                      color: AppColors.pageBg,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: Colors.grey.shade200, width: 1),
                     ),
@@ -334,7 +335,7 @@ class ArtikelDetailScreen extends StatelessWidget {
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF4CAF50), Color(0xFF66BB6A)],
+                              colors: [AppColors.gradientStart, AppColors.gradientEnd],
                             ),
                             borderRadius: BorderRadius.circular(8),
                           ),
@@ -354,7 +355,7 @@ class ArtikelDetailScreen extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 12,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF1B5E20),
+                                  color: AppColors.primaryDark,
                                 ),
                               ),
                               SizedBox(height: 2),
