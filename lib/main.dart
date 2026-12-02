@@ -18,8 +18,50 @@ import 'package:http/http.dart' as http;
 import 'config/api_config.dart';
 import 'features/admin/notification_list_screen_admin.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+final FlutterLocalNotificationsPlugin _localNotif = FlutterLocalNotificationsPlugin();
+
+const AndroidNotificationChannel _channel = AndroidNotificationChannel(
+  'high_importance_channel',
+  'Notifikasi Penting',
+  description: 'Notifikasi RESIK',
+  importance: Importance.max,
+);
+
+Future<void> _setupNotifikasi() async {
+  const init = InitializationSettings(
+    android: AndroidInitializationSettings('@drawable/ic_stat_logo_r_removebg_preview'),
+  );
+  await _localNotif.initialize(init);
+
+  // Channel dengan importance max = muncul sebagai pop-up (heads-up)
+  await _localNotif
+      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+      ?.createNotificationChannel(_channel);
+
+  // Saat aplikasi sedang terbuka, FCM tidak menampilkan apa pun, jadi tampilkan sendiri
+  FirebaseMessaging.onMessage.listen((RemoteMessage m) {
+    final n = m.notification;
+    if (n == null) return;
+    _localNotif.show(
+      n.hashCode,
+      n.title,
+      n.body,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channel.id,
+          _channel.name,
+          channelDescription: _channel.description,
+          importance: Importance.max,
+          priority: Priority.high,
+          icon: '@drawable/ic_stat_logo_r_removebg_preview',
+        ),
+      ),
+    );
+  });
+}
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -32,6 +74,7 @@ void main() async {
 
     // ✅ REQUEST PERMISSION NOTIFIKASI
     await messaging.requestPermission(alert: true, badge: true, sound: true);
+        await _setupNotifikasi();
 
     // ✅ GET FCM TOKEN
     String? fcmToken = await messaging.getToken();

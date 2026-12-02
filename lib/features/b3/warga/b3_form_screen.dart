@@ -7,7 +7,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'b3_konfirmasi_screen.dart';
-import 'b3_riwayat_screen.dart';
+import '../../../services/B3_service.dart';
 
 /// Data isian form. Dioper ke W5 supaya ringkasannya sama dengan isian.
 class B3FormData {
@@ -77,13 +77,39 @@ class _B3FormScreenState extends State<B3FormScreen> {
   /// periode. Kalau dibuka dari W2 (desaOptions diisi), form kosong.
   bool get _isiContoh => widget.desaOptions == null;
 
-  static const _jenisOptions = <_JenisB3>[
-    _JenisB3('Baterai', Icons.battery_charging_full_rounded),
-    _JenisB3('Lampu', Icons.lightbulb_outline_rounded),
-    _JenisB3('Elektronik', Icons.memory_rounded),
-    _JenisB3('Obat Kedaluwarsa', Icons.medication_outlined),
-    _JenisB3('Aerosol / Cat', Icons.format_paint_outlined),
-  ];
+    // Dimuat dari server (Jenis & Harga kategori B3 di web)
+  List<_JenisB3> _jenisOptions = [];
+  bool _jenisLoading = true;
+  String? _jenisGagal;
+
+  IconData _ikonJenis(String nama) {
+    final n = nama.toLowerCase();
+    if (n.contains('bater') || n.contains('aki')) return Icons.battery_charging_full_rounded;
+    if (n.contains('lampu')) return Icons.lightbulb_outline_rounded;
+    if (n.contains('elektronik')) return Icons.memory_rounded;
+    if (n.contains('obat')) return Icons.medication_outlined;
+    if (n.contains('aerosol') || n.contains('cat')) return Icons.format_paint_outlined;
+    return Icons.inventory_2_outlined;
+  }
+
+  Future<void> _muatJenis() async {
+    try {
+      final nama = await B3Service.getJenis();
+      if (!mounted) return;
+      setState(() {
+        _jenisOptions = nama.map((n) => _JenisB3(n, _ikonJenis(n))).toList();
+        _selectedJenis.removeWhere((j) => !nama.contains(j));
+        _jenisLoading = false;
+        _jenisGagal = null;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _jenisLoading = false;
+        _jenisGagal = 'Gagal memuat jenis B3. Periksa koneksi lalu coba lagi.';
+      });
+    }
+  }
 
   // Contoh daftar desa, dipakai kalau W2 belum mengoper desaOptions.
   static const _desaContoh = <String>[
@@ -115,6 +141,7 @@ class _B3FormScreenState extends State<B3FormScreen> {
     _desa = (_isiContoh && _desaOptions.contains('Desa Bogor'))
         ? 'Desa Bogor'
         : null;
+    _muatJenis();
   }
 
   @override
@@ -256,6 +283,46 @@ class _B3FormScreenState extends State<B3FormScreen> {
   );
 
   Widget _jenisChips() {
+        if (_jenisLoading) {
+      return const Padding(
+        padding: EdgeInsets.symmetric(vertical: 12),
+        child: Center(
+          child: SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2.5),
+          ),
+        ),
+      );
+    }
+    if (_jenisGagal != null) {
+      return Row(
+        children: [
+          Expanded(
+            child: Text(
+              _jenisGagal!,
+              style: const TextStyle(color: Color(0xFFD32F2F), fontSize: 12),
+            ),
+          ),
+          TextButton(
+            onPressed: () {
+              setState(() {
+                _jenisLoading = true;
+                _jenisGagal = null;
+              });
+              _muatJenis();
+            },
+            child: const Text('Coba lagi'),
+          ),
+        ],
+      );
+    }
+    if (_jenisOptions.isEmpty) {
+      return const Text(
+        'Belum ada jenis B3 yang tersedia. Hubungi admin DLH.',
+        style: TextStyle(fontSize: 12, color: Colors.grey),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

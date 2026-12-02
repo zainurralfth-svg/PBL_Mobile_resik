@@ -84,6 +84,7 @@ class ApiConfig {
   // id_petugas dikirim lewat query / body (lihat PetugasSession.getId()).
   static String get petugasB3Ringkasan => '$baseUrl/petugas/b3-ringkasan';
   static String get petugasB3Rute => '$baseUrl/petugas/b3-rute';
+  static String get b3Jenis => '$baseUrl/b3/jenis';
   static String get petugasB3Tasks => '$baseUrl/petugas/b3-tasks';
   static String petugasB3TaskStatus(dynamic idTask) =>
       '$baseUrl/petugas/b3-tasks/$idTask/status'; // POST multipart (foto)
