@@ -6,6 +6,7 @@ import '../../config/api_config.dart';
 import 'riwayat_setor_admin_screen.dart';
 import 'riwayat_penjemputan_admin_screen.dart';
 import 'package:resik/theme/app_colors.dart';
+import '../b3/petugas/b3_rute_screen.dart';
 
 class NotificationListScreenAdmin extends StatefulWidget {
   const NotificationListScreenAdmin({super.key});
@@ -160,18 +161,25 @@ class _NotificationListScreenAdminState
               RiwayatPenjemputanAdminScreen(highlightId: itemId), // ✅ TETAP ADA
         ),
       );
+    } else if (type == 'b3_ditugaskan') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const B3RuteScreen()),
+      );
     }
   }
 
   IconData _getIconByType(String type) {
     if (type.contains('deposit')) return Icons.recycling;
     if (type.contains('pickup')) return Icons.local_shipping;
+    if (type.startsWith('b3_')) return Icons.local_shipping;
     return Icons.notifications;
   }
 
   Color _getColorByType(String type) {
     if (type.contains('deposit')) return AppColors.primary;
     if (type.contains('pickup')) return AppColors.teal;
+    if (type.startsWith('b3_')) return AppColors.primary;
     return Colors.grey;
   }
 
@@ -180,6 +188,7 @@ class _NotificationListScreenAdminState
     if (type == 'deposit_confirmed') return 'Konfirmasi Setor';
     if (type == 'new_pickup') return 'Penjemputan Baru';
     if (type == 'pickup_result') return 'Status Penjemputan';
+    if (type == 'b3_ditugaskan') return 'Tugas B3 Baru';
     return 'Umum';
   }
 

@@ -9,6 +9,7 @@ import '../home/riwayat_penarikan_screen.dart';
 import '../home/detail_penarikan_screen.dart';
 import '../home/detail_laporan_screen.dart';
 import 'package:resik/theme/app_colors.dart';
+import '../b3/warga/b3_riwayat_screen.dart';
 
 class NotificationListScreen extends StatefulWidget {
   const NotificationListScreen({super.key});
@@ -300,7 +301,13 @@ class _NotificationListScreenState extends State<NotificationListScreen>
           contextMessage = 'Gagal memuat detail, diarahkan ke Riwayat Setor';
         }
         break;
-
+      case 'b3_dijemput':
+      case 'b3_tidak_ada':
+      case 'b3_diverifikasi':
+      case 'b3_tidak_sesuai':
+        targetScreen = const B3RiwayatScreen();
+        contextMessage = 'Mengarahkan ke Riwayat B3';
+        break;
       case 'pickup_result':
         targetScreen = const RiwayatSetorScreen();
         contextMessage = 'Mengarahkan ke Riwayat Penjemputan';
@@ -603,6 +610,14 @@ class _NotificationListScreenState extends State<NotificationListScreen>
         return Icons.cancel;
       case 'pickup_result':
         return Icons.local_shipping;
+      case 'b3_dijemput':
+        return Icons.local_shipping;
+      case 'b3_tidak_ada':
+        return Icons.person_off_outlined;
+      case 'b3_diverifikasi':
+        return Icons.verified_outlined;
+      case 'b3_tidak_sesuai':
+        return Icons.cancel_outlined;
       default:
         return Icons.notifications;
     }
@@ -640,6 +655,20 @@ class _NotificationListScreenState extends State<NotificationListScreen>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         );
+      case 'b3_dijemput':
+      case 'b3_diverifikasi':
+        return const LinearGradient(
+          colors: [AppColors.primaryLight, AppColors.primary],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
+      case 'b3_tidak_ada':
+      case 'b3_tidak_sesuai':
+        return const LinearGradient(
+          colors: [Color(0xFFEF5350), Color(0xFFC62828)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
       default:
         return const LinearGradient(
           colors: [Color(0xFF9E9E9E), AppColors.textSecondary],
@@ -661,6 +690,14 @@ class _NotificationListScreenState extends State<NotificationListScreen>
         return 'Setoran Ditolak';
       case 'pickup_result':
         return 'Penjemputan';
+      case 'b3_dijemput':
+        return 'B3 Dijemput';
+      case 'b3_tidak_ada':
+        return 'B3 Tidak Ditemukan';
+      case 'b3_diverifikasi':
+        return 'B3 Terverifikasi';
+      case 'b3_tidak_sesuai':
+        return 'B3 Tidak Sesuai';
       default:
         return 'Umum';
     }

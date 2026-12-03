@@ -235,13 +235,25 @@ class B3DetailJemputScreen extends StatelessWidget {
     final items = ((dataWarga?['items'] as List?) ?? [])
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
+        String f(dynamic v) {
+      final n = double.tryParse('$v') ?? 0;
+      return n % 1 == 0 ? n.toInt().toString() : n.toString().replaceAll('.', ',');
+    }
     final jumlahText = items.isEmpty
         ? '-'
         : items.map((i) {
-            final dihitung = i['jumlah_petugas'];
-            return '${i['jenis_b3']} x${i['jumlah']}'
-                '${dihitung != null ? ' (aktual: $dihitung)' : ''}';
+            final aktual = double.tryParse('${i['jumlah_petugas']}');
+            final sat = (i['satuan'] ?? '').toString();
+            return aktual != null
+                ? '${i['jenis_b3']} ${f(aktual)} $sat'.trim()
+                : '${i['jenis_b3']}';
           }).join('\n');
+    final estKg = double.tryParse('${dataWarga?['est_berat']}') ?? 0;
+    final estLt = double.tryParse('${dataWarga?['est_liter']}') ?? 0;
+    final estimasiText = [
+      if (estKg > 0) '${f(estKg)} kg',
+      if (estLt > 0) '${f(estLt)} liter',
+    ].join(' + ');
     final foto = ApiConfig.imageUrl(dataWarga?['foto_bukti']?.toString());
     final sudahDijemput = dataWarga?['status_db'] == 'menunggu_verifikasi';
     final bisaDijemput = dataWarga?['bisa_dijemput'] == true;
@@ -307,7 +319,7 @@ class B3DetailJemputScreen extends StatelessWidget {
                     _buildDetailRow(icon: Icons.location_on_outlined, title: 'Alamat', value: dataWarga?['alamat']?.toString() ?? '-'),
                     _buildDetailRow(icon: Icons.battery_charging_full_rounded, title: 'Jenis B3', value: jenisB3),
                     _buildDetailRow(icon: Icons.inventory_2_outlined, title: 'Jumlah barang', value: jumlahText),
-                    _buildDetailRow(icon: Icons.scale_outlined, title: 'Estimasi berat', value: '${dataWarga?['est_berat'] ?? 0} kg'),
+                    _buildDetailRow(icon: Icons.scale_outlined, title: 'Perkiraan', value: estimasiText.isEmpty ? '-' : estimasiText),
                     if (dataWarga?['berat_dijemput'] != null)
                       _buildDetailRow(icon: Icons.scale, title: 'Berat aktual', value: '${dataWarga?['berat_dijemput']} kg'),
 

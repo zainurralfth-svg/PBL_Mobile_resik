@@ -9,10 +9,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../config/api_config.dart';
 import 'home_user_screen.dart';
-import 'riwayat_laporan_screnn.dart';
-import 'riwayat_setor_screen.dart';
-import 'info_tps_screen.dart';
 import 'package:resik/theme/app_colors.dart';
+import '../shared/user_bottom_nav.dart';
 
 class LaporanScreen extends StatefulWidget {
   const LaporanScreen({super.key});
@@ -525,101 +523,8 @@ class _LaporanScreenState extends State<LaporanScreen> {
     );
   }
 
-  Widget _buildBottomNav(BuildContext context) {
-    final items = [
-      {'icon': Icons.home_outlined, 'active': Icons.home, 'label': 'Home'},
-      {
-        'icon': Icons.assignment_outlined,
-        'active': Icons.assignment,
-        'label': 'Laporan',
-      },
-      {
-        'icon': Icons.store_outlined,
-        'active': Icons.store,
-        'label': 'Bank Sampah',
-      },
-      {
-        'icon': Icons.location_on_outlined,
-        'active': Icons.location_on,
-        'label': 'Info TPS',
-      },
-    ];
-
-    return Container(
-      height: 65,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(items.length, (index) {
-          final isActive = index == 1;
-          final item = items[index];
-          return GestureDetector(
-            onTap: () {
-              if (index == 0) {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const HomeUserScreen()),
-                  (route) => false,
-                );
-              } else if (index == 2) {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const RiwayatSetorScreen()),
-                  (route) => false,
-                );
-              } else if (index == 3) {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const InfoTpsScreen()),
-                  (route) => false,
-                );
-              }
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: isActive
-                  ? const BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.all(Radius.circular(20)),
-                    )
-                  : null,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    isActive
-                        ? item['active'] as IconData
-                        : item['icon'] as IconData,
-                    color: isActive ? Colors.white : Colors.grey,
-                    size: 22,
-                  ),
-                  if (isActive) const SizedBox(width: 6),
-                  if (isActive)
-                    Text(
-                      item['label'] as String,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
+  Widget _buildBottomNav(BuildContext context) =>
+      const UserBottomNav(aktif: UserTab.laporan);
 
   @override
   Widget build(BuildContext context) {

@@ -5,12 +5,9 @@ import 'package:http/http.dart' as http;
 import '../../config/api_config.dart';
 import 'detail_penarikan_screen.dart';
 import 'riwayat_setor_screen.dart';
-import 'home_user_screen.dart';
-import 'laporan_screen.dart';
-import 'info_tps_screen.dart';
 import 'package:intl/intl.dart';
-import '../b3/warga/b3_info_screen.dart';
 import 'package:resik/theme/app_colors.dart';
+import '../shared/user_bottom_nav.dart';
 
 class RiwayatPenarikanScreen extends StatefulWidget {
   const RiwayatPenarikanScreen({super.key});
@@ -277,24 +274,12 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
             ),
           ),
 
-                   // ============ BUBBLE TABS ============
+          // ============ BUBBLE TABS ============
           Container(
             color: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             child: Row(
               children: [
-                Expanded(
-                  child: _buildBubble(
-                    'B3',
-                    Icons.warning_amber_rounded,
-                    false,
-                    () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const B3InfoScreen()),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
                 Expanded(
                   child: _buildBubble(
                     'Setor',
@@ -436,102 +421,8 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
     );
   }
 
-  Widget _buildConsistentBottomNav(BuildContext context) {
-    final items = [
-      {'icon': Icons.home_outlined, 'active': Icons.home, 'label': 'Home'},
-      {
-        'icon': Icons.assignment_outlined,
-        'active': Icons.assignment,
-        'label': 'Laporan',
-      },
-      {
-        'icon': Icons.store_outlined,
-        'active': Icons.store,
-        'label': 'Bank Sampah',
-      },
-      {
-        'icon': Icons.location_on_outlined,
-        'active': Icons.location_on,
-        'label': 'Info TPS',
-      },
-    ];
-
-    return Container(
-      height: 65,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(items.length, (index) {
-          final isActive = index == 2;
-          final item = items[index];
-
-          return GestureDetector(
-            onTap: () {
-              if (index == 0) {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const HomeUserScreen()),
-                  (route) => false,
-                );
-              } else if (index == 1) {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const LaporanScreen()),
-                  (route) => false,
-                );
-              } else if (index == 3) {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const InfoTpsScreen()),
-                  (route) => false,
-                );
-              }
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: isActive
-                  ? const BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.all(Radius.circular(20)),
-                    )
-                  : null,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    isActive
-                        ? item['active'] as IconData
-                        : item['icon'] as IconData,
-                    color: isActive ? Colors.white : Colors.grey,
-                    size: 22,
-                  ),
-                  if (isActive) const SizedBox(width: 6),
-                  if (isActive)
-                    Text(
-                      item['label'] as String,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
+  Widget _buildConsistentBottomNav(BuildContext context) =>
+      const UserBottomNav(aktif: UserTab.bankSampah);
 
   Widget _buildContent() {
     if (_isLoading) {
@@ -878,10 +769,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [
-                    AppColors.cardBg,
-                    AppColors.cardBg.withOpacity(0.5),
-                  ],
+                  colors: [AppColors.cardBg, AppColors.cardBg.withOpacity(0.5)],
                 ),
                 borderRadius: BorderRadius.circular(10),
               ),

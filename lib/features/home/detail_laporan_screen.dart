@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'home_user_screen.dart';
-import 'riwayat_setor_screen.dart';
-import 'info_tps_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:resik/theme/app_colors.dart';
+import '../shared/user_bottom_nav.dart';
 
 class DetailLaporanScreen extends StatelessWidget {
   final Map<String, dynamic> laporan;
@@ -361,10 +359,7 @@ class DetailLaporanScreen extends StatelessWidget {
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
-                                  colors: [
-                                    AppColors.cardBg,
-                                    AppColors.pageBg,
-                                  ],
+                                  colors: [AppColors.cardBg, AppColors.pageBg],
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                 ),
@@ -736,10 +731,7 @@ class DetailLaporanScreen extends StatelessWidget {
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
-                                colors: [
-                                  AppColors.pageBg,
-                                  AppColors.cardBg,
-                                ],
+                                colors: [AppColors.pageBg, AppColors.cardBg],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                               ),
@@ -1003,118 +995,6 @@ class DetailLaporanScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPremiumBottomNav(BuildContext context) {
-    final items = [
-      {
-        'icon': Icons.home_outlined,
-        'active': Icons.home_rounded,
-        'label': 'Home',
-      },
-      {
-        'icon': Icons.assignment_outlined,
-        'active': Icons.assignment_rounded,
-        'label': 'Laporan',
-      },
-      {
-        'icon': Icons.store_outlined,
-        'active': Icons.store_rounded,
-        'label': 'Bank Sampah',
-      },
-      {
-        'icon': Icons.location_on_outlined,
-        'active': Icons.location_on_rounded,
-        'label': 'Info TPS',
-      },
-    ];
-
-    return Container(
-      height: 75,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: List.generate(items.length, (index) {
-          final isActive = index == 1;
-          final item = items[index];
-
-          return GestureDetector(
-            onTap: () {
-              if (index == 0)
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => const HomeUserScreen()),
-                );
-              else if (index == 2)
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => const RiwayatSetorScreen()),
-                );
-              else if (index == 3)
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => const InfoTpsScreen()),
-                );
-            },
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeInOut,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-              decoration: isActive
-                  ? BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          AppColors.primary,
-                          AppColors.primary,
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(18),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.primary.withOpacity(0.4),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    )
-                  : null,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    isActive
-                        ? item['active'] as IconData
-                        : item['icon'] as IconData,
-                    color: isActive ? Colors.white : const Color(0xFF9E9E9E),
-                    size: 22,
-                  ),
-                  if (isActive) ...[
-                    const SizedBox(width: 8),
-                    const Text(
-                      'Laporan',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
+  Widget _buildPremiumBottomNav(BuildContext context) =>
+      const UserBottomNav(aktif: UserTab.laporan);
 }

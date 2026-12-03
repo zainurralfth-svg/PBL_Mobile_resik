@@ -19,7 +19,6 @@ import 'riwayat_penarikan_screen.dart';
 import 'info_tps_screen.dart';
 import 'package:intl/intl.dart';
 import '../notification/notification_list_screen.dart';
-import 'package:resik/features/home/home_user_screen.dart';
 
 // ✅ TAMBAHKAN IMPORT INI:
 import '../shared/jenis_sampah_list_screen.dart';
@@ -287,90 +286,158 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
     }
   }
 
-  // ✅ Navigasi Bawah: Ubah state + tampilkan bubble yang sesuai
+  // ✅ Navigasi Bawah. Nomor tab: 0 Beranda, 1 Laporan, 2 Bank Sampah, 3 Info TPS, 4 B3
   void _onNavTap(int index) {
+    if (index == 3 || index == 4) {
+      setState(() {
+        _selectedIndex = 0;
+        _activeBubbleSet = null;
+        _activeLaporanBubble = null;
+        _activeBankBubble = null;
+      });
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              index == 3 ? const InfoTpsScreen() : const B3InfoScreen(),
+        ),
+      ).then((_) {
+        if (!mounted) return;
+        _fetchPeriodeB3(); // banner B3 bisa berubah setelah warga mendaftar
+      });
+      return;
+    }
+
     setState(() {
       _selectedIndex = index;
 
       if (index == 1) {
-        // Tab Laporan
         _activeBubbleSet = 'laporan';
-        _activeBankBubble = null; // Reset bubble bank
+        _activeBankBubble = null;
       } else if (index == 2) {
-        // Tab Bank Sampah
         _activeBubbleSet = 'bank';
-        _activeLaporanBubble = null; // Reset bubble laporan
+        _activeLaporanBubble = null;
       } else {
-        // Tab lain: hide semua bubble
         _activeBubbleSet = null;
         _activeLaporanBubble = null;
         _activeBankBubble = null;
       }
     });
-
-    // ✅ TAMBAHKAN INI: Navigasi ke Info TPS
-    if (index == 3) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const InfoTpsScreen()),
-      );
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _buildHomeContent(), // ✅ Konten tetap beranda
-      bottomNavigationBar: _buildBottomNavWithBubbles(),
+      body: Stack(
+        children: [
+          _buildHomeContent(),
+          // Gelembung melayang di atas navbar (di atas tombol Beranda yang menonjol)
+          Positioned(left: 0, right: 0, bottom: 40, child: _buildBubbleOverlay()),
+        ],
+      ),
+      floatingActionButton: _buildHomeButton(),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: _buildBottomBar(),
     );
   }
 
   // ==================== BUBBLE TABS & BOTTOM NAV ====================
-  Widget _buildBottomNavWithBubbles() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 15,
-            offset: const Offset(0, -5),
-          ),
+  Widget _buildBubbleOverlay() {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      transitionBuilder: (child, animation) => SlideTransition(
+        position: Tween<Offset>(begin: const Offset(0, 0.5), end: Offset.zero)
+            .animate(animation),
+        child: FadeTransition(opacity: animation, child: child),
+      ),
+      child: _activeBubbleSet == null
+          ? const SizedBox.shrink()
+          : Container(
+              key: ValueKey<String>(_activeBubbleSet!),
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.12),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: _activeBubbleSet == 'laporan'
+                  ? _buildLaporanBubbles()
+                  : _buildBankSampahBubbles(),
+            ),
+    );
+  }
+
+  // Tombol Beranda bulat di tengah (separuh menonjol keluar bar)
+  Widget _buildHomeButton() {
+    final aktif = _selectedIndex == 0;
+    return SizedBox(
+      width: 64,
+      height: 64,
+      child: FloatingActionButton(
+        heroTag: 'fab_beranda',
+        elevation: aktif ? 6 : 3,
+        backgroundColor: AppColors.primary,
+        shape: const CircleBorder(),
+        onPressed: () => _onNavTap(0),
+        child: Icon(
+          aktif ? Icons.home : Icons.home_outlined,
+          color: Colors.white,
+          size: 30,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomBar() {
+    return BottomAppBar(
+      color: Colors.white,
+      elevation: 10,
+      height: 64,
+      padding: EdgeInsets.zero,
+      shape: const CircularNotchedRectangle(),
+      notchMargin: 8,
+      child: Row(
+        children: [
+          _navItem(1, Icons.assignment_outlined, Icons.assignment, 'Laporan'),
+          _navItem(2, Icons.store_outlined, Icons.store, 'Bank Sampah'),
+          const SizedBox(width: 72), // ruang untuk tombol Beranda
+          _navItem(3, Icons.location_on_outlined, Icons.location_on, 'Info TPS'),
+          _navItem(4, Icons.warning_amber_outlined, Icons.warning_amber_rounded, 'B3'),
         ],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // ✅ Animated Switcher untuk transisi bubble yang smooth
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            transitionBuilder: (Widget child, Animation<double> animation) {
-              return SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, 0.5),
-                  end: Offset.zero,
-                ).animate(animation),
-                child: FadeTransition(opacity: animation, child: child),
-              );
-            },
-            child: _activeBubbleSet != null
-                ? Container(
-                    key: ValueKey<String>(
-                      _activeBubbleSet!,
-                    ), // ✅ Key penting untuk animasi
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 10,
-                    ),
-                    child: _activeBubbleSet == 'laporan'
-                        ? _buildLaporanBubbles()
-                        : _buildBankSampahBubbles(),
-                  )
-                : const SizedBox.shrink(),
-          ),
-          // ✅ Navigasi Utama
-          _buildNavItems(),
-        ],
+    );
+  }
+
+  Widget _navItem(int id, IconData ikon, IconData ikonAktif, String label) {
+    final aktif = _selectedIndex == id;
+    final warna = aktif ? AppColors.primary : Colors.grey;
+    return Expanded(
+      child: InkWell(
+        onTap: () => _onNavTap(id),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(aktif ? ikonAktif : ikon, size: 24, color: warna),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10,
+                color: warna,
+                fontWeight: aktif ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -407,22 +474,10 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
   }
 
   // ✅ Bubble Tabs untuk Bank Sampah
+  //  Bubble Tabs untuk Bank Sampah (B3 sudah menjadi tab sendiri)
   Widget _buildBankSampahBubbles() {
     return Row(
       children: [
-        Expanded(
-          child: _buildBubble(
-            'B3',
-            Icons.warning_amber_rounded,
-            _activeBankBubble == 'b3',
-            () {
-              setState(() => _activeBankBubble = 'b3');
-              debugPrint('B3 ditekan');
-              _navigateToPage('b3');
-            },
-          ),
-        ),
-        const SizedBox(width: 8),
         Expanded(
           child: _buildBubble(
             'Setor',
@@ -434,7 +489,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
             },
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
         Expanded(
           child: _buildBubble(
             'Penarikan',
@@ -502,73 +557,6 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  // ✅ Navigasi Bawah (Items)
-  Widget _buildNavItems() {
-    final items = [
-      {'icon': Icons.home_outlined, 'active': Icons.home, 'label': 'Home'},
-      {
-        'icon': Icons.assignment_outlined,
-        'active': Icons.assignment,
-        'label': 'Laporan',
-      },
-      {
-        'icon': Icons.store_outlined,
-        'active': Icons.store,
-        'label': 'Bank Sampah',
-      },
-      {
-        'icon': Icons.location_on_outlined,
-        'active': Icons.location_on,
-        'label': 'Info TPS',
-      },
-    ];
-
-    return Container(
-      height: 65,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(items.length, (index) {
-          final isActive = _selectedIndex == index;
-          final item = items[index];
-          return GestureDetector(
-            onTap: () => _onNavTap(index),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: isActive
-                  ? BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(20),
-                    )
-                  : null,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    isActive
-                        ? item['active'] as IconData
-                        : item['icon'] as IconData,
-                    color: isActive ? Colors.white : Colors.grey,
-                    size: 22,
-                  ),
-                  if (isActive) const SizedBox(width: 6),
-                  if (isActive)
-                    Text(
-                      item['label'] as String,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
-        }),
       ),
     );
   }

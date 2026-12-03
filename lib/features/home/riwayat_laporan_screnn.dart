@@ -7,9 +7,8 @@ import '../../../config/api_config.dart';
 import 'home_user_screen.dart';
 import 'laporan_screen.dart';
 import 'detail_laporan_screen.dart';
-import 'riwayat_setor_screen.dart';
-import 'info_tps_screen.dart';
 import 'package:resik/theme/app_colors.dart';
+import '../shared/user_bottom_nav.dart';
 
 class RiwayatLaporanScreen extends StatefulWidget {
   const RiwayatLaporanScreen({super.key});
@@ -417,10 +416,7 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
                       : Container(
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
-                              colors: [
-                                AppColors.cardBg,
-                                AppColors.inactive,
-                              ],
+                              colors: [AppColors.cardBg, AppColors.inactive],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
@@ -683,98 +679,6 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
     );
   }
 
-  Widget _buildConsistentBottomNav(BuildContext context) {
-    final items = [
-      {'icon': Icons.home_outlined, 'active': Icons.home, 'label': 'Home'},
-      {
-        'icon': Icons.assignment_outlined,
-        'active': Icons.assignment,
-        'label': 'Laporan',
-      },
-      {
-        'icon': Icons.store_outlined,
-        'active': Icons.store,
-        'label': 'Bank Sampah',
-      },
-      {
-        'icon': Icons.location_on_outlined,
-        'active': Icons.location_on,
-        'label': 'Info TPS',
-      },
-    ];
-
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(items.length, (index) {
-          final isActive = index == 1;
-          final item = items[index];
-
-          return GestureDetector(
-            onTap: () {
-              if (index == 0)
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const HomeUserScreen()),
-                );
-              else if (index == 2)
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const RiwayatSetorScreen()),
-                );
-              else if (index == 3)
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const InfoTpsScreen()),
-                );
-            },
-            child: Container(
-              padding: isActive
-                  ? const EdgeInsets.symmetric(horizontal: 20, vertical: 10)
-                  : const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: isActive
-                  ? BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(30),
-                    )
-                  : null,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    isActive
-                        ? item['active'] as IconData
-                        : item['icon'] as IconData,
-                    color: isActive ? Colors.white : Colors.grey,
-                    size: 22,
-                  ),
-                  if (isActive) const SizedBox(width: 8),
-                  if (isActive)
-                    Text(
-                      item['label'] as String,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
+  Widget _buildConsistentBottomNav(BuildContext context) =>
+      const UserBottomNav(aktif: UserTab.laporan);
 }

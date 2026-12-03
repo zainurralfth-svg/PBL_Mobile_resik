@@ -16,24 +16,47 @@ class B3FormData {
   final String periodeLabel;
   final String tanggalJemput;
   final List<String> jenis;
+
+  /// nama jenis -> satuan (Kg / Lt / Pcs), untuk tampilan ringkasan.
+  final Map<String, String> satuan;
+
+  /// Perkiraan berat (kg). 0 = tidak dipakai (tidak ada jenis bersatuan Kg).
   final double beratKg;
+
+  /// Perkiraan volume (liter). 0 = tidak dipakai (tidak ada jenis bersatuan Lt).
+  final double literL;
   final String desa;
   final String alamat;
   final String keterangan;
 
   const B3FormData({
     this.idPeriode = 0,
-    this.periodeLabel = 'Oktober 2026 · Rute Kec. Bogor',
-    this.tanggalJemput = 'Kamis, 29 Okt 2026',
-    this.jenis = const ['Baterai', 'Lampu'],
-    this.beratKg = 4,
-    this.desa = 'Desa Bogor',
-    this.alamat = 'Jl. Wilangan Kulon No. 12',
+    this.periodeLabel = '',
+    this.tanggalJemput = '',
+    this.jenis = const [],
+    this.satuan = const {},
+    this.beratKg = 0,
+    this.literL = 0,
+    this.desa = '-',
+    this.alamat = '',
     this.keterangan = '',
   });
 
+  static String _fmt(double v) =>
+      v % 1 == 0 ? v.toInt().toString() : v.toString().replaceAll('.', ',');
+
   String get jenisText => jenis.join(', ');
-  String get beratText => '${beratKg % 1 == 0 ? beratKg.toInt() : beratKg} kg';
+  String get beratText => '${_fmt(beratKg)} kg';
+  String get literText => '${_fmt(literL)} liter';
+
+  /// "4 kg", "2 liter", "4 kg + 2 liter", atau teks info bila tidak ada perkiraan.
+  String get estimasiText {
+    final p = <String>[
+      if (beratKg > 0) beratText,
+      if (literL > 0) literText,
+    ];
+    return p.isEmpty ? 'Dicatat petugas saat penjemputan' : p.join(' + ');
+  }
 }
 
 class B3FormScreen extends StatefulWidget {
@@ -95,11 +118,19 @@ class _B3FormScreenState extends State<B3FormScreen> {
 
   Future<void> _muatJenis() async {
     try {
-      final nama = await B3Service.getJenis();
+      final list = await B3Service.getJenis();
       if (!mounted) return;
+      final opts = list.map((m) {
+        final nama = (m['nama'] ?? '').toString();
+        return _JenisB3(
+          nama,
+          _ikonJenis(nama),
+          satuan: (m['satuan'] ?? '').toString(),
+        );
+      }).toList();
       setState(() {
-        _jenisOptions = nama.map((n) => _JenisB3(n, _ikonJenis(n))).toList();
-        _selectedJenis.removeWhere((j) => !nama.contains(j));
+        _jenisOptions = opts;
+        _selectedJenis.removeWhere((j) => !opts.any((o) => o.label == j));
         _jenisLoading = false;
         _jenisGagal = null;
       });
@@ -112,6 +143,14 @@ class _B3FormScreenState extends State<B3FormScreen> {
     }
   }
 
+  /// Jenis yang sedang dipilih (objek lengkap dengan satuan).
+  List<_JenisB3> get _terpilih =>
+      _jenisOptions.where((o) => _selectedJenis.contains(o.label)).toList();
+
+  /// Field perkiraan muncul sesuai satuan jenis yang dipilih.
+  bool get _perluKg => _terpilih.any((o) => o.ukur == 'kg');
+  bool get _perluLiter => _terpilih.any((o) => o.ukur == 'liter');
+
   // Contoh daftar desa, dipakai kalau W2 belum mengoper desaOptions.
   static const _desaContoh = <String>[
     'Desa Bogor',
@@ -123,7 +162,8 @@ class _B3FormScreenState extends State<B3FormScreen> {
   List<String> get _desaOptions => widget.desaOptions ?? _desaContoh;
 
   final _formKey = GlobalKey<FormState>();
-  late final TextEditingController _beratCtrl;
+  final _beratCtrl = TextEditingController();
+  final _literCtrl = TextEditingController();
   late final TextEditingController _alamatCtrl;
   final _keteranganCtrl = TextEditingController();
 
@@ -134,11 +174,10 @@ class _B3FormScreenState extends State<B3FormScreen> {
   @override
   void initState() {
     super.initState();
-    _beratCtrl = TextEditingController(text: _isiContoh ? '4' : '');
     _alamatCtrl = TextEditingController(
       text: _isiContoh ? 'Jl. Wilangan Kulon No. 12' : '',
     );
-    _selectedJenis = _isiContoh ? {'Baterai', 'Lampu'} : {};
+    _selectedJenis = <String>{};
     _desa = (_isiContoh && _desaOptions.contains('Desa Bogor'))
         ? 'Desa Bogor'
         : null;
@@ -148,6 +187,7 @@ class _B3FormScreenState extends State<B3FormScreen> {
   @override
   void dispose() {
     _beratCtrl.dispose();
+    _literCtrl.dispose();
     _alamatCtrl.dispose();
     _keteranganCtrl.dispose();
     super.dispose();
@@ -155,11 +195,15 @@ class _B3FormScreenState extends State<B3FormScreen> {
 
   String _fmt(double v) => v % 1 == 0 ? v.toInt().toString() : v.toString();
 
+  double _angka(TextEditingController c) =>
+      double.tryParse(c.text.replaceAll(',', '.').trim()) ?? 0;
+
   void _onLanjut() {
     FocusScope.of(context).unfocus();
     setState(() => _jenisError = _selectedJenis.isEmpty);
     if (_selectedJenis.isEmpty || !_formKey.currentState!.validate()) return;
 
+    final terpilih = _terpilih;
     final data = B3FormData(
       idPeriode: widget.idPeriode,
       periodeLabel: widget.periodeLabel.replaceFirst(
@@ -167,17 +211,15 @@ class _B3FormScreenState extends State<B3FormScreen> {
         '',
       ),
       tanggalJemput: widget.tanggalJemput,
-      jenis: _jenisOptions
-          .map((o) => o.label)
-          .where(_selectedJenis.contains)
-          .toList(),
-      beratKg: double.parse(_beratCtrl.text.replaceAll(',', '.').trim()),
+      jenis: terpilih.map((o) => o.label).toList(),
+      satuan: {for (final o in terpilih) o.label: o.satuan},
+      beratKg: _perluKg ? _angka(_beratCtrl) : 0,
+      literL: _perluLiter ? _angka(_literCtrl) : 0,
       desa: _desa ?? '-',
       alamat: _alamatCtrl.text.trim(),
       keterangan: _keteranganCtrl.text.trim(),
     );
 
-    // Sementara langsung push ke W5 supaya bisa dicek alurnya.
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => B3KonfirmasiScreen(data: data)),
@@ -220,9 +262,7 @@ class _B3FormScreenState extends State<B3FormScreen> {
                         _label('Jenis B3 *'),
                         _jenisChips(),
                         const SizedBox(height: 18),
-                        _label('Estimasi Berat Sampah'),
-                        _beratField(),
-                        const SizedBox(height: 18),
+                        _estimasiBagian(),
                         _label('Desa'),
                         _desaDropdown(),
                         const SizedBox(height: 18),
@@ -359,7 +399,7 @@ class _B3FormScreenState extends State<B3FormScreen> {
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      o.label,
+                      o.satuan.isEmpty ? o.label : '${o.label} (${o.satuan})',
                       style: TextStyle(
                         fontSize: 12.5,
                         fontWeight: FontWeight.w600,
@@ -384,6 +424,52 @@ class _B3FormScreenState extends State<B3FormScreen> {
     );
   }
 
+  /// Perkiraan total: field mengikuti satuan jenis yang dipilih.
+  Widget _estimasiBagian() {
+    if (_selectedJenis.isEmpty) return const SizedBox.shrink();
+
+    final children = <Widget>[];
+    if (_perluKg) {
+      children
+        ..add(_label('Perkiraan berat (kg) *'))
+        ..add(_beratField())
+        ..add(const SizedBox(height: 18));
+    }
+    if (_perluLiter) {
+      children
+        ..add(_label('Perkiraan volume (liter) *'))
+        ..add(_literField())
+        ..add(const SizedBox(height: 18));
+    }
+    if (!_perluKg && !_perluLiter) {
+      children
+        ..add(_infoCatatan('Jumlah barang akan dicatat petugas saat penjemputan.'))
+        ..add(const SizedBox(height: 18));
+    } else {
+      children
+        ..add(_infoCatatan('Perkiraan saja. Jumlah per jenis dicatat petugas saat penjemputan.'))
+        ..add(const SizedBox(height: 18));
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
+    );
+  }
+
+  Widget _infoCatatan(String teks) => Row(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      const Icon(Icons.info_outline_rounded, size: 15, color: Color(0xFF6B7A5E)),
+      const SizedBox(width: 6),
+      Expanded(
+        child: Text(
+          teks,
+          style: const TextStyle(color: Color(0xFF6B7A5E), fontSize: 11.5),
+        ),
+      ),
+    ],
+  );
+
   Widget _beratField() {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -397,20 +483,12 @@ class _B3FormScreenState extends State<B3FormScreen> {
           decoration: _decoration(
             icon: Icons.scale_outlined,
             hint: 'Contoh: 4',
-            suffix: const Padding(
-              padding: EdgeInsets.only(right: 14),
-              child: Text(
-                'kg',
-                style: TextStyle(
-                  color: _greenDark,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
+            suffix: _suffix('kg'),
           ),
           validator: (v) {
+            if (!_perluKg) return null;
             final n = double.tryParse((v ?? '').replaceAll(',', '.').trim());
-            if (n == null) return 'Isi estimasi berat';
+            if (n == null) return 'Isi perkiraan berat';
             if (n < _minBerat || n > _maxBerat) {
               return 'Berat harus antara ${_fmt(_minBerat)}–${_fmt(_maxBerat)} kg';
             }
@@ -427,6 +505,34 @@ class _B3FormScreenState extends State<B3FormScreen> {
       ],
     );
   }
+
+  Widget _literField() {
+    return TextFormField(
+      controller: _literCtrl,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+      decoration: _decoration(
+        icon: Icons.water_drop_outlined,
+        hint: 'Contoh: 2',
+        suffix: _suffix('liter'),
+      ),
+      validator: (v) {
+        if (!_perluLiter) return null;
+        final n = double.tryParse((v ?? '').replaceAll(',', '.').trim());
+        if (n == null) return 'Isi perkiraan volume';
+        if (n < 0.1 || n > 1000) return 'Volume harus antara 0,1–1000 liter';
+        return null;
+      },
+    );
+  }
+
+  Widget _suffix(String t) => Padding(
+    padding: const EdgeInsets.only(right: 14),
+    child: Text(
+      t,
+      style: const TextStyle(color: _greenDark, fontWeight: FontWeight.w600),
+    ),
+  );
 
   Widget _desaDropdown() {
     return DropdownButtonFormField<String>(
@@ -560,5 +666,14 @@ class _B3FormScreenState extends State<B3FormScreen> {
 class _JenisB3 {
   final String label;
   final IconData icon;
-  const _JenisB3(this.label, this.icon);
+  final String satuan;
+  const _JenisB3(this.label, this.icon, {this.satuan = ''});
+
+  /// 'kg' | 'liter' | 'lain' (Pcs dan sejenisnya: tanpa perkiraan)
+  String get ukur {
+    final s = satuan.toLowerCase().trim();
+    if (const ['kg', 'kilogram', 'kilo'].contains(s)) return 'kg';
+    if (const ['lt', 'l', 'liter', 'litre'].contains(s)) return 'liter';
+    return 'lain';
+  }
 }
