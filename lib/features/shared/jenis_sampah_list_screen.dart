@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../config/api_config.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class JenisSampahListScreen extends StatefulWidget {
   const JenisSampahListScreen({super.key});
@@ -254,7 +255,7 @@ class _JenisSampahListScreenState extends State<JenisSampahListScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       body: Column(
         children: [
           // ============ CUSTOM APPBAR ============
@@ -263,7 +264,7 @@ class _JenisSampahListScreenState extends State<JenisSampahListScreen>
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                colors: [AppColors.gradientStart, AppColors.gradientEnd],
               ),
             ),
             child: SafeArea(
@@ -364,7 +365,7 @@ class _JenisSampahListScreenState extends State<JenisSampahListScreen>
       opacity: _fadeAnimation,
       child: RefreshIndicator(
         onRefresh: _handleRefresh,
-        color: const Color(0xFF4CAF50),
+        color: AppColors.primary,
         backgroundColor: Colors.white,
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
@@ -422,12 +423,12 @@ class _JenisSampahListScreenState extends State<JenisSampahListScreen>
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF2E7D32), Color(0xFF4CAF50), Color(0xFF66BB6A)],
+          colors: [AppColors.gradientStart, AppColors.primary, AppColors.gradientEnd],
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF4CAF50).withOpacity(0.3),
+            color: AppColors.primary.withOpacity(0.3),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -571,8 +572,8 @@ class _JenisSampahListScreenState extends State<JenisSampahListScreen>
 
     // Warna gradient berdasarkan index
     final gradients = [
-      const [Color(0xFF4CAF50), Color(0xFF81C784)],
-      const [Color(0xFF2196F3), Color(0xFF64B5F6)],
+      const [AppColors.primary, AppColors.primaryLight],
+      const [AppColors.teal, Color(0xFF64B5F6)],
       const [Color(0xFFFF9800), Color(0xFFFFB74D)],
       const [Color(0xFF9C27B0), Color(0xFFBA68C8)],
       const [Color(0xFFE91E63), Color(0xFFF06292)],
@@ -773,7 +774,7 @@ class _JenisSampahListScreenState extends State<JenisSampahListScreen>
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1B5E20),
+                          color: AppColors.primaryDark,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -818,8 +819,8 @@ class _JenisSampahListScreenState extends State<JenisSampahListScreen>
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  const Color(0xFF4CAF50).withOpacity(0.1),
-                  const Color(0xFF81C784).withOpacity(0.1),
+                  AppColors.primary.withOpacity(0.1),
+                  AppColors.primaryLight.withOpacity(0.1),
                 ],
               ),
               shape: BoxShape.circle,
@@ -827,7 +828,7 @@ class _JenisSampahListScreenState extends State<JenisSampahListScreen>
             child: const Icon(
               Icons.category_outlined,
               size: 60,
-              color: Color(0xFF4CAF50),
+              color: AppColors.primary,
             ),
           ),
           const SizedBox(height: 20),
@@ -836,7 +837,7 @@ class _JenisSampahListScreenState extends State<JenisSampahListScreen>
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF1B5E20),
+              color: AppColors.primaryDark,
             ),
           ),
           const SizedBox(height: 8),
@@ -855,7 +856,7 @@ class _JenisSampahListScreenState extends State<JenisSampahListScreen>
             icon: const Icon(Icons.refresh_rounded, size: 18),
             label: const Text('Refresh'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4CAF50),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
@@ -893,7 +894,7 @@ class _JenisSampahListScreenState extends State<JenisSampahListScreen>
               _errorMessage!,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: Color(0xFF1A1A1A),
+                color: AppColors.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
               ),
@@ -905,7 +906,7 @@ class _JenisSampahListScreenState extends State<JenisSampahListScreen>
             icon: const Icon(Icons.refresh, size: 18),
             label: const Text('Coba Lagi'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4CAF50),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(

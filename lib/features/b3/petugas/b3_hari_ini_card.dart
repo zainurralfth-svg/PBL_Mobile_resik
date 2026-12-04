@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import '../../../config/api_config.dart';
 import 'petugas_session.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class B3HariIniCard extends StatefulWidget {
   const B3HariIniCard({super.key});
@@ -56,7 +57,7 @@ class _B3HariIniCardState extends State<B3HariIniCard> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE9E3C8)),
+        border: Border.all(color: AppColors.cardBg),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.03),
@@ -73,7 +74,7 @@ class _B3HariIniCardState extends State<B3HariIniCard> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1B5E20),
+                  color: AppColors.primaryDark,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.eco, color: Colors.white, size: 20),
@@ -87,7 +88,7 @@ class _B3HariIniCardState extends State<B3HariIniCard> {
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       fontSize: 15,
-                      color: Color(0xFF1B5E20),
+                      color: AppColors.primaryDark,
                     ),
                   ),
                   Text(
@@ -117,7 +118,7 @@ class _B3HariIniCardState extends State<B3HariIniCard> {
                       style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 12,
-                        color: Color(0xFF1B5E20),
+                        color: AppColors.primaryDark,
                       ),
                     ),
             ],
@@ -127,8 +128,8 @@ class _B3HariIniCardState extends State<B3HariIniCard> {
             borderRadius: BorderRadius.circular(8),
             child: LinearProgressIndicator(
               value: progress,
-              backgroundColor: const Color(0xFFE8E5CE),
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF1B5E20)),
+              backgroundColor: AppColors.cardBg,
+              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryDark),
               minHeight: 6,
             ),
           ),

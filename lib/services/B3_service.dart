@@ -83,10 +83,11 @@ class B3Service {
   ///
   /// TODO: samakan nama field di bawah dengan B3WargaController@store / Postman yang
   /// sudah berhasil menyimpan ke database.
-  static Future<Map<String, dynamic>> daftar({
+    static Future<Map<String, dynamic>> daftar({
     required int idPeriode,
     required List<String> jenis,
-    required double beratKg,
+    double beratKg = 0,
+    double literL = 0,
     required String desa,
     required String alamat,
     String keterangan = '',
@@ -111,19 +112,20 @@ class B3Service {
     final body = await _post(Uri.parse('${ApiConfig.baseUrl}/b3'), {
       'id_periode': idPeriode,
       if (isPns) 'id_pns': userId else 'id_masyarakat': userId,
-      'est_berat': beratKg,
-      'items': jenis.map((j) => {'jenis_b3': j, 'jumlah': 1}).toList(),
+      if (beratKg > 0) 'est_berat': beratKg,
+      if (literL > 0) 'est_liter': literL,
+      'items': jenis.map((j) => {'jenis_b3': j}).toList(),
     });
     final data = body['data'];
     return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
   }
 
     /// Jenis B3 yang aktif, dari tabel Jenis & Harga (kategori B3) di web.
-  static Future<List<String>> getJenis() async {
+  static Future<List<Map<String, dynamic>>> getJenis() async {
     final body = await _get(Uri.parse(ApiConfig.b3Jenis));
     final data = body['data'];
     if (data is! List) return [];
-    return data.map((e) => (e as Map)['nama'].toString()).toList();
+    return data.map((e) => Map<String, dynamic>.from(e as Map)).toList();
   }
   // ---------- helper ----------
 

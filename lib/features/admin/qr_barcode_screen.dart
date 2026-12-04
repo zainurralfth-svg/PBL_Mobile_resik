@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 import '../../config/api_config.dart';
 import 'form_transaksi_setor_screen_v2.dart';
 import 'home_admin_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class QrBarcodeScreen extends StatefulWidget {
   const QrBarcodeScreen({super.key});
@@ -160,10 +161,10 @@ class _QrBarcodeScreenState extends State<QrBarcodeScreen>
                         vertical: 10,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF4CAF50).withOpacity(0.2),
+                        color: AppColors.primary.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(20),
                         border: Border.all(
-                          color: const Color(0xFF4CAF50),
+                          color: AppColors.primary,
                           width: 1.5,
                         ),
                       ),
@@ -175,7 +176,7 @@ class _QrBarcodeScreenState extends State<QrBarcodeScreen>
                             height: 14,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Color(0xFF4CAF50),
+                              color: AppColors.primary,
                             ),
                           ),
                           SizedBox(width: 10),
@@ -229,7 +230,7 @@ class _QrBarcodeScreenState extends State<QrBarcodeScreen>
                       ),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Colors.white,
-                        foregroundColor: const Color(0xFF1B5E20),
+                        foregroundColor: AppColors.primaryDark,
                         padding: const EdgeInsets.symmetric(vertical: 14),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -334,7 +335,7 @@ class _QrBarcodeScreenState extends State<QrBarcodeScreen>
                   child: Text(
                     'QR Tidak Valid',
                     style: TextStyle(
-                      color: Color(0xFF1B5E20),
+                      color: AppColors.primaryDark,
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                     ),
@@ -370,7 +371,7 @@ class _QrBarcodeScreenState extends State<QrBarcodeScreen>
               TextButton(
                 onPressed: () => Navigator.pop(context),
                 style: TextButton.styleFrom(
-                  backgroundColor: const Color(0xFF4CAF50),
+                  backgroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,
                     vertical: 10,
@@ -403,7 +404,7 @@ class _QrBarcodeScreenState extends State<QrBarcodeScreen>
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
           ),
         ),
         content: TextField(
@@ -411,7 +412,7 @@ class _QrBarcodeScreenState extends State<QrBarcodeScreen>
           decoration: InputDecoration(
             hintText: 'Masukkan kode pengguna',
             hintStyle: TextStyle(color: Colors.grey.shade400),
-            prefixIcon: const Icon(Icons.qr_code, color: Color(0xFF4CAF50)),
+            prefixIcon: const Icon(Icons.qr_code, color: AppColors.primary),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(color: Colors.grey.shade300),
@@ -422,7 +423,7 @@ class _QrBarcodeScreenState extends State<QrBarcodeScreen>
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFF4CAF50), width: 2),
+              borderSide: const BorderSide(color: AppColors.primary, width: 2),
             ),
           ),
           autofocus: true,
@@ -440,7 +441,7 @@ class _QrBarcodeScreenState extends State<QrBarcodeScreen>
               }
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4CAF50),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
@@ -517,7 +518,7 @@ class ScannerOverlayPainter extends CustomPainter {
 
     // Corner lines
     final cornerPaint = Paint()
-      ..color = const Color(0xFF4CAF50)
+      ..color = AppColors.primary
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round;
@@ -571,9 +572,9 @@ class ScannerOverlayPainter extends CustomPainter {
           LinearGradient(
             colors: [
               Colors.transparent,
-              const Color(0xFF4CAF50).withOpacity(0.8),
-              const Color(0xFF4CAF50),
-              const Color(0xFF4CAF50).withOpacity(0.8),
+              AppColors.primary.withOpacity(0.8),
+              AppColors.primary,
+              AppColors.primary.withOpacity(0.8),
               Colors.transparent,
             ],
             stops: const [0.0, 0.3, 0.5, 0.7, 1.0],
@@ -594,7 +595,7 @@ class ScannerOverlayPainter extends CustomPainter {
       ..shader =
           RadialGradient(
             colors: [
-              const Color(0xFF4CAF50).withOpacity(0.3),
+              AppColors.primary.withOpacity(0.3),
               Colors.transparent,
             ],
           ).createShader(

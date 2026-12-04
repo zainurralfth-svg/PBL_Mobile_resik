@@ -19,9 +19,11 @@ import 'config/api_config.dart';
 import 'features/admin/notification_list_screen_admin.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:resik/theme/app_colors.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
-final FlutterLocalNotificationsPlugin _localNotif = FlutterLocalNotificationsPlugin();
+final FlutterLocalNotificationsPlugin _localNotif =
+    FlutterLocalNotificationsPlugin();
 
 const AndroidNotificationChannel _channel = AndroidNotificationChannel(
   'high_importance_channel',
@@ -32,13 +34,17 @@ const AndroidNotificationChannel _channel = AndroidNotificationChannel(
 
 Future<void> _setupNotifikasi() async {
   const init = InitializationSettings(
-    android: AndroidInitializationSettings('@drawable/ic_stat_logo_r_removebg_preview'),
+    android: AndroidInitializationSettings(
+      '@drawable/ic_stat_logo_r_removebg_preview',
+    ),
   );
   await _localNotif.initialize(init);
 
   // Channel dengan importance max = muncul sebagai pop-up (heads-up)
   await _localNotif
-      .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >()
       ?.createNotificationChannel(_channel);
 
   // Saat aplikasi sedang terbuka, FCM tidak menampilkan apa pun, jadi tampilkan sendiri
@@ -62,6 +68,7 @@ Future<void> _setupNotifikasi() async {
     );
   });
 }
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -74,7 +81,7 @@ void main() async {
 
     // ✅ REQUEST PERMISSION NOTIFIKASI
     await messaging.requestPermission(alert: true, badge: true, sound: true);
-        await _setupNotifikasi();
+    await _setupNotifikasi();
 
     // ✅ GET FCM TOKEN
     String? fcmToken = await messaging.getToken();
@@ -156,7 +163,7 @@ class MyApp extends StatelessWidget {
       navigatorKey: navigatorKey,
       title: 'RESIK',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(primarySwatch: Colors.green, fontFamily: 'Montserrat'),
+      theme: AppColors.theme(),
       initialRoute: '/',
       routes: {
         '/': (context) => const SplashScreen(),

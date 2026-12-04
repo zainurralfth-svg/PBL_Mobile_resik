@@ -3,19 +3,17 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../models/b3_model.dart';
 import '../../../services/b3_service.dart';
-import '../../home/home_user_screen.dart';
-import '../../home/info_tps_screen.dart';
-import '../../home/laporan_screen.dart';
-import '../../home/riwayat_penarikan_screen.dart';
-import '../../home/riwayat_setor_screen.dart';
+import '../../shared/user_bottom_nav.dart';
 import 'b3_detail_screen.dart';
 import 'b3_form_screen.dart';
 import 'b3_riwayat_screen.dart';
+import 'package:resik/theme/app_colors.dart';
+import 'b3_panduan_kemas_screen.dart';
 
 // Warna mengikuti desain Sampah B3 (W2 / W3)
-const Color _hijauTua = Color(0xFF2E7D32);
-const Color _krem = Color(0xFFFAF4DC);
-const Color _hijauChip = Color(0xFFEAE4BE);
+const Color _hijauTua = AppColors.primary;
+const Color _krem = AppColors.cardBg;
+const Color _hijauChip = AppColors.cardBg;
 const Color _hijauBadge = Color(0xFFCDE8C0);
 
 /// Layar "Sampah B3" untuk warga.
@@ -517,7 +515,10 @@ class _B3InfoScreenState extends State<B3InfoScreen> {
   Widget _kartuPanduan() {
     return InkWell(
       borderRadius: BorderRadius.circular(14),
-      onTap: () => _segera('Panduan mengemas B3'),
+        onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => const B3PanduanKemasScreen()),
+      ),
       child: _kartuPutih(
         child: Row(
           children: const [
@@ -686,12 +687,12 @@ class B3TabSwitch extends StatelessWidget {
   }
 }
 
-/// Bar bawah Bank Sampah: bubble B3 / Setor / Penarikan + navigasi utama.
-/// Sama dengan bar di layar Riwayat Setor dan Riwayat Penarikan.
+/// Navbar utama pada layar B3.
 class B3BottomBar extends StatelessWidget {
   const B3BottomBar({super.key});
 
   @override
+<<<<<<< HEAD
   Widget build(BuildContext context) {
     return Container(
       color: Colors.white,
@@ -884,3 +885,8 @@ class B3BottomBar extends StatelessWidget {
     );
   }
 }
+=======
+  Widget build(BuildContext context) =>
+      const UserBottomNav(aktif: UserTab.b3);
+}
+>>>>>>> 64e7606c54c528a7e31f445484fda9113bac3eaf

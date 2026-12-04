@@ -4,13 +4,14 @@ import 'package:http/http.dart' as http;
 import '../../../config/api_config.dart';
 import 'b3_ditandai_dijemput_screen.dart';
 import 'petugas_session.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class B3DetailJemputScreen extends StatelessWidget {
   final Map<String, dynamic>? dataWarga;
   const B3DetailJemputScreen({super.key, this.dataWarga});
 
     Future<void> _tandaiTidakAda(BuildContext context) async {
-    const hijau = Color(0xFF1B5E20);
+    const hijau = AppColors.primaryDark;
     const opsi = {
       'rumah_kosong': 'Rumah kosong',
       'tidak_bisa_dihubungi': 'Warga tidak bisa dihubungi',
@@ -34,7 +35,7 @@ class B3DetailJemputScreen extends StatelessWidget {
             20 + MediaQuery.of(ctx).viewInsets.bottom,
           ),
           decoration: const BoxDecoration(
-            color: Color(0xFFFFFBF0),
+            color: AppColors.pageBg,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: SafeArea(
@@ -56,7 +57,7 @@ class B3DetailJemputScreen extends StatelessWidget {
                         TextSpan(text: 'Pilih alasan. Warga akan melihat status '),
                         TextSpan(
                           text: 'Tidak ada di tempat',
-                          style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF333333)),
+                          style: TextStyle(fontWeight: FontWeight.bold, color: AppColors.textPrimary),
                         ),
                         TextSpan(text: ' dan dapat mendaftar lagi di periode berikutnya.'),
                       ],
@@ -74,10 +75,10 @@ class B3DetailJemputScreen extends StatelessWidget {
                         margin: const EdgeInsets.only(bottom: 8),
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
                         decoration: BoxDecoration(
-                          color: dipilih ? const Color(0xFFE8F1E0) : Colors.white,
+                          color: dipilih ? AppColors.cardBg : Colors.white,
                           borderRadius: BorderRadius.circular(12),
                           border: Border.all(
-                            color: dipilih ? hijau : const Color(0xFFE8E5CE),
+                            color: dipilih ? hijau : AppColors.cardBg,
                             width: dipilih ? 1.5 : 1,
                           ),
                         ),
@@ -95,7 +96,7 @@ class B3DetailJemputScreen extends StatelessWidget {
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: dipilih ? FontWeight.bold : FontWeight.w500,
-                                  color: dipilih ? hijau : const Color(0xFF333333),
+                                  color: dipilih ? hijau : AppColors.textPrimary,
                                 ),
                               ),
                             ),
@@ -118,7 +119,7 @@ class B3DetailJemputScreen extends StatelessWidget {
                       contentPadding: const EdgeInsets.all(14),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: const BorderSide(color: Color(0xFFE8E5CE)),
+                        borderSide: const BorderSide(color: AppColors.cardBg),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -234,22 +235,34 @@ class B3DetailJemputScreen extends StatelessWidget {
     final items = ((dataWarga?['items'] as List?) ?? [])
         .map((e) => Map<String, dynamic>.from(e as Map))
         .toList();
+        String f(dynamic v) {
+      final n = double.tryParse('$v') ?? 0;
+      return n % 1 == 0 ? n.toInt().toString() : n.toString().replaceAll('.', ',');
+    }
     final jumlahText = items.isEmpty
         ? '-'
         : items.map((i) {
-            final dihitung = i['jumlah_petugas'];
-            return '${i['jenis_b3']} x${i['jumlah']}'
-                '${dihitung != null ? ' (aktual: $dihitung)' : ''}';
+            final aktual = double.tryParse('${i['jumlah_petugas']}');
+            final sat = (i['satuan'] ?? '').toString();
+            return aktual != null
+                ? '${i['jenis_b3']} ${f(aktual)} $sat'.trim()
+                : '${i['jenis_b3']}';
           }).join('\n');
+    final estKg = double.tryParse('${dataWarga?['est_berat']}') ?? 0;
+    final estLt = double.tryParse('${dataWarga?['est_liter']}') ?? 0;
+    final estimasiText = [
+      if (estKg > 0) '${f(estKg)} kg',
+      if (estLt > 0) '${f(estLt)} liter',
+    ].join(' + ');
     final foto = ApiConfig.imageUrl(dataWarga?['foto_bukti']?.toString());
     final sudahDijemput = dataWarga?['status_db'] == 'menunggu_verifikasi';
     final bisaDijemput = dataWarga?['bisa_dijemput'] == true;
     final terkunci = !bisaDijemput || dataWarga?['status_db'] == 'diverifikasi';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF7EE),
+      backgroundColor: AppColors.pageBg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1B5E20),
+        backgroundColor: AppColors.primaryDark,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
@@ -281,8 +294,8 @@ class B3DetailJemputScreen extends StatelessWidget {
                       children: [
                         Container(
                           padding: const EdgeInsets.all(12),
-                          decoration: const BoxDecoration(color: Color(0xFFE8E5CE), shape: BoxShape.circle),
-                          child: const Icon(Icons.person_outline_rounded, color: Color(0xFF1B5E20)),
+                          decoration: const BoxDecoration(color: AppColors.cardBg, shape: BoxShape.circle),
+                          child: const Icon(Icons.person_outline_rounded, color: AppColors.primaryDark),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -291,7 +304,7 @@ class B3DetailJemputScreen extends StatelessWidget {
                             children: [
                               Text(
                                 dataWarga?['masyarakat']?['name'] ?? 'Warga RESIK',
-                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF1B5E20)),
+                                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.primaryDark),
                               ),
                               const SizedBox(height: 2),
                               Text(dataWarga?['no_telepon']?.toString() ?? '-', style: const TextStyle(color: Colors.grey, fontSize: 12)),
@@ -306,7 +319,7 @@ class B3DetailJemputScreen extends StatelessWidget {
                     _buildDetailRow(icon: Icons.location_on_outlined, title: 'Alamat', value: dataWarga?['alamat']?.toString() ?? '-'),
                     _buildDetailRow(icon: Icons.battery_charging_full_rounded, title: 'Jenis B3', value: jenisB3),
                     _buildDetailRow(icon: Icons.inventory_2_outlined, title: 'Jumlah barang', value: jumlahText),
-                    _buildDetailRow(icon: Icons.scale_outlined, title: 'Estimasi berat', value: '${dataWarga?['est_berat'] ?? 0} kg'),
+                    _buildDetailRow(icon: Icons.scale_outlined, title: 'Perkiraan', value: estimasiText.isEmpty ? '-' : estimasiText),
                     if (dataWarga?['berat_dijemput'] != null)
                       _buildDetailRow(icon: Icons.scale, title: 'Berat aktual', value: '${dataWarga?['berat_dijemput']} kg'),
 
@@ -345,7 +358,7 @@ class B3DetailJemputScreen extends StatelessWidget {
           ),
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: const BoxDecoration(color: Color(0xFFFAF7EE)),
+            decoration: const BoxDecoration(color: AppColors.pageBg),
             child: SafeArea(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -371,7 +384,7 @@ class B3DetailJemputScreen extends StatelessWidget {
                         }
                       },
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1B5E20),
+                        backgroundColor: AppColors.primaryDark,
                         disabledBackgroundColor: Colors.grey,
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -422,8 +435,8 @@ class B3DetailJemputScreen extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: const Color(0xFFE8E5CE), borderRadius: BorderRadius.circular(8)),
-            child: Icon(icon, size: 16, color: const Color(0xFF1B5E20)),
+            decoration: BoxDecoration(color: AppColors.cardBg, borderRadius: BorderRadius.circular(8)),
+            child: Icon(icon, size: 16, color: AppColors.primaryDark),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -432,7 +445,7 @@ class B3DetailJemputScreen extends StatelessWidget {
               children: [
                 Text(title, style: const TextStyle(fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w500)),
                 const SizedBox(height: 4),
-                Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Color(0xFF1B5E20))),
+                Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
                 const SizedBox(height: 8),
                 if (!isLast) const Divider(color: Color(0xFFEEEEEE), thickness: 1, height: 1),
               ],

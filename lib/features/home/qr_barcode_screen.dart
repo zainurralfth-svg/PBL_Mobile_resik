@@ -3,6 +3,7 @@ import 'package:qr_flutter/qr_flutter.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class QrBarcodeScreen extends StatefulWidget {
   const QrBarcodeScreen({super.key});
@@ -72,7 +73,7 @@ class _QrBarcodeScreenState extends State<QrBarcodeScreen>
               Text('Kode $_barcodeId berhasil disalin'),
             ],
           ),
-          backgroundColor: const Color(0xFF4CAF50),
+          backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(10),
@@ -90,7 +91,7 @@ class _QrBarcodeScreenState extends State<QrBarcodeScreen>
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF2E7D32), Color(0xFF4CAF50), Color(0xFF66BB6A)],
+            colors: [AppColors.gradientStart, AppColors.primary, AppColors.gradientEnd],
           ),
         ),
         child: SafeArea(
@@ -206,7 +207,7 @@ class _QrBarcodeScreenState extends State<QrBarcodeScreen>
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: const Color(0xFF4CAF50).withOpacity(0.3),
+                  color: AppColors.primary.withOpacity(0.3),
                   width: 2,
                 ),
               ),
@@ -227,14 +228,14 @@ class _QrBarcodeScreenState extends State<QrBarcodeScreen>
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(Icons.qr_code, color: Color(0xFF2E7D32), size: 20),
+                  const Icon(Icons.qr_code, color: AppColors.primary, size: 20),
                   const SizedBox(width: 8),
                   Text(
                     _barcodeId ?? 'Loading...',
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1B5E20),
+                      color: AppColors.primaryDark,
                       fontFamily: 'monospace',
                     ),
                   ),
@@ -297,7 +298,7 @@ class _QrBarcodeScreenState extends State<QrBarcodeScreen>
             child: Text(
               number,
               style: const TextStyle(
-                color: Color(0xFF2E7D32),
+                color: AppColors.primary,
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
               ),
@@ -327,7 +328,7 @@ class _QrBarcodeScreenState extends State<QrBarcodeScreen>
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.white,
-          foregroundColor: const Color(0xFF2E7D32),
+          foregroundColor: AppColors.primary,
           padding: const EdgeInsets.symmetric(vertical: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),

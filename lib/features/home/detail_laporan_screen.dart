@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'home_user_screen.dart';
-import 'riwayat_setor_screen.dart';
-import 'info_tps_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:resik/theme/app_colors.dart';
+import '../shared/user_bottom_nav.dart';
 
 class DetailLaporanScreen extends StatelessWidget {
   final Map<String, dynamic> laporan;
@@ -106,7 +105,7 @@ class DetailLaporanScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -114,14 +113,14 @@ class DetailLaporanScreen extends StatelessWidget {
         leading: Container(
           margin: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFFF1F8F4),
+            color: AppColors.pageBg,
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFFC8E6C9), width: 1.5),
+            border: Border.all(color: AppColors.inactive, width: 1.5),
           ),
           child: IconButton(
             icon: const Icon(
               Icons.arrow_back_ios_new,
-              color: Color(0xFF2E7D32),
+              color: AppColors.primary,
               size: 16,
             ),
             onPressed: () => Navigator.pop(context),
@@ -134,7 +133,7 @@ class DetailLaporanScreen extends StatelessWidget {
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [const Color(0xFF2E7D32), const Color(0xFF4CAF50)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -150,7 +149,7 @@ class DetailLaporanScreen extends StatelessWidget {
             const Text(
               'Detail Laporan',
               style: TextStyle(
-                color: Color(0xFF1A1A1A),
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
                 letterSpacing: 0.3,
@@ -191,7 +190,7 @@ class DetailLaporanScreen extends StatelessWidget {
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
                                       CircularProgressIndicator(
-                                        color: Color(0xFF2E7D32),
+                                        color: AppColors.primary,
                                         strokeWidth: 3,
                                       ),
                                       SizedBox(height: 12),
@@ -360,22 +359,19 @@ class DetailLaporanScreen extends StatelessWidget {
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
                                 gradient: LinearGradient(
-                                  colors: [
-                                    const Color(0xFFE8F5E9),
-                                    const Color(0xFFF1F8F4),
-                                  ],
+                                  colors: [AppColors.cardBg, AppColors.pageBg],
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                 ),
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: const Color(0xFFC8E6C9),
+                                  color: AppColors.inactive,
                                   width: 1.5,
                                 ),
                               ),
                               child: const Icon(
                                 Icons.info_outline_rounded,
-                                color: Color(0xFF2E7D32),
+                                color: AppColors.primary,
                                 size: 20,
                               ),
                             ),
@@ -389,7 +385,7 @@ class DetailLaporanScreen extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF1A1A1A),
+                                      color: AppColors.textPrimary,
                                       letterSpacing: 0.2,
                                     ),
                                   ),
@@ -423,7 +419,7 @@ class DetailLaporanScreen extends StatelessWidget {
                               width: 4,
                               height: 4,
                               decoration: const BoxDecoration(
-                                color: Color(0xFF2E7D32),
+                                color: AppColors.primary,
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -441,8 +437,8 @@ class DetailLaporanScreen extends StatelessWidget {
                         _buildPremiumInfoRow(
                           context: context,
                           icon: Icons.person_outline_rounded,
-                          iconColor: const Color(0xFF1976D2),
-                          iconBgColor: const Color(0xFFE3F2FD),
+                          iconColor: AppColors.teal,
+                          iconBgColor: AppColors.tealLight,
                           label: 'Pelapor',
                           value: laporan['nama'] ?? '-',
                           showDivider: true,
@@ -473,8 +469,8 @@ class DetailLaporanScreen extends StatelessWidget {
                         _buildPremiumInfoRow(
                           context: context,
                           icon: Icons.notes_outlined,
-                          iconColor: const Color(0xFF2E7D32),
-                          iconBgColor: const Color(0xFFE8F5E9),
+                          iconColor: AppColors.primary,
+                          iconBgColor: AppColors.cardBg,
                           label: 'Keterangan',
                           value:
                               laporan['keterangan'] ?? laporan['judul'] ?? '-',
@@ -505,7 +501,7 @@ class DetailLaporanScreen extends StatelessWidget {
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF2E7D32).withOpacity(0.08),
+                            color: AppColors.primary.withOpacity(0.08),
                             blurRadius: 15,
                             offset: const Offset(0, 4),
                           ),
@@ -522,8 +518,8 @@ class DetailLaporanScreen extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
                                     colors: [
-                                      const Color(0xFF2E7D32),
-                                      const Color(0xFF4CAF50),
+                                      AppColors.primary,
+                                      AppColors.primary,
                                     ],
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
@@ -555,7 +551,7 @@ class DetailLaporanScreen extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.w700,
-                                        color: Color(0xFF1A1A1A),
+                                        color: AppColors.textPrimary,
                                         letterSpacing: 0.2,
                                       ),
                                     ),
@@ -591,7 +587,7 @@ class DetailLaporanScreen extends StatelessWidget {
                                 width: 4,
                                 height: 4,
                                 decoration: const BoxDecoration(
-                                  color: Color(0xFF2E7D32),
+                                  color: AppColors.primary,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -616,12 +612,12 @@ class DetailLaporanScreen extends StatelessWidget {
                                 Container(
                                   padding: const EdgeInsets.all(6),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFE8F5E9),
+                                    color: AppColors.cardBg,
                                     borderRadius: BorderRadius.circular(8),
                                   ),
                                   child: const Icon(
                                     Icons.photo_library_outlined,
-                                    color: Color(0xFF2E7D32),
+                                    color: AppColors.primary,
                                     size: 14,
                                   ),
                                 ),
@@ -630,7 +626,7 @@ class DetailLaporanScreen extends StatelessWidget {
                                   'Foto Balasan',
                                   style: TextStyle(
                                     fontSize: 13,
-                                    color: Color(0xFF2E7D32),
+                                    color: AppColors.primary,
                                     fontWeight: FontWeight.w700,
                                     letterSpacing: 0.2,
                                   ),
@@ -650,7 +646,7 @@ class DetailLaporanScreen extends StatelessWidget {
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
-                                    color: const Color(0xFFC8E6C9),
+                                    color: AppColors.inactive,
                                     width: 2,
                                   ),
                                   boxShadow: [
@@ -706,12 +702,12 @@ class DetailLaporanScreen extends StatelessWidget {
                               Container(
                                 padding: const EdgeInsets.all(6),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFE8F5E9),
+                                  color: AppColors.cardBg,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: const Icon(
                                   Icons.chat_bubble_outline_rounded,
-                                  color: Color(0xFF2E7D32),
+                                  color: AppColors.primary,
                                   size: 14,
                                 ),
                               ),
@@ -720,7 +716,7 @@ class DetailLaporanScreen extends StatelessWidget {
                                 'Pesan Admin',
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: Color(0xFF2E7D32),
+                                  color: AppColors.primary,
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.2,
                                 ),
@@ -735,16 +731,13 @@ class DetailLaporanScreen extends StatelessWidget {
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
-                                colors: [
-                                  const Color(0xFFF1F8F4),
-                                  const Color(0xFFE8F5E9),
-                                ],
+                                colors: [AppColors.pageBg, AppColors.cardBg],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                               ),
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: const Color(0xFFC8E6C9),
+                                color: AppColors.inactive,
                                 width: 1.5,
                               ),
                             ),
@@ -766,7 +759,7 @@ class DetailLaporanScreen extends StatelessWidget {
                                   ),
                                   child: const Icon(
                                     Icons.format_quote_rounded,
-                                    color: Color(0xFF2E7D32),
+                                    color: AppColors.primary,
                                     size: 16,
                                   ),
                                 ),
@@ -777,7 +770,7 @@ class DetailLaporanScreen extends StatelessWidget {
                                     textAlign: TextAlign.justify,
                                     style: const TextStyle(
                                       fontSize: 14,
-                                      color: Color(0xFF1B5E20),
+                                      color: AppColors.primaryDark,
                                       height: 1.6,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -821,7 +814,7 @@ class DetailLaporanScreen extends StatelessWidget {
       case 'diterima':
       case 'berhasil':
       case 'selesai':
-        bgColor = const Color(0xFF2E7D32);
+        bgColor = AppColors.primary;
         textColor = Colors.white;
         icon = Icons.check_circle_rounded;
         subtitle = 'Telah selesai';
@@ -951,13 +944,13 @@ class DetailLaporanScreen extends StatelessWidget {
                           child: Container(
                             padding: const EdgeInsets.all(4),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE3F2FD),
+                              color: AppColors.tealLight,
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: const Icon(
                               Icons.copy_rounded,
                               size: 14,
-                              color: Color(0xFF1976D2),
+                              color: AppColors.teal,
                             ),
                           ),
                         ),
@@ -972,7 +965,7 @@ class DetailLaporanScreen extends StatelessWidget {
                             textAlign: TextAlign.justify,
                             style: TextStyle(
                               fontSize: isMultiline ? 13 : 14,
-                              color: const Color(0xFF1976D2),
+                              color: AppColors.teal,
                               fontWeight: FontWeight.w600,
                               height: isMultiline ? 1.5 : 1.3,
                               decoration: TextDecoration.underline,
@@ -984,7 +977,7 @@ class DetailLaporanScreen extends StatelessWidget {
                           textAlign: TextAlign.justify,
                           style: TextStyle(
                             fontSize: isMultiline ? 13 : 14,
-                            color: const Color(0xFF1A1A1A),
+                            color: AppColors.textPrimary,
                             fontWeight: FontWeight.w600,
                             height: isMultiline ? 1.5 : 1.3,
                           ),
@@ -1002,118 +995,6 @@ class DetailLaporanScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPremiumBottomNav(BuildContext context) {
-    final items = [
-      {
-        'icon': Icons.home_outlined,
-        'active': Icons.home_rounded,
-        'label': 'Home',
-      },
-      {
-        'icon': Icons.assignment_outlined,
-        'active': Icons.assignment_rounded,
-        'label': 'Laporan',
-      },
-      {
-        'icon': Icons.store_outlined,
-        'active': Icons.store_rounded,
-        'label': 'Bank Sampah',
-      },
-      {
-        'icon': Icons.location_on_outlined,
-        'active': Icons.location_on_rounded,
-        'label': 'Info TPS',
-      },
-    ];
-
-    return Container(
-      height: 75,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 20,
-            offset: const Offset(0, -2),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: List.generate(items.length, (index) {
-          final isActive = index == 1;
-          final item = items[index];
-
-          return GestureDetector(
-            onTap: () {
-              if (index == 0)
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => const HomeUserScreen()),
-                );
-              else if (index == 2)
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => const RiwayatSetorScreen()),
-                );
-              else if (index == 3)
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => const InfoTpsScreen()),
-                );
-            },
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeInOut,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-              decoration: isActive
-                  ? BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          const Color(0xFF2E7D32),
-                          const Color(0xFF4CAF50),
-                        ],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                      borderRadius: BorderRadius.circular(18),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF2E7D32).withOpacity(0.4),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    )
-                  : null,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    isActive
-                        ? item['active'] as IconData
-                        : item['icon'] as IconData,
-                    color: isActive ? Colors.white : const Color(0xFF9E9E9E),
-                    size: 22,
-                  ),
-                  if (isActive) ...[
-                    const SizedBox(width: 8),
-                    const Text(
-                      'Laporan',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 13,
-                        letterSpacing: 0.3,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
+  Widget _buildPremiumBottomNav(BuildContext context) =>
+      const UserBottomNav(aktif: UserTab.laporan);
 }
