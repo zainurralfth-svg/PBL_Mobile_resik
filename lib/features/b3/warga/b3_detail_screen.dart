@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../config/api_config.dart';
 import 'package:resik/theme/app_colors.dart';
+import 'b3_panduan_kemas_screen.dart';
 
 /// Ubah ke false setelah endpoint detail B3 siap.
 const bool kB3DetailUseDummy = false;
@@ -13,7 +14,7 @@ const bool kB3DetailUseDummy = false;
 class _C {
   static const green = AppColors.primary;
   static const cream = AppColors.pageBg;
-  static const card = AppColors.pageBg;
+  static const card = Colors.white;
   static const iconBg = AppColors.cardBg;
   static const muted = AppColors.textSecondary;
   static const pending = AppColors.warningBg;
@@ -226,24 +227,20 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
         child: SizedBox(
           width: double.infinity,
           height: 48,
-          child: OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: _C.green,
-              backgroundColor: _C.card,
-              side: const BorderSide(color: _C.green, width: 1.2),
+          child: ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              foregroundColor: Colors.white,
+              backgroundColor: _C.green,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
-            onPressed: () {
-              // TODO: arahkan ke B3InfoScreen (cara mengemas B3) jika sudah dibuat
-              // Navigator.push(context,
-              //     MaterialPageRoute(builder: (_) => const B3InfoScreen()));
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Halaman panduan belum tersedia')),
-              );
-            },
-            child: const Text(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const B3PanduanKemasScreen()),
+            ),
+            icon: const Icon(Icons.inventory_2_outlined, size: 18),
+            label: const Text(
               'Lihat Cara Mengemas B3',
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
@@ -255,30 +252,63 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
 
   Widget _header(BuildContext context) {
     return Container(
-      width: double.infinity,
-      color: _C.green,
-      padding: EdgeInsets.fromLTRB(
-        8,
-        MediaQuery.of(context).padding.top + 8,
-        16,
-        14,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.gradientStart, AppColors.gradientEnd],
+        ),
       ),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.maybePop(context),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 16, 16),
+          child: Row(
+            children: [
+              IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  color: Colors.white,
+                  size: 18,
+                ),
+                onPressed: () => Navigator.maybePop(context),
+              ),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.receipt_long_outlined,
+                  color: Colors.white,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Detail Pendaftaran',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Informasi dan progres penjemputan B3',
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 2),
-          const Text(
-            'Detail Pendaftaran',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -344,9 +374,13 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
   // ---------- KARTU INFO ----------
   BoxDecoration get _cardDeco => BoxDecoration(
     color: _C.card,
-    borderRadius: BorderRadius.circular(14),
-    boxShadow: const [
-      BoxShadow(color: Color(0x1A000000), blurRadius: 8, offset: Offset(0, 2)),
+    borderRadius: BorderRadius.circular(16),
+    boxShadow: [
+      BoxShadow(
+        color: Colors.black.withValues(alpha: 0.05),
+        blurRadius: 10,
+        offset: const Offset(0, 3),
+      ),
     ],
   );
 
@@ -387,7 +421,6 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
           if (d.status == B3DetailStatus.terdaftar ||
               d.status == B3DetailStatus.dijadwalkan) ...[
             _row(Icons.battery_charging_full_outlined, 'Jenis B3', d.jenis),
-            _row(Icons.scale_outlined, 'Estimasi berat', d.estimasiBerat),
             _row(Icons.location_on_outlined, 'Alamat jemput', d.alamat),
             _row(
               Icons.local_shipping_outlined,
@@ -397,13 +430,8 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
             _row(Icons.person_outline, 'Petugas DLH', d.petugas, last: true),
           ] else ...[
             _row(Icons.attach_file, 'Jenis B3', d.jenis),
-            _row(
-              Icons.scale_outlined,
-              'Estimasi · berat dijemput',
-              d.beratDijemput == null
-                  ? d.estimasiBerat
-                  : '${d.estimasiBerat} · ${d.beratDijemput}',
-            ),
+            if (d.beratDijemput != null)
+              _row(Icons.scale_outlined, 'Berat dijemput', d.beratDijemput!),
             _row(
               Icons.local_shipping_outlined,
               'Dijemput',

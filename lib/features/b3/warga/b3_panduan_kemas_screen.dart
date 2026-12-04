@@ -74,57 +74,124 @@ class B3PanduanKemasScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.pageBg,
-      appBar: AppBar(
-        backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: const Text(
-          'Cara Mengemas B3',
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+      body: Column(
+        children: [
+          _header(context),
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: [
+                _banner(),
+                const SizedBox(height: 16),
+                _judul('Aturan umum'),
+                _kartu(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (var i = 0; i < _umum.length; i++)
+                        Padding(
+                          padding: EdgeInsets.only(
+                            bottom: i == _umum.length - 1 ? 0 : 10,
+                          ),
+                          child: _butir(_umum[i]),
+                        ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                _judul('Panduan per jenis'),
+                for (final j in _jenis) ...[
+                  _kartuJenis(j),
+                  const SizedBox(height: 10),
+                ],
+                const SizedBox(height: 8),
+                _judul('Saat hari penjemputan'),
+                _kartu(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _butir(
+                        'Siapkan kemasan di depan rumah pada tanggal penjemputan periode Anda.',
+                      ),
+                      const SizedBox(height: 10),
+                      _butir(
+                        'Pastikan Anda atau keluarga bisa ditemui. Kalau petugas tidak menemukan Anda, penjemputan ditandai "Tidak ada di tempat".',
+                      ),
+                      const SizedBox(height: 10),
+                      _butir(
+                        'Petugas menimbang atau mengukur barang dan mencatat jumlah per jenis. Nilai saldo dihitung setelah admin memverifikasi.',
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 18),
+                _larangan(),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.gradientStart, AppColors.gradientEnd],
         ),
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            _banner(),
-            const SizedBox(height: 16),
-            _judul('Aturan umum'),
-            _kartu(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (var i = 0; i < _umum.length; i++)
-                    Padding(
-                      padding: EdgeInsets.only(bottom: i == _umum.length - 1 ? 0 : 10),
-                      child: _butir(_umum[i]),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 16, 16),
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: () => Navigator.maybePop(context),
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  color: Colors.white,
+                  size: 18,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.inventory_2_outlined,
+                  color: Colors.white,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Cara Mengemas B3',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
-                ],
+                    SizedBox(height: 2),
+                    Text(
+                      'Panduan aman sebelum penjemputan',
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ],
+                ),
               ),
-            ),
-            const SizedBox(height: 18),
-            _judul('Panduan per jenis'),
-            for (final j in _jenis) ...[
-              _kartuJenis(j),
-              const SizedBox(height: 10),
             ],
-            const SizedBox(height: 8),
-            _judul('Saat hari penjemputan'),
-            _kartu(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _butir('Siapkan kemasan di depan rumah pada tanggal penjemputan periode Anda.'),
-                  const SizedBox(height: 10),
-                  _butir('Pastikan Anda atau keluarga bisa ditemui. Kalau petugas tidak menemukan Anda, penjemputan ditandai "Tidak ada di tempat".'),
-                  const SizedBox(height: 10),
-                  _butir('Petugas menimbang atau mengukur barang dan mencatat jumlah per jenis. Nilai saldo dihitung setelah admin memverifikasi.'),
-                ],
-              ),
-            ),
-            const SizedBox(height: 18),
-            _larangan(),
-          ],
+          ),
         ),
       ),
     );
@@ -145,7 +212,11 @@ class B3PanduanKemasScreen extends StatelessWidget {
           child: Text(
             'Limbah B3 (bahan berbahaya dan beracun) bisa mencemari tanah dan air '
             'serta berbahaya bagi kesehatan. Kemas dengan benar supaya aman bagi Anda dan petugas.',
-            style: TextStyle(fontSize: 12.5, height: 1.45, color: AppColors.textPrimary),
+            style: TextStyle(
+              fontSize: 12.5,
+              height: 1.45,
+              color: AppColors.textPrimary,
+            ),
           ),
         ),
       ],
@@ -186,13 +257,21 @@ class B3PanduanKemasScreen extends StatelessWidget {
     children: [
       const Padding(
         padding: EdgeInsets.only(top: 2),
-        child: Icon(Icons.check_circle_outline, size: 16, color: AppColors.success),
+        child: Icon(
+          Icons.check_circle_outline,
+          size: 16,
+          color: AppColors.success,
+        ),
       ),
       const SizedBox(width: 8),
       Expanded(
         child: Text(
           teks,
-          style: const TextStyle(fontSize: 12.5, height: 1.45, color: AppColors.textPrimary),
+          style: const TextStyle(
+            fontSize: 12.5,
+            height: 1.45,
+            color: AppColors.textPrimary,
+          ),
         ),
       ),
     ],
@@ -230,7 +309,9 @@ class B3PanduanKemasScreen extends StatelessWidget {
         children: [
           for (var i = 0; i < j.langkah.length; i++)
             Padding(
-              padding: EdgeInsets.only(bottom: i == j.langkah.length - 1 ? 0 : 8),
+              padding: EdgeInsets.only(
+                bottom: i == j.langkah.length - 1 ? 0 : 8,
+              ),
               child: _butir(j.langkah[i]),
             ),
         ],
@@ -268,7 +349,11 @@ class B3PanduanKemasScreen extends StatelessWidget {
           '• Membakar B3.\n'
           '• Membongkar baterai, lampu, atau elektronik.\n'
           '• Menyimpan B3 dalam botol bekas minuman.',
-          style: TextStyle(fontSize: 12.5, height: 1.6, color: AppColors.textPrimary),
+          style: TextStyle(
+            fontSize: 12.5,
+            height: 1.6,
+            color: AppColors.textPrimary,
+          ),
         ),
       ],
     ),

@@ -171,7 +171,7 @@ class B3TerkirimScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  '${data.jenisText} · Est. ${data.beratText}',
+                  data.jenisText,
                   style: const TextStyle(fontSize: 12.5, color: _greenDark),
                 ),
               ),

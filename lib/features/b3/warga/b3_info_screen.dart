@@ -12,7 +12,7 @@ import 'b3_panduan_kemas_screen.dart';
 
 // Warna mengikuti desain Sampah B3 (W2 / W3)
 const Color _hijauTua = AppColors.primary;
-const Color _krem = AppColors.cardBg;
+const Color _krem = AppColors.pageBg;
 const Color _hijauChip = AppColors.cardBg;
 const Color _hijauBadge = Color(0xFFCDE8C0);
 
@@ -73,28 +73,13 @@ class _B3InfoScreenState extends State<B3InfoScreen> {
     }
   }
 
-  void _segera(String nama) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text('$nama segera tersedia.')));
-  }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _krem,
-      appBar: AppBar(
-        backgroundColor: _hijauTua,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        centerTitle: false,
-        title: const Text(
-          'Sampah B3',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
-        ),
-      ),
       body: Column(
         children: [
+          _buildHeader(context),
           const B3TabSwitch(riwayatAktif: false),
           Expanded(
             child: RefreshIndicator(
@@ -106,6 +91,64 @@ class _B3InfoScreenState extends State<B3InfoScreen> {
         ],
       ),
       bottomNavigationBar: const B3BottomBar(),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.gradientStart, AppColors.gradientEnd],
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.2),
+                  ),
+                ),
+                child: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Sampah B3',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Pendaftaran penjemputan sampah berbahaya',
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 
@@ -476,34 +519,46 @@ class _B3InfoScreenState extends State<B3InfoScreen> {
       (Icons.sanitizer_outlined, 'Aerosol'),
     ];
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return GridView.count(
+      crossAxisCount: 3,
+      mainAxisSpacing: 10,
+      crossAxisSpacing: 10,
+      childAspectRatio: 1.65,
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       children: jenis
           .map(
-            (j) => Column(
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withOpacity(0.06),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
+            (j) => Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(14),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.05),
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
                   ),
-                  child: Icon(j.$1, color: _hijauTua),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  j.$2,
-                  style: const TextStyle(color: _hijauTua, fontSize: 11),
-                ),
-              ],
+                ],
+              ),
+              child: Row(
+                children: [
+                  Icon(j.$1, color: _hijauTua, size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      j.$2,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: _hijauTua,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           )
           .toList(),
@@ -513,7 +568,7 @@ class _B3InfoScreenState extends State<B3InfoScreen> {
   Widget _kartuPanduan() {
     return InkWell(
       borderRadius: BorderRadius.circular(14),
-        onTap: () => Navigator.push(
+      onTap: () => Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => const B3PanduanKemasScreen()),
       ),
@@ -559,7 +614,7 @@ class _B3InfoScreenState extends State<B3InfoScreen> {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -637,48 +692,86 @@ class B3TabSwitch extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      color: warna,
+      color: Colors.white,
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
       child: Row(
         children: [
-          _tab(
-            'Daftar',
-            !riwayatAktif,
-            riwayatAktif ? () => _buka(context, const B3InfoScreen()) : null,
+          Expanded(
+            child: _tab(
+              context,
+              'Daftar',
+              Icons.assignment_outlined,
+              !riwayatAktif,
+              riwayatAktif ? () => _buka(context, const B3InfoScreen()) : null,
+            ),
           ),
-          _tab(
-            'Riwayat',
-            riwayatAktif,
-            riwayatAktif ? null : () => _buka(context, const B3RiwayatScreen()),
+          const SizedBox(width: 10),
+          Expanded(
+            child: _tab(
+              context,
+              'Riwayat',
+              Icons.history_rounded,
+              riwayatAktif,
+              riwayatAktif
+                  ? null
+                  : () => _buka(context, const B3RiwayatScreen()),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _tab(String label, bool aktif, VoidCallback? onTap) {
-    return Expanded(
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: aktif ? Colors.white : Colors.transparent,
-                width: 3,
+  Widget _tab(
+    BuildContext context,
+    String label,
+    IconData icon,
+    bool aktif,
+    VoidCallback? onTap,
+  ) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        height: 42,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          gradient: aktif
+              ? const LinearGradient(
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
+                )
+              : null,
+          color: aktif ? null : AppColors.cardBg,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: aktif
+              ? [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.25),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ]
+              : null,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 17,
+              color: aktif ? Colors.white : AppColors.primary,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                color: aktif ? Colors.white : AppColors.primary,
+                fontWeight: FontWeight.bold,
+                fontSize: 13,
               ),
             ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              color: aktif ? Colors.white : Colors.white70,
-              fontWeight: aktif ? FontWeight.bold : FontWeight.w500,
-              fontSize: 15,
-            ),
-          ),
+          ],
         ),
       ),
     );
@@ -690,6 +783,5 @@ class B3BottomBar extends StatelessWidget {
   const B3BottomBar({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const UserBottomNav(aktif: UserTab.b3);
+  Widget build(BuildContext context) => const UserBottomNav(aktif: UserTab.b3);
 }

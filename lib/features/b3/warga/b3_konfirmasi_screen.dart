@@ -73,7 +73,6 @@ class _B3KonfirmasiScreenState extends State<B3KonfirmasiScreen> {
     final rows = <_Row>[
       _Row(Icons.event_note_rounded, 'Periode', data.periodeLabel),
       _Row(Icons.recycling_rounded, 'Jenis B3', data.jenisText),
-      _Row(Icons.scale_outlined, 'Perkiraan', data.estimasiText),
       _Row(
         Icons.place_outlined,
         'Alamat jemput',

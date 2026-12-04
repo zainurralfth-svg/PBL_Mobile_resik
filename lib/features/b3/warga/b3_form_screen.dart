@@ -1,14 +1,9 @@
-// lib/features/b3/warga/b3_form_screen.dart
-//
-// W4 · Form Daftar Sampah B3 (warga) — TAMPILAN SAJA.
-// Belum ada backend / GPS / data desa asli. Semua data masih contoh.
-// Alur: W2 Info -> [W4 Form] -> W5 Konfirmasi -> W6 Terkirim
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'b3_konfirmasi_screen.dart';
 import '../../../services/B3_service.dart';
 import 'package:resik/theme/app_colors.dart';
+import 'dart:convert';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Data isian form. Dioper ke W5 supaya ringkasannya sama dengan isian.
 class B3FormData {
@@ -51,10 +46,7 @@ class B3FormData {
 
   /// "4 kg", "2 liter", "4 kg + 2 liter", atau teks info bila tidak ada perkiraan.
   String get estimasiText {
-    final p = <String>[
-      if (beratKg > 0) beratText,
-      if (literL > 0) literText,
-    ];
+    final p = <String>[if (beratKg > 0) beratText, if (literL > 0) literText];
     return p.isEmpty ? 'Dicatat petugas saat penjemputan' : p.join(' + ');
   }
 }
@@ -89,30 +81,35 @@ class B3FormScreen extends StatefulWidget {
 class _B3FormScreenState extends State<B3FormScreen> {
   static const _green = AppColors.primary;
   static const _greenDark = AppColors.primaryDark;
-  static const _cream = AppColors.cardBg;
+  static const _cream = AppColors.pageBg;
   static const _field = AppColors.pageBg;
   static const _chipIdle = AppColors.cardBg;
-  static const _banner = Color(0xFFE9E3B8);
+  static const _banner = AppColors.cardBg;
 
-  double get _minBerat => widget.beratMin;
-  double get _maxBerat => widget.beratMax;
-
-  /// Form terisi contoh (seperti Figma) hanya saat dibuka sendiri tanpa data
-  /// periode. Kalau dibuka dari W2 (desaOptions diisi), form kosong.
   bool get _isiContoh => widget.desaOptions == null;
 
-    // Dimuat dari server (Jenis & Harga kategori B3 di web)
+  // Dimuat dari server (Jenis & Harga kategori B3 di web)
   List<_JenisB3> _jenisOptions = [];
   bool _jenisLoading = true;
   String? _jenisGagal;
 
   IconData _ikonJenis(String nama) {
     final n = nama.toLowerCase();
-    if (n.contains('bater') || n.contains('aki')) return Icons.battery_charging_full_rounded;
-    if (n.contains('lampu')) return Icons.lightbulb_outline_rounded;
-    if (n.contains('elektronik')) return Icons.memory_rounded;
-    if (n.contains('obat')) return Icons.medication_outlined;
-    if (n.contains('aerosol') || n.contains('cat')) return Icons.format_paint_outlined;
+    if (n.contains('bater') || n.contains('aki')) {
+      return Icons.battery_charging_full_rounded;
+    }
+    if (n.contains('lampu')) {
+      return Icons.lightbulb_outline_rounded;
+    }
+    if (n.contains('elektronik')) {
+      return Icons.memory_rounded;
+    }
+    if (n.contains('obat')) {
+      return Icons.medication_outlined;
+    }
+    if (n.contains('aerosol') || n.contains('cat')) {
+      return Icons.format_paint_outlined;
+    }
     return Icons.inventory_2_outlined;
   }
 
@@ -147,10 +144,6 @@ class _B3FormScreenState extends State<B3FormScreen> {
   List<_JenisB3> get _terpilih =>
       _jenisOptions.where((o) => _selectedJenis.contains(o.label)).toList();
 
-  /// Field perkiraan muncul sesuai satuan jenis yang dipilih.
-  bool get _perluKg => _terpilih.any((o) => o.ukur == 'kg');
-  bool get _perluLiter => _terpilih.any((o) => o.ukur == 'liter');
-
   // Contoh daftar desa, dipakai kalau W2 belum mengoper desaOptions.
   static const _desaContoh = <String>[
     'Desa Bogor',
@@ -162,14 +155,29 @@ class _B3FormScreenState extends State<B3FormScreen> {
   List<String> get _desaOptions => widget.desaOptions ?? _desaContoh;
 
   final _formKey = GlobalKey<FormState>();
-  final _beratCtrl = TextEditingController();
-  final _literCtrl = TextEditingController();
   late final TextEditingController _alamatCtrl;
   final _keteranganCtrl = TextEditingController();
 
   late final Set<String> _selectedJenis;
   bool _jenisError = false;
   String? _desa;
+
+  Future<void> _muatDesaAkun() async {
+    if (_isiContoh) return; // mode contoh: biarkan seperti semula
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final user =
+          jsonDecode(prefs.getString('user_data') ?? '{}')
+              as Map<String, dynamic>;
+      final nama = (user['nama_desa'] ?? '').toString().trim();
+      if (!mounted || nama.isEmpty) return;
+      setState(() {
+        _desa = nama;
+      });
+    } catch (_) {
+      // Sesi lama tanpa nama_desa: form memakai dropdown seperti sebelumnya.
+    }
+  }
 
   @override
   void initState() {
@@ -182,21 +190,15 @@ class _B3FormScreenState extends State<B3FormScreen> {
         ? 'Desa Bogor'
         : null;
     _muatJenis();
+    _muatDesaAkun();
   }
 
   @override
   void dispose() {
-    _beratCtrl.dispose();
-    _literCtrl.dispose();
     _alamatCtrl.dispose();
     _keteranganCtrl.dispose();
     super.dispose();
   }
-
-  String _fmt(double v) => v % 1 == 0 ? v.toInt().toString() : v.toString();
-
-  double _angka(TextEditingController c) =>
-      double.tryParse(c.text.replaceAll(',', '.').trim()) ?? 0;
 
   void _onLanjut() {
     FocusScope.of(context).unfocus();
@@ -213,8 +215,6 @@ class _B3FormScreenState extends State<B3FormScreen> {
       tanggalJemput: widget.tanggalJemput,
       jenis: terpilih.map((o) => o.label).toList(),
       satuan: {for (final o in terpilih) o.label: o.satuan},
-      beratKg: _perluKg ? _angka(_beratCtrl) : 0,
-      literL: _perluLiter ? _angka(_literCtrl) : 0,
       desa: _desa ?? '-',
       alamat: _alamatCtrl.text.trim(),
       keterangan: _keteranganCtrl.text.trim(),
@@ -234,51 +234,130 @@ class _B3FormScreenState extends State<B3FormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _cream,
-      appBar: AppBar(
-        backgroundColor: _green,
-        foregroundColor: Colors.white,
-        elevation: 0,
-        title: const Text(
-          'Daftar Sampah B3',
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
-        ),
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.translucent,
-                onTap: () => FocusScope.of(context).unfocus(),
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(16),
-                  child: Form(
-                    key: _formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _periodeBanner(),
-                        const SizedBox(height: 18),
-                        _label('Jenis B3 *'),
-                        _jenisChips(),
-                        const SizedBox(height: 18),
-                        _estimasiBagian(),
-                        _label('Desa'),
-                        _desaDropdown(),
-                        const SizedBox(height: 18),
-                        _label('Alamat Penjemputan'),
-                        _alamatField(),
-                        const SizedBox(height: 18),
-                        _label('Keterangan (Opsional)'),
-                        _keteranganField(),
-                      ],
-                    ),
+      body: Column(
+        children: [
+          _header(context),
+          Expanded(
+            child: GestureDetector(
+              behavior: HitTestBehavior.translucent,
+              onTap: () => FocusScope.of(context).unfocus(),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Form(
+                  key: _formKey,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _periodeBanner(),
+                      const SizedBox(height: 14),
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.05),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _label('Jenis B3 *'),
+                            _jenisChips(),
+                            if (_selectedJenis.isNotEmpty) ...[
+                              const SizedBox(height: 12),
+                              _infoCatatan(
+                                'Jumlah barang akan ditimbang dan dicatat petugas saat penjemputan.',
+                              ),
+                            ],
+                            const SizedBox(height: 18),
+                            _label('Desa'),
+                            _desaField(),
+                            const SizedBox(height: 18),
+                            _label('Alamat Penjemputan'),
+                            _alamatField(),
+                            const SizedBox(height: 18),
+                            _label('Keterangan (Opsional)'),
+                            _keteranganField(),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                   ),
                 ),
               ),
             ),
-            _lanjutButton(),
-          ],
+          ),
+          _lanjutButton(),
+        ],
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.gradientStart, AppColors.gradientEnd],
+        ),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 16, 16),
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: () => Navigator.maybePop(context),
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  color: Colors.white,
+                  size: 18,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: Colors.white,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Daftar Sampah B3',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Isi detail penjemputan sampah B3',
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -324,7 +403,7 @@ class _B3FormScreenState extends State<B3FormScreen> {
   );
 
   Widget _jenisChips() {
-        if (_jenisLoading) {
+    if (_jenisLoading) {
       return const Padding(
         padding: EdgeInsets.symmetric(vertical: 12),
         child: Center(
@@ -424,42 +503,14 @@ class _B3FormScreenState extends State<B3FormScreen> {
     );
   }
 
-  /// Perkiraan total: field mengikuti satuan jenis yang dipilih.
-  Widget _estimasiBagian() {
-    if (_selectedJenis.isEmpty) return const SizedBox.shrink();
-
-    final children = <Widget>[];
-    if (_perluKg) {
-      children
-        ..add(_label('Perkiraan berat (kg) *'))
-        ..add(_beratField())
-        ..add(const SizedBox(height: 18));
-    }
-    if (_perluLiter) {
-      children
-        ..add(_label('Perkiraan volume (liter) *'))
-        ..add(_literField())
-        ..add(const SizedBox(height: 18));
-    }
-    if (!_perluKg && !_perluLiter) {
-      children
-        ..add(_infoCatatan('Jumlah barang akan dicatat petugas saat penjemputan.'))
-        ..add(const SizedBox(height: 18));
-    } else {
-      children
-        ..add(_infoCatatan('Perkiraan saja. Jumlah per jenis dicatat petugas saat penjemputan.'))
-        ..add(const SizedBox(height: 18));
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: children,
-    );
-  }
-
   Widget _infoCatatan(String teks) => Row(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      const Icon(Icons.info_outline_rounded, size: 15, color: Color(0xFF6B7A5E)),
+      const Icon(
+        Icons.info_outline_rounded,
+        size: 15,
+        color: Color(0xFF6B7A5E),
+      ),
       const SizedBox(width: 6),
       Expanded(
         child: Text(
@@ -469,72 +520,7 @@ class _B3FormScreenState extends State<B3FormScreen> {
       ),
     ],
   );
-
-  Widget _beratField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        TextFormField(
-          controller: _beratCtrl,
-          keyboardType: const TextInputType.numberWithOptions(decimal: true),
-          inputFormatters: [
-            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
-          ],
-          decoration: _decoration(
-            icon: Icons.scale_outlined,
-            hint: 'Contoh: 4',
-            suffix: _suffix('kg'),
-          ),
-          validator: (v) {
-            if (!_perluKg) return null;
-            final n = double.tryParse((v ?? '').replaceAll(',', '.').trim());
-            if (n == null) return 'Isi perkiraan berat';
-            if (n < _minBerat || n > _maxBerat) {
-              return 'Berat harus antara ${_fmt(_minBerat)}–${_fmt(_maxBerat)} kg';
-            }
-            return null;
-          },
-        ),
-        Padding(
-          padding: const EdgeInsets.only(top: 6, left: 4),
-          child: Text(
-            'Minimal ${_fmt(_minBerat)} kg, maksimal ${_fmt(_maxBerat)} kg per pendaftaran',
-            style: const TextStyle(color: Color(0xFF6B7A5E), fontSize: 11),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _literField() {
-    return TextFormField(
-      controller: _literCtrl,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-      decoration: _decoration(
-        icon: Icons.water_drop_outlined,
-        hint: 'Contoh: 2',
-        suffix: _suffix('liter'),
-      ),
-      validator: (v) {
-        if (!_perluLiter) return null;
-        final n = double.tryParse((v ?? '').replaceAll(',', '.').trim());
-        if (n == null) return 'Isi perkiraan volume';
-        if (n < 0.1 || n > 1000) return 'Volume harus antara 0,1–1000 liter';
-        return null;
-      },
-    );
-  }
-
-  Widget _suffix(String t) => Padding(
-    padding: const EdgeInsets.only(right: 14),
-    child: Text(
-      t,
-      style: const TextStyle(color: _greenDark, fontWeight: FontWeight.w600),
-    ),
-  );
-
-  Widget _desaDropdown() {
+  Widget _desaField() {
     return DropdownButtonFormField<String>(
       initialValue: _desa,
       isExpanded: true,
@@ -609,9 +595,9 @@ class _B3FormScreenState extends State<B3FormScreen> {
           style: ElevatedButton.styleFrom(
             backgroundColor: _green,
             foregroundColor: Colors.white,
-            elevation: 0,
+            elevation: 2,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(26),
+              borderRadius: BorderRadius.circular(14),
             ),
           ),
           child: const Text(

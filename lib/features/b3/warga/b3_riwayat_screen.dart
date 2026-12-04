@@ -16,10 +16,8 @@ const bool kB3UseDummyData = false;
 // ==================== PALET WARNA ====================
 class _C {
   static const green = AppColors.primary;
-  static const greenDark = AppColors.primaryDark;
   static const cream = AppColors.pageBg;
-  static const card = AppColors.pageBg;
-  static const chipIdle = AppColors.cardBg;
+  static const card = Colors.white;
   static const text = AppColors.textPrimary;
   static const muted = AppColors.textSecondary;
 }
@@ -262,30 +260,81 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
 
   Widget _buildHeader(BuildContext context) {
     return Container(
-      width: double.infinity,
-      color: _C.green,
-      padding: EdgeInsets.fromLTRB(
-        8,
-        MediaQuery.of(context).padding.top + 8,
-        16,
-        14,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.gradientStart, AppColors.gradientEnd],
+        ),
       ),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.maybePop(context),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 16, 18),
+          child: Row(
+            children: [
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => Navigator.maybePop(context),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.arrow_back_ios_new,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.2),
+                  ),
+                ),
+                child: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Riwayat B3',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Semua transaksi penjemputan B3',
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 2),
-          const Text(
-            'Riwayat B3',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -293,8 +342,9 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
   Widget _buildBody() {
     return Column(
       children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+        Container(
+          color: Colors.white,
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
           child: Row(
             children: [
               Expanded(
@@ -302,6 +352,7 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
                   'Semua Riwayat',
                   !_onlyProcessing,
                   () => setState(() => _onlyProcessing = false),
+                  Icons.list_alt_rounded,
                 ),
               ),
               const SizedBox(width: 10),
@@ -310,6 +361,7 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
                   'Diproses',
                   _onlyProcessing,
                   () => setState(() => _onlyProcessing = true),
+                  Icons.pending_actions_rounded,
                 ),
               ),
             ],
@@ -320,24 +372,55 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
     );
   }
 
-  Widget _filterChip(String label, bool selected, VoidCallback onTap) {
+  Widget _filterChip(
+    String label,
+    bool selected,
+    VoidCallback onTap,
+    IconData icon,
+  ) {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
-        height: 38,
+        height: 42,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: selected ? _C.green : _C.chipIdle,
-          borderRadius: BorderRadius.circular(20),
+          gradient: selected
+              ? const LinearGradient(
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
+                )
+              : null,
+          color: selected ? null : const Color(0xFFF5F5F5),
+          borderRadius: BorderRadius.circular(12),
+          border: selected ? null : Border.all(color: Colors.grey.shade200),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: AppColors.primary.withValues(alpha: 0.25),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ]
+              : null,
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: selected ? Colors.white : _C.text,
-          ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              icon,
+              size: 16,
+              color: selected ? Colors.white : Colors.grey.shade600,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: selected ? Colors.white : Colors.grey.shade700,
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -436,9 +519,9 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
       decoration: BoxDecoration(
         color: _C.card,
         borderRadius: BorderRadius.circular(14),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x1A000000),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -450,25 +533,51 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.cardBg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: AppColors.primary,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  'B3 · Periode ${item.periode}',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: _C.green,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'B3 · Periode ${item.periode}',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: _C.green,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    _infoLine('Jenis', item.jenis),
+                    if (item.beratTerverifikasi != null &&
+                        item.beratTerverifikasi! > 0)
+                      _infoLine(
+                        'Berat dijemput',
+                        _formatBerat(item.beratTerverifikasi),
+                      ),
+                  ],
                 ),
               ),
               _statusBadge(item.status),
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.primary,
+                size: 20,
+              ),
             ],
-          ),
-          const SizedBox(height: 6),
-          _infoLine('Jenis', item.jenis),
-          _infoLine('Est. berat', _formatBerat(item.estimasiBerat)),
-          _infoLine(
-            'Berat terverifikasi',
-            _formatBerat(item.beratTerverifikasi),
           ),
           if (item.status == B3Status.tidakSesuai &&
               (item.alasan ?? '').isNotEmpty) ...[
