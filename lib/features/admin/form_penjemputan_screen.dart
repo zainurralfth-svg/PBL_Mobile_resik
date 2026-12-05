@@ -29,6 +29,8 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
   final _picker = ImagePicker();
   bool _isLoading = false;
   Map<String, dynamic>? _adminData;
+    bool get _bolehAjukan =>
+      (_adminData?['level'] ?? '').toString().startsWith('bank_sampah_');
 
   @override
   void initState() {
@@ -372,6 +374,27 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_adminData != null && !_bolehAjukan) {
+      return Scaffold(
+        backgroundColor: AppColors.pageBg,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          iconTheme: const IconThemeData(color: Colors.black87),
+          title: const Text('Ajukan Penjemputan',
+              style: TextStyle(color: Colors.black87, fontSize: 16)),
+        ),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(28),
+            child: Text(
+              'Pengajuan penjemputan hanya dapat dilakukan oleh petugas bank sampah desa.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: AppColors.pageBg,
       appBar: AppBar(

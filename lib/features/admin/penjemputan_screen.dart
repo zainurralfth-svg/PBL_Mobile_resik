@@ -35,6 +35,8 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
   final _picker = ImagePicker();
   bool _isFormLoading = false;
   Map<String, dynamic>? _adminData;
+  bool get _bolehAjukan =>
+      (_adminData?['level'] ?? '').toString().startsWith('bank_sampah_');
 
   // State Rute B3 (dari database)
   bool _b3Loading = true;
@@ -468,6 +470,18 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
 
   // --- KONTEN FORM REGULER ---
   Widget _buildKontenFormReguler() {
+    if (_adminData != null && !_bolehAjukan) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(28),
+          child: Text(
+            'Pengajuan penjemputan hanya dapat dilakukan oleh petugas bank sampah desa.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14),
+          ),
+        ),
+      );
+    }
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(20),
