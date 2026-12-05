@@ -21,6 +21,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:resik/theme/app_colors.dart';
 import 'services/api_client.dart';
+import 'services/auth_http_client.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final FlutterLocalNotificationsPlugin _localNotif =
@@ -70,8 +71,11 @@ Future<void> _setupNotifikasi() async {
   });
 }
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+void main() {
+  http.runWithClient(_bootstrap, () => AuthHttpClient());
+}
+
+Future<void> _bootstrap() async {
 
   if (!kIsWeb) {
     // ✅ INITIALIZE FIREBASE
