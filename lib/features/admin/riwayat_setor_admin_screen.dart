@@ -11,6 +11,7 @@ import 'qr_barcode_screen.dart';
 import 'package:provider/provider.dart';
 import '../../providers/statistik_provider.dart';
 import 'package:resik/theme/app_colors.dart';
+import '../../services/api_client.dart';
 
 class RiwayatSetorAdminScreen extends StatefulWidget {
   const RiwayatSetorAdminScreen({super.key});
@@ -556,7 +557,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
       final prefs = await SharedPreferences.getInstance();
       final adminData = jsonDecode(prefs.getString('user_data') ?? '{}');
 
-      final response = await http.put(
+      final response = await ApiClient.put(
         Uri.parse('${ApiConfig.baseUrl}/konfirmasi-setor/$idTransaksi'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
@@ -715,7 +716,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
       );
 
       try {
-        final response = await http
+          final response = await ApiClient
             .delete(Uri.parse('${ApiConfig.baseUrl}/tolak-setor/$idTransaksi'))
             .timeout(const Duration(seconds: 10));
 

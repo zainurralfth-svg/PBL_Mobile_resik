@@ -20,6 +20,7 @@ import 'features/admin/notification_list_screen_admin.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:resik/theme/app_colors.dart';
+import 'services/api_client.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 final FlutterLocalNotificationsPlugin _localNotif =
@@ -136,7 +137,7 @@ Future<void> _updateFcmTokenIfLoggedIn(String token) async {
 
     if (userId == null) return;
 
-    final response = await http.post(
+    final response = await ApiClient.post(
       Uri.parse(ApiConfig.saveFcmToken),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
