@@ -62,6 +62,15 @@ class B3Detail {
     this.alasan,
   });
 
+  static String _estimasiTeks(dynamic kg, dynamic lt) {
+    String f(double v) =>
+        v % 1 == 0 ? v.toInt().toString() : v.toString().replaceAll('.', ',');
+    final k = double.tryParse('$kg') ?? 0;
+    final l = double.tryParse('$lt') ?? 0;
+    final p = <String>[if (k > 0) '${f(k)} kg', if (l > 0) '${f(l)} liter'];
+    return p.isEmpty ? '-' : p.join(' + ');
+  }
+
   factory B3Detail.fromJson(Map<String, dynamic> j) {
     final jenis = j['jenis'];
     B3DetailStatus st;
@@ -85,7 +94,7 @@ class B3Detail {
     return B3Detail(
       noPendaftaran: '${j['no_pendaftaran'] ?? '-'}',
       jenis: jenis is List ? jenis.join(', ') : '${jenis ?? '-'}',
-      estimasiBerat: '${j['estimasi_berat'] ?? '-'} kg',
+      estimasiBerat: _estimasiTeks(j['estimasi_berat'], j['estimasi_liter']),
       alamat: '${j['alamat'] ?? '-'}',
       jadwalJemput: '${j['jadwal_jemput'] ?? '-'}',
       petugas: '${j['petugas'] ?? '-'}',
@@ -421,6 +430,8 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
           if (d.status == B3DetailStatus.terdaftar ||
               d.status == B3DetailStatus.dijadwalkan) ...[
             _row(Icons.battery_charging_full_outlined, 'Jenis B3', d.jenis),
+          if (d.estimasiBerat != '-')
+            _row(Icons.scale_outlined, 'Perkiraan jumlah', d.estimasiBerat),
             _row(Icons.location_on_outlined, 'Alamat jemput', d.alamat),
             _row(
               Icons.local_shipping_outlined,
@@ -430,6 +441,8 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
             _row(Icons.person_outline, 'Petugas DLH', d.petugas, last: true),
           ] else ...[
             _row(Icons.attach_file, 'Jenis B3', d.jenis),
+            if (d.estimasiBerat != '-')
+            _row(Icons.scale_outlined, 'Perkiraan jumlah', d.estimasiBerat),
             if (d.beratDijemput != null)
               _row(Icons.scale_outlined, 'Berat dijemput', d.beratDijemput!),
             _row(

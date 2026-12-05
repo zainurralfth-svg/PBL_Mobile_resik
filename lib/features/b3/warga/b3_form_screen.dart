@@ -4,7 +4,7 @@ import '../../../services/B3_service.dart';
 import 'package:resik/theme/app_colors.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:flutter/services.dart';
 /// Data isian form. Dioper ke W5 supaya ringkasannya sama dengan isian.
 class B3FormData {
   final int idPeriode;
@@ -157,10 +157,23 @@ class _B3FormScreenState extends State<B3FormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _alamatCtrl;
   final _keteranganCtrl = TextEditingController();
+  final _beratCtrl = TextEditingController();
+  final _literCtrl = TextEditingController();
+
+  bool get _perluKg => _terpilih.any((o) => o.ukur == 'kg');
+  bool get _perluLiter => _terpilih.any((o) => o.ukur == 'liter');
+  double get _minBerat => widget.beratMin;
+  double get _maxBerat => widget.beratMax;
+
+  String _fmt(double v) => v % 1 == 0 ? v.toInt().toString() : v.toString();
+
+  double _angka(TextEditingController c) =>
+      double.tryParse(c.text.replaceAll(',', '.').trim()) ?? 0;
 
   late final Set<String> _selectedJenis;
   bool _jenisError = false;
   String? _desa;
+  bool _desaDariAkun = false;
 
   Future<void> _muatDesaAkun() async {
     if (_isiContoh) return; // mode contoh: biarkan seperti semula
@@ -173,6 +186,7 @@ class _B3FormScreenState extends State<B3FormScreen> {
       if (!mounted || nama.isEmpty) return;
       setState(() {
         _desa = nama;
+        _desaDariAkun = true;
       });
     } catch (_) {
       // Sesi lama tanpa nama_desa: form memakai dropdown seperti sebelumnya.
@@ -195,6 +209,8 @@ class _B3FormScreenState extends State<B3FormScreen> {
 
   @override
   void dispose() {
+    _beratCtrl.dispose();
+    _literCtrl.dispose();
     _alamatCtrl.dispose();
     _keteranganCtrl.dispose();
     super.dispose();
@@ -215,6 +231,8 @@ class _B3FormScreenState extends State<B3FormScreen> {
       tanggalJemput: widget.tanggalJemput,
       jenis: terpilih.map((o) => o.label).toList(),
       satuan: {for (final o in terpilih) o.label: o.satuan},
+      beratKg: _perluKg ? _angka(_beratCtrl) : 0,
+      literL: _perluLiter ? _angka(_literCtrl) : 0,
       desa: _desa ?? '-',
       alamat: _alamatCtrl.text.trim(),
       keterangan: _keteranganCtrl.text.trim(),
@@ -267,15 +285,10 @@ class _B3FormScreenState extends State<B3FormScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            _label('Jenis B3 *'),
+                          _label('Jenis B3 *'),
                             _jenisChips(),
-                            if (_selectedJenis.isNotEmpty) ...[
-                              const SizedBox(height: 12),
-                              _infoCatatan(
-                                'Jumlah barang akan ditimbang dan dicatat petugas saat penjemputan.',
-                              ),
-                            ],
                             const SizedBox(height: 18),
+                            _estimasiBagian(),
                             _label('Desa'),
                             _desaField(),
                             const SizedBox(height: 18),
@@ -520,9 +533,122 @@ class _B3FormScreenState extends State<B3FormScreen> {
       ),
     ],
   );
-  Widget _desaField() {
+
+    Widget _estimasiBagian() {
+    if (_selectedJenis.isEmpty) return const SizedBox.shrink();
+
+    final children = <Widget>[];
+    if (_perluKg) {
+      children
+        ..add(_label('Perkiraan berat (kg) *'))
+        ..add(_beratField())
+        ..add(const SizedBox(height: 18));
+    }
+    if (_perluLiter) {
+      children
+        ..add(_label('Perkiraan volume (liter) *'))
+        ..add(_literField())
+        ..add(const SizedBox(height: 18));
+    }
+    children
+      ..add(_infoCatatan(
+        (_perluKg || _perluLiter)
+            ? 'Perkiraan saja. Jumlah per jenis dicatat petugas saat penjemputan.'
+            : 'Jumlah barang akan dicatat petugas saat penjemputan.',
+      ))
+      ..add(const SizedBox(height: 18));
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: children,
+    );
+  }
+
+  Widget _beratField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextFormField(
+          controller: _beratCtrl,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+          ],
+          decoration: _decoration(
+            icon: Icons.scale_outlined,
+            hint: 'Contoh: 5',
+            suffix: _suffix('kg'),
+          ),
+          validator: (v) {
+            if (!_perluKg) return null;
+            final n = double.tryParse((v ?? '').replaceAll(',', '.').trim());
+            if (n == null) return 'Isi perkiraan berat';
+            if (n < _minBerat || n > _maxBerat) {
+              return 'Berat harus antara ${_fmt(_minBerat)}–${_fmt(_maxBerat)} kg';
+            }
+            return null;
+          },
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 6, left: 4),
+          child: Text(
+            'Minimal ${_fmt(_minBerat)} kg, maksimal ${_fmt(_maxBerat)} kg per pendaftaran',
+            style: const TextStyle(color: Color(0xFF6B7A5E), fontSize: 11),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _literField() {
+    return TextFormField(
+      controller: _literCtrl,
+      keyboardType: const TextInputType.numberWithOptions(decimal: true),
+      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
+      decoration: _decoration(
+        icon: Icons.water_drop_outlined,
+        hint: 'Contoh: 2',
+        suffix: _suffix('liter'),
+      ),
+      validator: (v) {
+        if (!_perluLiter) return null;
+        final n = double.tryParse((v ?? '').replaceAll(',', '.').trim());
+        if (n == null) return 'Isi perkiraan volume';
+        if (n < 0.1 || n > 1000) return 'Volume harus antara 0,1–1000 liter';
+        return null;
+      },
+    );
+  }
+
+  Widget _suffix(String t) => Padding(
+    padding: const EdgeInsets.only(right: 14),
+    child: Text(
+      t,
+      style: const TextStyle(color: _greenDark, fontWeight: FontWeight.w600),
+    ),
+  );
+    Widget _desaField() {
+    // Desa diambil dari alamat registrasi akun dan dikunci.
+    if (_desaDariAkun && _desa != null) {
+      return TextFormField(
+        key: ValueKey('desa-$_desa'),
+        initialValue: _desa,
+        readOnly: true,
+        style: const TextStyle(
+          color: _greenDark,
+          fontSize: 13.5,
+          fontFamily: 'Montserrat',
+        ),
+        decoration: _decoration(
+          icon: Icons.location_city_outlined,
+          hint: 'Desa',
+        ),
+      );
+    }
+
+    // Cadangan untuk sesi lama yang belum punya nama_desa.
     return DropdownButtonFormField<String>(
-      initialValue: _desa,
+      key: ValueKey('desa-dd-$_desa'),
+      initialValue: _desaOptions.contains(_desa) ? _desa : null,
       isExpanded: true,
       icon: const Icon(Icons.keyboard_arrow_down_rounded, color: _greenDark),
       decoration: _decoration(
@@ -541,7 +667,6 @@ class _B3FormScreenState extends State<B3FormScreen> {
       validator: (v) => v == null ? 'Pilih desa' : null,
     );
   }
-
   Widget _alamatField() {
     return TextFormField(
       controller: _alamatCtrl,

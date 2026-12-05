@@ -40,29 +40,41 @@ class _B3DitandaiDijemputScreenState extends State<B3DitandaiDijemputScreen> {
   /// Foto bukti wajib di aplikasi (di API tetap opsional supaya versi app lama tidak putus).
   static const bool _fotoWajib = true;
 
-  late final TextEditingController _berat;
+
   final _catatan = TextEditingController();
   final _picker = ImagePicker();
   late final List<TextEditingController> _jumlah;
   Uint8List? _foto;
-  String? _errorBerat;
   String? _errorJumlah;
   String? _errorFoto;
   bool _isLoading = false;
 
   @override
+    @override
   void initState() {
     super.initState();
-    _berat = TextEditingController(text: widget.estimasiKg.toString());
     _jumlah = widget.items.map((i) {
-      final awal = i['jumlah_petugas'] ?? i['jumlah'] ?? 0;
-      return TextEditingController(text: awal.toString());
+      final awal = i['jumlah_petugas'];
+      return TextEditingController(
+        text: (awal == null || (double.tryParse('$awal') ?? 0) == 0)
+            ? ''
+            : _fmt(awal),
+      );
     }).toList();
   }
 
+  String _fmt(dynamic v) {
+    final n = double.tryParse('$v') ?? 0;
+    return n % 1 == 0 ? n.toInt().toString() : n.toString();
+  }
+
+  String _satuan(int i) => '${widget.items[i]['satuan'] ?? ''}'.trim();
+
+  bool _isKg(int i) =>
+      ['kg', 'kilogram', 'kilo'].contains(_satuan(i).toLowerCase());
+
   @override
   void dispose() {
-    _berat.dispose();
     _catatan.dispose();
     for (final c in _jumlah) {
       c.dispose();
@@ -127,28 +139,29 @@ class _B3DitandaiDijemputScreenState extends State<B3DitandaiDijemputScreen> {
   }
 
   Future<void> _simpanKeDatabase() async {
-    final nilai = double.tryParse(_berat.text.trim().replaceAll(',', '.'));
-    final beratSalah = nilai == null || nilai <= 0;
-
-    // Jumlah per jenis: bilangan bulat >= 0
+        // Jumlah per jenis: angka >= 0 (boleh desimal untuk Kg/Lt)
     final daftarItem = <Map<String, dynamic>>[];
     var jumlahSalah = false;
+    var totalKg = 0.0;
+    var adaIsi = false;
     for (var i = 0; i < widget.items.length; i++) {
-      final n = int.tryParse(_jumlah[i].text.trim());
+      final n = double.tryParse(_jumlah[i].text.trim().replaceAll(',', '.'));
       if (n == null || n < 0) {
         jumlahSalah = true;
         break;
       }
+      if (n > 0) adaIsi = true;
+      if (_isKg(i)) totalKg += n;
       daftarItem.add({'id': widget.items[i]['id'], 'jumlah': n});
     }
     final fotoKurang = _fotoWajib && _foto == null;
-
     setState(() {
-      _errorBerat = beratSalah ? 'Isi berat aktual dengan angka lebih dari 0.' : null;
-      _errorJumlah = jumlahSalah ? 'Jumlah tiap jenis harus bilangan bulat 0 atau lebih.' : null;
+      _errorJumlah = jumlahSalah
+          ? 'Isi jumlah tiap jenis dengan angka 0 atau lebih.'
+          : (!adaIsi ? 'Isi jumlah aktual minimal satu jenis.' : null);
       _errorFoto = fotoKurang ? 'Foto bukti penjemputan wajib diisi.' : null;
     });
-    if (beratSalah || jumlahSalah || fotoKurang) return;
+    if (jumlahSalah || !adaIsi || fotoKurang) return;
 
     final idPetugas = await PetugasSession.getId();
     if (idPetugas == null) {
@@ -163,7 +176,6 @@ class _B3DitandaiDijemputScreenState extends State<B3DitandaiDijemputScreen> {
         ..headers['Accept'] = 'application/json'
         ..fields['id_petugas'] = idPetugas.toString()
         ..fields['status'] = 'selesai'
-        ..fields['berat_dijemput'] = nilai.toString()
         ..fields['catatan_verifikasi'] = _catatan.text
         ..fields['items'] = jsonEncode(daftarItem);
 
@@ -177,7 +189,7 @@ class _B3DitandaiDijemputScreenState extends State<B3DitandaiDijemputScreen> {
       if (response.statusCode == 200) {
         if (!mounted) return;
         _snack('Penjemputan berhasil disimpan.');
-        Navigator.pop(context, nilai);
+        Navigator.pop(context, totalKg);
         return;
       }
 
@@ -227,15 +239,7 @@ class _B3DitandaiDijemputScreenState extends State<B3DitandaiDijemputScreen> {
                   children: [
                     Text('Warga: ${widget.nama}', style: const TextStyle(fontWeight: FontWeight.bold, color: _C.green)),
                     const SizedBox(height: 18),
-                    _label('Berat Aktual (kg)'),
-                    const SizedBox(height: 8),
-                    TextField(
-                      controller: _berat,
-                      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                      decoration: _dekor(error: _errorBerat),
-                    ),
                     if (widget.items.isNotEmpty) ...[
-                      const SizedBox(height: 18),
                       _label('Jumlah per Jenis (aktual)'),
                       const SizedBox(height: 8),
                       Container(
@@ -253,26 +257,26 @@ class _B3DitandaiDijemputScreenState extends State<B3DitandaiDijemputScreen> {
                                 child: Row(
                                   children: [
                                     Expanded(
-                                      child: Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          Text('${widget.items[i]['jenis_b3']}',
-                                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: _C.green)),
-                                          Text('Didaftarkan warga: ${widget.items[i]['jumlah']}',
-                                              style: const TextStyle(fontSize: 11, color: _C.muted)),
-                                        ],
+                                      child: Text(
+                                        '${widget.items[i]['jenis_b3']}',
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 13,
+                                            color: _C.green),
                                       ),
                                     ),
                                     SizedBox(
-                                      width: 80,
+                                      width: 110,
                                       child: TextField(
                                         controller: _jumlah[i],
-                                        keyboardType: TextInputType.number,
+                                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
                                         textAlign: TextAlign.center,
                                         decoration: InputDecoration(
                                           isDense: true,
                                           filled: true,
                                           fillColor: Colors.white,
+                                          hintText: '0',
+                                          suffixText: _satuan(i),
                                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
                                         ),
                                       ),
