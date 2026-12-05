@@ -301,17 +301,15 @@ class _NotificationListScreenState extends State<NotificationListScreen>
           contextMessage = 'Gagal memuat detail, diarahkan ke Riwayat Setor';
         }
         break;
+            case 'b3_terdaftar':
+      case 'b3_dijadwalkan':
       case 'b3_dijemput':
       case 'b3_tidak_ada':
       case 'b3_diverifikasi':
       case 'b3_tidak_sesuai':
         targetScreen = const B3RiwayatScreen();
         contextMessage = 'Mengarahkan ke Riwayat B3';
-        break;
-      case 'pickup_result':
-        targetScreen = const RiwayatSetorScreen();
-        contextMessage = 'Mengarahkan ke Riwayat Penjemputan';
-        break;
+      break;
 
       default:
         contextMessage = 'Notifikasi umum';
@@ -610,6 +608,10 @@ class _NotificationListScreenState extends State<NotificationListScreen>
         return Icons.cancel;
       case 'pickup_result':
         return Icons.local_shipping;
+      case 'b3_terdaftar':
+        return Icons.assignment_turned_in_outlined;
+      case 'b3_dijadwalkan':
+        return Icons.event_available_outlined;
       case 'b3_dijemput':
         return Icons.local_shipping;
       case 'b3_tidak_ada':
@@ -655,6 +657,8 @@ class _NotificationListScreenState extends State<NotificationListScreen>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         );
+      case 'b3_terdaftar':
+      case 'b3_dijadwalkan':
       case 'b3_dijemput':
       case 'b3_diverifikasi':
         return const LinearGradient(
@@ -690,14 +694,12 @@ class _NotificationListScreenState extends State<NotificationListScreen>
         return 'Setoran Ditolak';
       case 'pickup_result':
         return 'Penjemputan';
+      case 'b3_terdaftar':
+        return 'B3 Terdaftar';
+      case 'b3_dijadwalkan':
+        return 'B3 Dijadwalkan';
       case 'b3_dijemput':
         return 'B3 Dijemput';
-      case 'b3_tidak_ada':
-        return 'B3 Tidak Ditemukan';
-      case 'b3_diverifikasi':
-        return 'B3 Terverifikasi';
-      case 'b3_tidak_sesuai':
-        return 'B3 Tidak Sesuai';
       default:
         return 'Umum';
     }

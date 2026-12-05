@@ -1,4 +1,8 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:geocoding/geocoding.dart';
+import 'package:geolocator/geolocator.dart';
 import 'b3_konfirmasi_screen.dart';
 import '../../../services/B3_service.dart';
 import 'package:resik/theme/app_colors.dart';
@@ -174,6 +178,7 @@ class _B3FormScreenState extends State<B3FormScreen> {
   bool _jenisError = false;
   String? _desa;
   bool _desaDariAkun = false;
+  bool _lokasiLoading = false;
 
   Future<void> _muatDesaAkun() async {
     if (_isiContoh) return; // mode contoh: biarkan seperti semula
@@ -674,18 +679,21 @@ class _B3FormScreenState extends State<B3FormScreen> {
       decoration: _decoration(
         icon: Icons.near_me_outlined,
         hint: 'Jl. Wilangan Kulon No. 12',
-        // Tombol lokasi: sementara hanya tampilan.
-        suffix: IconButton(
-          tooltip: 'Gunakan lokasi saat ini',
-          icon: const Icon(
-            Icons.my_location_rounded,
-            color: _greenDark,
-            size: 20,
-          ),
-          onPressed: () {
-            // TODO: sambungkan ke GPS (geolocator) nanti.
-          },
-        ),
+        suffix: _lokasiLoading
+            ? const SizedBox(
+                width: 20,
+                height: 20,
+                child: CircularProgressIndicator(strokeWidth: 2),
+              )
+            : IconButton(
+                tooltip: 'Gunakan lokasi saat ini',
+                icon: const Icon(
+                  Icons.my_location_rounded,
+                  color: _greenDark,
+                  size: 20,
+                ),
+                onPressed: _gunakanLokasi,
+              ),
       ),
       validator: (v) {
         if ((v ?? '').trim().isEmpty) return 'Isi alamat penjemputan';
@@ -693,6 +701,127 @@ class _B3FormScreenState extends State<B3FormScreen> {
         return null;
       },
     );
+  }
+
+  Future<void> _gunakanLokasi() async {
+    if (_lokasiLoading) return;
+    setState(() => _lokasiLoading = true);
+
+    try {
+      if (!await Geolocator.isLocationServiceEnabled()) {
+        _showLocationMessage(
+          kIsWeb
+              ? 'Lokasi browser belum aktif. Izinkan akses lokasi di pengaturan browser.'
+              : 'GPS belum aktif. Aktifkan lokasi perangkat, lalu coba lagi.',
+          action: kIsWeb
+              ? null
+              : SnackBarAction(
+                  label: 'Pengaturan',
+                  onPressed: () async {
+                    try {
+                      await Geolocator.openLocationSettings();
+                    } catch (e) {
+                      debugPrint('Gagal membuka pengaturan lokasi: $e');
+                    }
+                  },
+                ),
+        );
+        return;
+      }
+
+      var permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
+      if (permission == LocationPermission.denied) {
+        _showLocationMessage('Izin lokasi ditolak. Izinkan akses lokasi untuk melanjutkan.');
+        return;
+      }
+      if (permission == LocationPermission.deniedForever) {
+        _showLocationMessage(
+          kIsWeb
+              ? 'Izin lokasi diblokir. Aktifkan akses lokasi melalui pengaturan browser.'
+              : 'Izin lokasi diblokir. Aktifkan izin lokasi aplikasi melalui Pengaturan.',
+          action: kIsWeb
+              ? null
+              : SnackBarAction(
+                  label: 'Pengaturan',
+                  onPressed: () async {
+                    try {
+                      await Geolocator.openAppSettings();
+                    } catch (e) {
+                      debugPrint('Gagal membuka pengaturan aplikasi: $e');
+                    }
+                  },
+                ),
+        );
+        return;
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+        timeLimit: const Duration(seconds: 20),
+      );
+      var alamat =
+          '${position.latitude.toStringAsFixed(6)}, ${position.longitude.toStringAsFixed(6)}';
+      var alamatDitemukan = false;
+
+      try {
+        final placemarks = await placemarkFromCoordinates(
+          position.latitude,
+          position.longitude,
+        ).timeout(const Duration(seconds: 10));
+        if (placemarks.isNotEmpty) {
+          final place = placemarks.first;
+          final bagianAlamat = [
+            place.name,
+            place.street,
+            place.subLocality,
+            place.locality,
+            place.subAdministrativeArea,
+            place.administrativeArea,
+            place.postalCode,
+          ]
+              .where((bagian) => bagian != null && bagian.trim().isNotEmpty)
+              .toSet()
+              .join(', ');
+          if (bagianAlamat.isNotEmpty) {
+            alamat = bagianAlamat;
+            alamatDitemukan = true;
+          }
+        }
+      } on TimeoutException catch (e) {
+        debugPrint('Reverse geocoding alamat penjemputan timeout: $e');
+      } catch (e) {
+        debugPrint('Gagal mengubah koordinat menjadi alamat: $e');
+      }
+
+      if (!mounted) return;
+      setState(() => _alamatCtrl.text = alamat);
+      if (!alamatDitemukan) {
+        _showLocationMessage(
+          'Alamat tidak ditemukan otomatis. Koordinat sudah diisi; silakan lengkapi alamat.',
+        );
+      }
+    } on TimeoutException {
+      _showLocationMessage('Lokasi terlalu lama didapatkan. Coba lagi di area terbuka.');
+    } on LocationServiceDisabledException {
+      _showLocationMessage('GPS belum aktif. Aktifkan lokasi perangkat, lalu coba lagi.');
+    } on PermissionDeniedException {
+      _showLocationMessage('Izin lokasi ditolak. Izinkan akses lokasi untuk melanjutkan.');
+    } catch (e) {
+      debugPrint('Gagal mendapatkan lokasi penjemputan B3: $e');
+      _showLocationMessage('Gagal mendapatkan lokasi. Periksa GPS dan izin lokasi.');
+    } finally {
+      if (mounted) setState(() => _lokasiLoading = false);
+    }
+  }
+
+  void _showLocationMessage(String message, {SnackBarAction? action}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message), action: action));
   }
 
   Widget _keteranganField() {

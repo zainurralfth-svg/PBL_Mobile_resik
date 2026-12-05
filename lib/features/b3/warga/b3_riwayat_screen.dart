@@ -28,7 +28,9 @@ enum B3Status {
   dijadwalkan,
   menungguVerifikasi,
   diverifikasi,
+  selesai,
   tidakSesuai,
+  tidakAdaDiTempat,
 }
 
 class B3RiwayatItem {
@@ -70,6 +72,11 @@ class B3RiwayatItem {
         return B3Status.terdaftar;
       case 'menunggu_verifikasi':
         return B3Status.menungguVerifikasi;
+      case 'selesai':
+      case 'selesai_dijemput':
+        return B3Status.selesai;
+      case 'tidak_ada_di_tempat':
+        return B3Status.tidakAdaDiTempat;
       default:
         return B3Status.dijadwalkan;
     }
@@ -104,7 +111,6 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
   List<B3RiwayatItem> _items = [];
   bool _loading = true;
   String? _error;
-  bool _onlyProcessing = false; // false = Semua Riwayat, true = Diproses
 
   static const _hari = [
     'Senin',
@@ -212,16 +218,6 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
       alasan: 'Berisi sampah non-B3.',
     ),
   ];
-
-  List<B3RiwayatItem> get _filtered => _onlyProcessing
-      ? _items
-            .where(
-              (e) =>
-                  e.status != B3Status.diverifikasi &&
-                  e.status != B3Status.tidakSesuai,
-            )
-            .toList()
-      : _items;
 
   // Kelompokkan per tanggal (urutan sudah desc)
   Map<DateTime, List<B3RiwayatItem>> _grouped(List<B3RiwayatItem> list) {
@@ -340,90 +336,7 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
   }
 
   Widget _buildBody() {
-    return Column(
-      children: [
-        Container(
-          color: Colors.white,
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
-          child: Row(
-            children: [
-              Expanded(
-                child: _filterChip(
-                  'Semua Riwayat',
-                  !_onlyProcessing,
-                  () => setState(() => _onlyProcessing = false),
-                  Icons.list_alt_rounded,
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _filterChip(
-                  'Diproses',
-                  _onlyProcessing,
-                  () => setState(() => _onlyProcessing = true),
-                  Icons.pending_actions_rounded,
-                ),
-              ),
-            ],
-          ),
-        ),
-        Expanded(child: _buildList()),
-      ],
-    );
-  }
-
-  Widget _filterChip(
-    String label,
-    bool selected,
-    VoidCallback onTap,
-    IconData icon,
-  ) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        height: 42,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          gradient: selected
-              ? const LinearGradient(
-                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
-                )
-              : null,
-          color: selected ? null : const Color(0xFFF5F5F5),
-          borderRadius: BorderRadius.circular(12),
-          border: selected ? null : Border.all(color: Colors.grey.shade200),
-          boxShadow: selected
-              ? [
-                  BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.25),
-                    blurRadius: 8,
-                    offset: const Offset(0, 3),
-                  ),
-                ]
-              : null,
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              size: 16,
-              color: selected ? Colors.white : Colors.grey.shade600,
-            ),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.bold,
-                color: selected ? Colors.white : Colors.grey.shade700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
+    return _buildList();
   }
 
   Widget _buildList() {
@@ -460,7 +373,7 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
       );
     }
 
-    final groups = _grouped(_filtered);
+    final groups = _grouped(_items);
 
     return RefreshIndicator(
       color: _C.green,
@@ -625,8 +538,18 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
         bg = const Color(0xFFD7EDCF);
         fg = AppColors.primary;
         break;
+      case B3Status.selesai:
+        label = 'Selesai';
+        bg = const Color(0xFFD7EDCF);
+        fg = AppColors.primary;
+        break;
       case B3Status.tidakSesuai:
         label = 'Tidak sesuai';
+        bg = const Color(0xFFF6C9C4);
+        fg = const Color(0xFFB3261E);
+        break;
+      case B3Status.tidakAdaDiTempat:
+        label = 'Tidak ada di tempat';
         bg = const Color(0xFFF6C9C4);
         fg = const Color(0xFFB3261E);
         break;
