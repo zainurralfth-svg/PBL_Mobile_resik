@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../models/b3_model.dart';
-import '../../../services/b3_service.dart';
+import '../../../services/B3_service.dart';
 import '../../shared/user_bottom_nav.dart';
 import 'b3_detail_screen.dart';
 import 'b3_form_screen.dart';
