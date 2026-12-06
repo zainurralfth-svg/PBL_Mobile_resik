@@ -1,13 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:resik/theme/app_colors.dart';
+import 'dart:math' as math;
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
+        final screenHeight = MediaQuery.of(context).size.height;
     final padding = MediaQuery.of(context).padding;
+    const maxContentHeight = 850.0; // batas agar tidak terlalu renggang di tablet
+    final minContentHeight = math.min(
+      screenHeight - padding.top - padding.bottom,
+      maxContentHeight,
+    );
 
     return Scaffold(
       body: Stack(
@@ -35,9 +41,8 @@ class WelcomeScreen extends StatelessWidget {
               child: Center(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    minHeight: screenHeight - padding.top - padding.bottom,
-                    maxHeight:
-                        850, // Batas agar tidak terlalu renggang di tablet
+                    minHeight: minContentHeight,
+                    maxHeight: maxContentHeight,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 28),

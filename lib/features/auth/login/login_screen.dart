@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'dart:async';
 import 'package:resik/theme/app_colors.dart';
+import '../../../services/api_client.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -35,7 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (currentToken != null) {
         // ✅ PENTING: Hanya kirim ke backend jika token BERBEDA atau BELUM PERNAH disimpan
         if (currentToken != savedToken) {
-          final response = await http.post(
+          final response = await ApiClient.post(
             Uri.parse(ApiConfig.saveFcmToken),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
@@ -122,7 +123,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
         final prefs = await SharedPreferences.getInstance();
         await prefs.setString('user_type', tipe);
-        await prefs.setString('user_data', jsonEncode(userData));
+        await prefs.setBool('is_logged_in', true);
+        await ApiClient.saveToken(result['data']['token']?.toString());
         await prefs.setBool('is_logged_in', true);
         final now = DateTime.now();
 

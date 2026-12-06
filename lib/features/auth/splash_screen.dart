@@ -79,6 +79,7 @@ class _SplashScreenState extends State<SplashScreen>
         final prefs = await SharedPreferences.getInstance();
         await prefs.remove('is_logged_in');
         await prefs.remove('user_data');
+        await prefs.remove('auth_token');
       } catch (clearError) {
         debugPrint('❌ [SplashScreen] Gagal membersihkan prefs: $clearError');
       }

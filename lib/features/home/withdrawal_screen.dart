@@ -6,6 +6,7 @@ import '../../config/api_config.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/services.dart';
 import 'package:resik/theme/app_colors.dart';
+import '../../services/api_client.dart';
 
 class WithdrawalScreen extends StatefulWidget {
   const WithdrawalScreen({super.key});
@@ -226,7 +227,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
         "📤 Request Body: ${jsonEncode({'id_masyarakat': tipeUser == 'masyarakat' ? userId : null, 'id_pns': tipeUser == 'pns' ? userId : null, 'tipe_user': tipeUser, 'nama_pene': _namaPenerimaCtrl.text, 'jenis_layanan': _selectedJenisLayanan, 'jenis_ewallet': _selectedJenisLayanan == 'bank' ? null : _selectedProvider, 'nama_bank': _selectedJenisLayanan == 'bank' ? _selectedProvider : null, 'nomor_ewallet': _nomorRekeningCtrl.text, 'jumlah_uang': jumlahUang})}",
       );
 
-      final response = await http
+      final response = await ApiClient
           .post(
             Uri.parse(ApiConfig.penarikanStore),
             headers: {'Content-Type': 'application/json'},
