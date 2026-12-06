@@ -71,7 +71,10 @@ Future<void> _setupNotifikasi() async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await _bootstrap();
+}
 
+Future<void> _bootstrap() async {
   if (!kIsWeb) {
     // ✅ INITIALIZE FIREBASE
     await Firebase.initializeApp();
@@ -105,7 +108,7 @@ void main() async {
       child: const MyApp(),
     ),
   );
-} // ← tutup main()
+}
 
 // ✅ FUNCTION BARU: UPDATE TOKEN KE BACKEND
 Future<void> _updateFcmTokenIfLoggedIn(String token) async {

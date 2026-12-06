@@ -43,7 +43,7 @@ class _LoginScreenState extends State<LoginScreen> {
               'tipe': tipe,
               'fcm_token': currentToken,
             }),
-          );  
+          );
           if (response.statusCode == 200) {
             final result = jsonDecode(response.body);
             if (result['status'] == 'success') {
@@ -81,11 +81,13 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final response = await http.post(
-        Uri.parse(ApiConfig.login),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'email': email, 'password': password}),
-      ).timeout(const Duration(seconds: 30));
+      final response = await http
+          .post(
+            Uri.parse(ApiConfig.login),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'email': email, 'password': password}),
+          )
+          .timeout(const Duration(seconds: 30));
 
       setState(() => _isLoading = false);
       final result = jsonDecode(response.body);

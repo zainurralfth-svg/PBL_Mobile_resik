@@ -427,7 +427,11 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
                       const SizedBox(height: 4),
                       Text(
                         _formatRupiah(
-                          (double.tryParse(beratCtrl.text.trim().replaceAll(',', '.')) ?? 0) * hargaPerKg,
+                          (double.tryParse(
+                                    beratCtrl.text.trim().replaceAll(',', '.'),
+                                  ) ??
+                                  0) *
+                              hargaPerKg,
                         ),
                         style: const TextStyle(
                           fontSize: 22,
@@ -495,7 +499,9 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
             ),
             ElevatedButton(
               onPressed: () {
-                final berat = double.tryParse(beratCtrl.text.trim().replaceAll(',', '.'));
+                final berat = double.tryParse(
+                  beratCtrl.text.trim().replaceAll(',', '.'),
+                );
                 String? pesanError;
                 if (berat == null) {
                   pesanError = 'Masukkan berat yang valid';
@@ -1344,9 +1350,7 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: isBold ? FontWeight.bold : FontWeight.w600,
-                color: isBold
-                    ? AppColors.primary
-                    : AppColors.textPrimary,
+                color: isBold ? AppColors.primary : AppColors.textPrimary,
               ),
             ),
           ),
