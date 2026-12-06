@@ -6,6 +6,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../config/api_config.dart';
+import '../../../services/B3_service.dart';
 import 'b3_detail_screen.dart';
 import 'b3_info_screen.dart';
 import 'package:resik/theme/app_colors.dart';
@@ -160,14 +161,13 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
           throw 'Silakan login ulang';
         }
         final user = jsonDecode(userDataStr);
-        // Sama dengan B3Service.getPendaftaranSaya: user_id + tipe
-        final userId = (user['id_masyarakat'] ?? user['id_pns'] ?? '')
-            .toString();
-        final tipe = (user['tipe'] ?? '').toString();
+        final identity = B3Service.userQueryParameters(
+          Map<String, dynamic>.from(user as Map),
+        );
 
         final uri = Uri.parse(
           '${ApiConfig.baseUrl}/b3/riwayat',
-        ).replace(queryParameters: {'user_id': userId, 'tipe': tipe});
+        ).replace(queryParameters: identity);
 
         final res = await http
             .get(uri, headers: ApiConfig.headers)

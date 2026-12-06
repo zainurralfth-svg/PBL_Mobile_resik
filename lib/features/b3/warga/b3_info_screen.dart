@@ -50,12 +50,14 @@ class _B3InfoScreenState extends State<B3InfoScreen> {
               as Map<String, dynamic>;
 
       final idDesa = user['id_desa']?.toString();
-      final userId = (user['id_masyarakat'] ?? user['id_pns'] ?? '').toString();
-      final tipe = (user['tipe'] ?? '').toString();
+      final identity = B3Service.userQueryParameters(user);
 
       final hasil = await Future.wait([
         B3Service.getPeriodeAktif(idDesa: idDesa),
-        B3Service.getPendaftaranSaya(userId: userId, tipe: tipe),
+        B3Service.getPendaftaranSaya(
+          userId: identity['user_id']!,
+          tipe: identity['tipe']!,
+        ),
       ]);
 
       if (!mounted) return;
@@ -347,8 +349,8 @@ class _B3InfoScreenState extends State<B3InfoScreen> {
                 p.pendaftaranDibuka
                     ? 'Daftar Sekarang'
                     : (p.status == 'Ditutup' || p.status == 'Selesai')
-                        ? 'Pendaftaran Ditutup ${p.tglTutup.day} ${formatTanggal(p.tglTutup).split(' ')[1]}'
-                        : 'Pendaftaran belum dibuka',
+                    ? 'Pendaftaran Ditutup ${p.tglTutup.day} ${formatTanggal(p.tglTutup).split(' ')[1]}'
+                    : 'Pendaftaran belum dibuka',
                 style: const TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 15,
