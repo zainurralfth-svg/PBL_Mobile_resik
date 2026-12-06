@@ -122,10 +122,10 @@ class _LoginScreenState extends State<LoginScreen> {
         }
 
         final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('user_data', jsonEncode(userData));
         await prefs.setString('user_type', tipe);
         await prefs.setBool('is_logged_in', true);
         await ApiClient.saveToken(result['data']['token']?.toString());
-        await prefs.setBool('is_logged_in', true);
         final now = DateTime.now();
 
         await prefs.setInt('login_timestamp', now.millisecondsSinceEpoch);
