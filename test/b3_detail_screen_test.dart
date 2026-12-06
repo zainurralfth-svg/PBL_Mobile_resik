@@ -25,6 +25,20 @@ void main() {
       expect(detail.alasan, 'Rumah kosong');
     });
 
+    test('reads the assigned officer from nested or legacy API fields', () {
+      final nested = B3Detail.fromJson({
+        'status': 'dijadwalkan',
+        'petugas': {'nama_lengkap': 'Budi Santoso'},
+      });
+      final legacy = B3Detail.fromJson({
+        'status': 'dijadwalkan',
+        'nama_petugas': 'Siti Aminah',
+      });
+
+      expect(nested.petugas, 'Budi Santoso');
+      expect(legacy.petugas, 'Siti Aminah');
+    });
+
     test('does not silently treat an unknown status as scheduled', () {
       expect(
         () => B3Detail.fromJson({'status': 'status_baru'}),

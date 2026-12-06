@@ -75,6 +75,18 @@ class B3Detail {
     return p.isEmpty ? '-' : p.join(' + ');
   }
 
+  static String _petugasNama(Map<String, dynamic> j) {
+    final rawPetugas = j['petugas'];
+    final nestedNama = rawPetugas is Map
+        ? rawPetugas['nama_lengkap']
+        : rawPetugas;
+    for (final value in [nestedNama, j['nama_petugas']]) {
+      final nama = value?.toString().trim();
+      if (nama != null && nama.isNotEmpty && nama != 'null') return nama;
+    }
+    return '-';
+  }
+
   factory B3Detail.fromJson(Map<String, dynamic> j) {
     final jenis = j['jenis'];
     B3DetailStatus st;
@@ -114,7 +126,7 @@ class B3Detail {
       estimasiBerat: _estimasiTeks(j['estimasi_berat'], j['estimasi_liter']),
       alamat: '${j['alamat'] ?? '-'}',
       jadwalJemput: '${j['jadwal_jemput'] ?? '-'}',
-      petugas: '${j['petugas'] ?? '-'}',
+      petugas: _petugasNama(j),
       tanggalDaftar: '${j['tanggal_daftar'] ?? '-'}',
       tanggalDijadwalkan: '${j['tanggal_dijadwalkan'] ?? '-'}',
       status: st,
@@ -454,16 +466,22 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
             _row(Icons.location_on_outlined, 'Alamat jemput', d.alamat),
             _row(
               Icons.local_shipping_outlined,
-              'Jadwal jemput',
+              d.status == B3DetailStatus.terdaftar
+                  ? 'Pilihan jadwal jemput'
+                  : 'Jadwal jemput',
               d.jadwalJemput,
+              last: d.status != B3DetailStatus.dijadwalkan,
             ),
-            _row(Icons.person_outline, 'Petugas DLH', d.petugas, last: true),
+            if (d.status == B3DetailStatus.dijadwalkan)
+              _row(Icons.person_outline, 'Petugas DLH', d.petugas, last: true),
           ] else ...[
             _row(Icons.attach_file, 'Jenis B3', d.jenis),
             if (d.estimasiBerat != '-')
               _row(Icons.scale_outlined, 'Perkiraan jumlah', d.estimasiBerat),
             if (d.beratDijemput != null)
               _row(Icons.scale_outlined, 'Berat dijemput', d.beratDijemput!),
+            if (d.petugas != '-')
+              _row(Icons.person_outline, 'Petugas DLH', d.petugas),
             _row(
               Icons.local_shipping_outlined,
               d.status == B3DetailStatus.tidakAdaDiTempat
@@ -649,17 +667,14 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
         : 'Diperiksa admin · ${d.tanggalDiperiksa}';
     final _Step hasilAkhir;
     if (rejected) {
-      hasilAkhir = _Step('Tidak sesuai', diperiksa, done: true, error: true);
-    } else if (notAtHome) {
       hasilAkhir = _Step(
-        'Tidak ada di tempat',
-        [
-          if (d.tanggalTidakAda != null) d.tanggalTidakAda!,
-          if ((d.alasan ?? '').isNotEmpty) d.alasan!,
-        ].join(' · '),
+        'Selesai dijemput',
+        diperiksa,
         done: true,
         error: true,
       );
+    } else if (notAtHome) {
+      hasilAkhir = _Step('Selesai dijemput', 'Penjemputan belum berhasil');
     } else if (completed) {
       hasilAkhir = _Step(
         'Selesai dijemput',
@@ -668,12 +683,16 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
             : 'Dijemput · $dijemput',
         done: true,
       );
-    } else {
+    } else if (verified) {
+      hasilAkhir = _Step('Selesai dijemput', diperiksa, done: true);
+    } else if (waitingForVerification) {
       hasilAkhir = _Step(
-        'Diverifikasi',
-        verified ? diperiksa : 'Admin memeriksa berat dan jenis',
-        done: verified,
+        'Selesai dijemput',
+        'Dijemput $dijemput · Menunggu verifikasi',
+        done: true,
       );
+    } else {
+      hasilAkhir = _Step('Selesai dijemput', 'Menunggu petugas menjemput');
     }
 
     final steps = <_Step>[
@@ -688,13 +707,18 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
         done: level >= 2,
       ),
       _Step(
-        waitingForVerification ? 'Menunggu verifikasi' : 'Penjemputan',
-        level >= 3
+        'Penjemputan',
+        notAtHome
+            ? [
+                'Petugas tidak menemukan warga',
+                if (d.tanggalTidakAda != null) d.tanggalTidakAda!,
+                if ((d.alasan ?? '').isNotEmpty) d.alasan!,
+              ].join(' · ')
+            : level >= 3
             ? 'Dijemput $dijemput'
-            : notAtHome
-            ? 'Petugas tidak menemukan warga'
-            : 'Setelah petugas menjemput',
-        done: level >= 3,
+            : 'Menunggu petugas menjemput',
+        done: level >= 3 || notAtHome,
+        error: notAtHome,
       ),
       hasilAkhir,
     ];
