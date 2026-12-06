@@ -28,6 +28,8 @@ enum B3DetailStatus {
   dijadwalkan,
   menungguVerifikasi,
   diverifikasi,
+  selesai,
+  tidakAdaDiTempat,
   tidakSesuai,
 }
 
@@ -43,6 +45,7 @@ class B3Detail {
   final String? beratDijemput;
   final String? tanggalDijemput;
   final String? tanggalDiperiksa;
+  final String? tanggalTidakAda;
   final B3DetailStatus status;
   final String? alasan;
 
@@ -59,6 +62,7 @@ class B3Detail {
     this.beratDijemput,
     this.tanggalDijemput,
     this.tanggalDiperiksa,
+    this.tanggalTidakAda,
     this.alasan,
   });
 
@@ -85,11 +89,24 @@ class B3Detail {
       case 'terdaftar':
         st = B3DetailStatus.terdaftar;
         break;
+      case 'dijadwalkan':
+        st = B3DetailStatus.dijadwalkan;
+        break;
       case 'menunggu_verifikasi':
         st = B3DetailStatus.menungguVerifikasi;
         break;
+      case 'selesai':
+      case 'selesai_dijemput':
+        st = B3DetailStatus.selesai;
+        break;
+      case 'tidak_ada_di_tempat':
+      case 'tidak_ada':
+        st = B3DetailStatus.tidakAdaDiTempat;
+        break;
       default:
-        st = B3DetailStatus.dijadwalkan;
+        throw FormatException(
+          'Status pendaftaran B3 tidak dikenali: ${j['status']}',
+        );
     }
     return B3Detail(
       noPendaftaran: '${j['no_pendaftaran'] ?? '-'}',
@@ -106,6 +123,7 @@ class B3Detail {
           : '${j['berat_dijemput']} kg',
       tanggalDijemput: j['tanggal_dijemput']?.toString(),
       tanggalDiperiksa: j['tanggal_diperiksa']?.toString(),
+      tanggalTidakAda: j['tanggal_tidak_ada']?.toString(),
       alasan: j['alasan']?.toString(),
     );
   }
@@ -359,7 +377,8 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
           _infoCard(d),
-          if (d.status == B3DetailStatus.tidakSesuai &&
+          if ((d.status == B3DetailStatus.tidakSesuai ||
+                  d.status == B3DetailStatus.tidakAdaDiTempat) &&
               (d.alasan ?? '').isNotEmpty) ...[
             const SizedBox(height: 14),
             _alasanCard(d.alasan!),
@@ -430,8 +449,8 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
           if (d.status == B3DetailStatus.terdaftar ||
               d.status == B3DetailStatus.dijadwalkan) ...[
             _row(Icons.battery_charging_full_outlined, 'Jenis B3', d.jenis),
-          if (d.estimasiBerat != '-')
-            _row(Icons.scale_outlined, 'Perkiraan jumlah', d.estimasiBerat),
+            if (d.estimasiBerat != '-')
+              _row(Icons.scale_outlined, 'Perkiraan jumlah', d.estimasiBerat),
             _row(Icons.location_on_outlined, 'Alamat jemput', d.alamat),
             _row(
               Icons.local_shipping_outlined,
@@ -442,13 +461,17 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
           ] else ...[
             _row(Icons.attach_file, 'Jenis B3', d.jenis),
             if (d.estimasiBerat != '-')
-            _row(Icons.scale_outlined, 'Perkiraan jumlah', d.estimasiBerat),
+              _row(Icons.scale_outlined, 'Perkiraan jumlah', d.estimasiBerat),
             if (d.beratDijemput != null)
               _row(Icons.scale_outlined, 'Berat dijemput', d.beratDijemput!),
             _row(
               Icons.local_shipping_outlined,
-              'Dijemput',
-              d.jadwalJemput,
+              d.status == B3DetailStatus.tidakAdaDiTempat
+                  ? 'Status penjemputan'
+                  : 'Dijemput',
+              d.status == B3DetailStatus.tidakAdaDiTempat
+                  ? 'Tidak ada di tempat · ${d.tanggalTidakAda ?? '-'}'
+                  : d.tanggalDijemput ?? d.jadwalJemput,
               last: true,
             ),
           ],
@@ -561,6 +584,16 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
         bg = const Color(0xFFD7EDCF);
         fg = _C.green;
         break;
+      case B3DetailStatus.selesai:
+        label = 'Selesai dijemput';
+        bg = const Color(0xFFD7EDCF);
+        fg = _C.green;
+        break;
+      case B3DetailStatus.tidakAdaDiTempat:
+        label = 'Tidak ada di tempat';
+        bg = const Color(0xFFF6C9C4);
+        fg = _C.red;
+        break;
       case B3DetailStatus.tidakSesuai:
         label = 'Tidak sesuai';
         bg = const Color(0xFFF6C9C4);
@@ -584,8 +617,11 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
   Widget _timelineCard(B3Detail d) {
     final rejected = d.status == B3DetailStatus.tidakSesuai;
     final verified = d.status == B3DetailStatus.diverifikasi;
+    final completed = d.status == B3DetailStatus.selesai;
+    final notAtHome = d.status == B3DetailStatus.tidakAdaDiTempat;
+    final waitingForVerification =
+        d.status == B3DetailStatus.menungguVerifikasi || verified || rejected;
 
-    // Tahap yang sudah dicapai: 1 terdaftar, 2 dijadwalkan, 3 dijemput/menunggu verifikasi, 4 selesai
     int level;
     switch (d.status) {
       case B3DetailStatus.terdaftar:
@@ -598,7 +634,11 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
       case B3DetailStatus.tidakSesuai:
         level = 3;
         break;
+      case B3DetailStatus.tidakAdaDiTempat:
+        level = 2;
+        break;
       case B3DetailStatus.diverifikasi:
+      case B3DetailStatus.selesai:
         level = 4;
         break;
     }
@@ -607,6 +647,34 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
     final diperiksa = d.tanggalDiperiksa == null
         ? 'Admin memeriksa berat dan jenis'
         : 'Diperiksa admin · ${d.tanggalDiperiksa}';
+    final _Step hasilAkhir;
+    if (rejected) {
+      hasilAkhir = _Step('Tidak sesuai', diperiksa, done: true, error: true);
+    } else if (notAtHome) {
+      hasilAkhir = _Step(
+        'Tidak ada di tempat',
+        [
+          if (d.tanggalTidakAda != null) d.tanggalTidakAda!,
+          if ((d.alasan ?? '').isNotEmpty) d.alasan!,
+        ].join(' · '),
+        done: true,
+        error: true,
+      );
+    } else if (completed) {
+      hasilAkhir = _Step(
+        'Selesai dijemput',
+        d.tanggalDijemput == null
+            ? 'Penjemputan selesai'
+            : 'Dijemput · $dijemput',
+        done: true,
+      );
+    } else {
+      hasilAkhir = _Step(
+        'Diverifikasi',
+        verified ? diperiksa : 'Admin memeriksa berat dan jenis',
+        done: verified,
+      );
+    }
 
     final steps = <_Step>[
       _Step('Terdaftar', d.tanggalDaftar, done: true),
@@ -620,18 +688,15 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
         done: level >= 2,
       ),
       _Step(
-        'Menunggu verifikasi',
-        level >= 3 ? 'Dijemput $dijemput' : 'Setelah petugas menjemput',
+        waitingForVerification ? 'Menunggu verifikasi' : 'Penjemputan',
+        level >= 3
+            ? 'Dijemput $dijemput'
+            : notAtHome
+            ? 'Petugas tidak menemukan warga'
+            : 'Setelah petugas menjemput',
         done: level >= 3,
       ),
-      if (rejected)
-        _Step('Tidak sesuai', diperiksa, done: true, error: true)
-      else
-        _Step(
-          'Diverifikasi',
-          verified ? diperiksa : 'Admin memeriksa berat dan jenis',
-          done: verified,
-        ),
+      hasilAkhir,
     ];
 
     return Container(
