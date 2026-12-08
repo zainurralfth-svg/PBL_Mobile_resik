@@ -6,6 +6,7 @@ import '../../config/api_config.dart';
 import 'form_transaksi_setor_screen_v2.dart';
 import 'home_admin_screen.dart';
 import 'package:resik/theme/app_colors.dart';
+import '../b3/petugas/petugas_session.dart';
 
 class QrBarcodeScreen extends StatefulWidget {
   const QrBarcodeScreen({super.key});
@@ -266,13 +267,18 @@ class _QrBarcodeScreenState extends State<QrBarcodeScreen>
     debugPrint("🔍 Scanned code: '$scannedCode'");
 
     try {
-      final response = await http
-          .post(
-            Uri.parse('${ApiConfig.baseUrl}/cari-pengguna'),
-            headers: {'Content-Type': 'application/json'},
-            body: jsonEncode({'kode_qr': scannedCode}),
-          )
-          .timeout(const Duration(seconds: 30));
+  final idPetugas = await PetugasSession.getId();
+
+  final response = await http
+      .post(
+        Uri.parse('${ApiConfig.baseUrl}/cari-pengguna'),
+        headers: {'Content-Type': 'application/json'},
+        body: jsonEncode({
+          'kode_qr': scannedCode.trim(),
+          'id_petugas': idPetugas,
+        }),
+      )
+      .timeout(const Duration(seconds: 30));
 
       debugPrint("📥 Status: ${response.statusCode}");
 

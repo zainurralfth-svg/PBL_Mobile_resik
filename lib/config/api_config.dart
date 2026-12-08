@@ -4,12 +4,12 @@ class ApiConfig {
   // 🌐 Base URL dinamis berdasarkan mode
   static String get _baseUrl {
     if (isProduction) {
-      return 'https://resik.pbltifnganjuk.com';
+      return 'http://resik.pbltifnganjuk.com';
     } else {
       // 📱 Android Emulator  → 'http://10.0.2.2:8000'
       // 🍎 iOS Simulator/Web → 'http://localhost:8000'
       // 📱 HP Fisikal (WiFi) → 'http://192.168.1.xx:8000' (ganti xx dengan IP Laptop)
-      return 'https://resik.pbltifnganjuk.com'; // ganti dengan IPv4 laptop kamu
+      return 'http://localhost:8000'; // ganti dengan IPv4 laptop kamu
     }
   }
 
