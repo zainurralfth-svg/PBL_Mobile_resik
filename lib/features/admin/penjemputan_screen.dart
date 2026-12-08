@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
@@ -31,7 +31,8 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
   final _lokasiCtrl = TextEditingController();
   final _beratCtrl = TextEditingController();
   final _keteranganCtrl = TextEditingController();
-  File? _imageFile;
+  XFile? _imageFile;
+  Uint8List? _imageBytes;
   final _picker = ImagePicker();
   bool _isFormLoading = false;
   Map<String, dynamic>? _adminData;
@@ -143,7 +144,11 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
       imageQuality: 85,
     );
     if (picked != null) {
-      setState(() => _imageFile = File(picked.path));
+      final imageBytes = await picked.readAsBytes();
+      setState(() {
+        _imageFile = picked;
+        _imageBytes = imageBytes;
+      });
     }
   }
 
@@ -343,9 +348,9 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
       request.fields['status'] = 'diproses';
       if (_imageFile != null) {
         request.files.add(
-          await http.MultipartFile.fromPath(
+          http.MultipartFile.fromBytes(
             'foto',
-            _imageFile!.path,
+            _imageBytes!,
             filename: 'penjemputan_${DateTime.now().millisecondsSinceEpoch}.jpg',
           ),
         );
@@ -362,7 +367,10 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
           _lokasiCtrl.clear();
           _beratCtrl.clear();
           _keteranganCtrl.clear();
-          setState(() => _imageFile = null);
+          setState(() {
+            _imageFile = null;
+            _imageBytes = null;
+          });
         } else {
           _showSnackBar(result['message'] ?? 'Gagal mengajukan penjemputan', Colors.red);
         }
@@ -580,7 +588,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
             child: _imageFile != null
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(11),
-                    child: Image.file(_imageFile!, fit: BoxFit.cover),
+                    child: Image.memory(_imageBytes!, fit: BoxFit.cover),
                   )
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,

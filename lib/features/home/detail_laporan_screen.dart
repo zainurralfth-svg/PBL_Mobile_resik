@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../../config/api_config.dart';
 import 'package:resik/theme/app_colors.dart';
 import '../shared/user_bottom_nav.dart';
 
@@ -23,7 +24,7 @@ class DetailLaporanScreen extends StatelessWidget {
                 minScale: 0.5,
                 maxScale: 4.0,
                 child: Image.network(
-                  imageUrl,
+                  ApiConfig.imageUrl(imageUrl),
                   fit: BoxFit.contain,
                   errorBuilder: (_, __, ___) => const Center(
                     child: Icon(
@@ -174,10 +175,12 @@ class DetailLaporanScreen extends StatelessWidget {
                       laporan['foto'] != null &&
                           laporan['foto'].toString().isNotEmpty
                       ? GestureDetector(
-                          onTap: () =>
-                              _showImagePopup(context, laporan['foto']),
+                          onTap: () => _showImagePopup(
+                            context,
+                            laporan['foto'].toString(),
+                          ),
                           child: Image.network(
-                            laporan['foto'],
+                            ApiConfig.imageUrl(laporan['foto'].toString()),
                             fit: BoxFit.cover,
                             width: double.infinity,
                             height: double.infinity,
@@ -640,7 +643,7 @@ class DetailLaporanScreen extends StatelessWidget {
                             GestureDetector(
                               onTap: () => _showImagePopup(
                                 context,
-                                laporan['foto_balasan'],
+                                laporan['foto_balasan'].toString(),
                               ),
                               child: Container(
                                 decoration: BoxDecoration(
@@ -660,7 +663,9 @@ class DetailLaporanScreen extends StatelessWidget {
                                 child: ClipRRect(
                                   borderRadius: BorderRadius.circular(14),
                                   child: Image.network(
-                                    laporan['foto_balasan'],
+                                    ApiConfig.imageUrl(
+                                      laporan['foto_balasan'].toString(),
+                                    ),
                                     width: double.infinity,
                                     height: 220,
                                     fit: BoxFit.cover,

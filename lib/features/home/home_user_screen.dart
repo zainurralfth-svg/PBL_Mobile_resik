@@ -107,9 +107,20 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
     if (_userData == null) return;
 
     try {
-      final userId = (_userData!['id_masyarakat'] ?? _userData!['id_pns'])
-          .toString();
-      final userType = _userData!['tipe'];
+      final userIdValue = _userData!['id_masyarakat'] ?? _userData!['id_pns'];
+      final prefs = await SharedPreferences.getInstance();
+      final userTypeValue = _userData!['tipe'] ?? prefs.getString('user_type');
+
+      if (userIdValue == null ||
+          userIdValue.toString().isEmpty ||
+          userTypeValue == null ||
+          userTypeValue.toString().isEmpty) {
+        debugPrint('❌ ID atau tipe pengguna tidak tersedia untuk saldo');
+        return;
+      }
+
+      final userId = userIdValue.toString();
+      final userType = userTypeValue.toString();
 
       final uri = Uri.parse(
         ApiConfig.baseUrl + '/notifications/unread-count',
@@ -242,6 +253,18 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
           debugPrint("🚨 JSON Decode Error: $jsonError");
           debugPrint("📄 Response yang gagal di-parse: ${response.body}");
         }
+      } else {
+        debugPrint(
+          "❌ Gagal memuat saldo: HTTP ${response.statusCode} ${response.body}",
+        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Gagal memuat saldo (HTTP ${response.statusCode})'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
       }
     } catch (e) {
       debugPrint("🚨 Exception: $e");
@@ -332,7 +355,12 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
         children: [
           _buildHomeContent(),
           // Gelembung melayang di atas navbar (di atas tombol Beranda yang menonjol)
-          Positioned(left: 0, right: 0, bottom: 40, child: _buildBubbleOverlay()),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 40,
+            child: _buildBubbleOverlay(),
+          ),
         ],
       ),
       floatingActionButton: _buildHomeButton(),
@@ -346,8 +374,10 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 300),
       transitionBuilder: (child, animation) => SlideTransition(
-        position: Tween<Offset>(begin: const Offset(0, 0.5), end: Offset.zero)
-            .animate(animation),
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.5),
+          end: Offset.zero,
+        ).animate(animation),
         child: FadeTransition(opacity: animation, child: child),
       ),
       child: _activeBubbleSet == null
@@ -408,8 +438,18 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
           _navItem(1, Icons.assignment_outlined, Icons.assignment, 'Laporan'),
           _navItem(2, Icons.store_outlined, Icons.store, 'Bank Sampah'),
           const SizedBox(width: 72), // ruang untuk tombol Beranda
-          _navItem(3, Icons.location_on_outlined, Icons.location_on, 'Info TPS'),
-          _navItem(4, Icons.warning_amber_outlined, Icons.warning_amber_rounded, 'B3'),
+          _navItem(
+            3,
+            Icons.location_on_outlined,
+            Icons.location_on,
+            'Info TPS',
+          ),
+          _navItem(
+            4,
+            Icons.warning_amber_outlined,
+            Icons.warning_amber_rounded,
+            'B3',
+          ),
         ],
       ),
     );
@@ -610,7 +650,11 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                   ? NetworkImage(_userData!['foto'])
                   : null,
               child: _userData?['foto'] == null
-                  ? const Icon(Icons.person, size: 40, color: AppColors.primaryDark)
+                  ? const Icon(
+                      Icons.person,
+                      size: 40,
+                      color: AppColors.primaryDark,
+                    )
                   : null,
             ),
           ),
@@ -713,7 +757,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
     );
   }
 
-// ✅ WIDGET KHUSUS BANNER B3
+  // ✅ WIDGET KHUSUS BANNER B3
   // Tampil hanya kalau admin sudah membuat periode untuk desa warga dan
   // statusnya 'Dibuka'. Saat belum dibuka atau sudah ditutup, banner hilang.
   Widget _buildB3Banner() {
@@ -756,10 +800,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                 ),
                 Text(
                   'Daftar sebelum $sampai',
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 11,
-                  ),
+                  style: const TextStyle(color: Colors.grey, fontSize: 11),
                 ),
               ],
             ),
@@ -776,7 +817,11 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
             ),
             child: const Text(
               'Daftar',
-              style: TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -860,7 +905,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                   ),
                 ),
               ),
-// ✅ TAMBAHKAN BANNER B3 DI SINI
+              // ✅ TAMBAHKAN BANNER B3 DI SINI
               _buildB3Banner(),
               if (_periodeB3?.status == 'Dibuka') const SizedBox(height: 24),
 
@@ -1212,7 +1257,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
     }
   }
 
-Widget _buildJenisSampahGrid() => GridView.count(
+  Widget _buildJenisSampahGrid() => GridView.count(
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
     crossAxisCount: 4,

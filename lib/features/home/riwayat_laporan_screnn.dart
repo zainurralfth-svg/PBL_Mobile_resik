@@ -385,7 +385,7 @@ class _RiwayatLaporanScreenState extends State<RiwayatLaporanScreen> {
                             topRight: Radius.circular(16),
                           ),
                           child: Image.network(
-                            data['foto'].toString(),
+                            ApiConfig.imageUrl(data['foto']?.toString()),
                             fit: BoxFit.cover,
                             loadingBuilder: (context, child, loadingProgress) {
                               if (loadingProgress == null) return child;

@@ -288,10 +288,6 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                 jsonEncode(penarikanData),
               );
 
-              // ✅ Update saldo di SharedPreferences
-              final newSaldo = _saldo - jumlahUang;
-              await prefs.setDouble('saldo', newSaldo);
-
               showDialog(
                 context: context,
                 barrierDismissible: false,
@@ -346,7 +342,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
 
                         // ✅ Subtitle
                         Text(
-                          'Penarikan dana Anda sedang diproses',
+                          'Pengajuan penarikan Anda menunggu persetujuan admin',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 14,
@@ -359,18 +355,19 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                         // ✅ Info Cards
                         _buildInfoCard(
                           icon: Icons.account_balance_wallet_rounded,
-                          title: 'Saldo Dikurangi',
+                          title: 'Saldo Tetap',
                           subtitle:
-                              'Saldo Anda telah dikurangi secara otomatis',
+                              'Saldo baru dipotong setelah penarikan disetujui admin',
                           iconColor: AppColors.teal,
                         ),
 
                         const SizedBox(height: 12),
 
                         _buildInfoCard(
-                          icon: Icons.access_time_rounded,
-                          title: 'Estimasi Transfer',
-                          subtitle: '1-3 hari kerja',
+                          icon: Icons.admin_panel_settings_rounded,
+                          title: 'Persetujuan Admin',
+                          subtitle:
+                              'Admin akan meninjau pengajuan penarikan Anda',
                           iconColor: Color(0xFFFF9800),
                         ),
 

@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:geolocator/geolocator.dart';
@@ -25,7 +25,8 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
   final _beratCtrl = TextEditingController();
   final _keteranganCtrl = TextEditingController();
 
-  File? _imageFile;
+  XFile? _imageFile;
+  Uint8List? _imageBytes;
   final _picker = ImagePicker();
   bool _isLoading = false;
   Map<String, dynamic>? _adminData;
@@ -58,7 +59,11 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
       imageQuality: 85,
     );
     if (picked != null) {
-      setState(() => _imageFile = File(picked.path));
+      final imageBytes = await picked.readAsBytes();
+      setState(() {
+        _imageFile = picked;
+        _imageBytes = imageBytes;
+      });
     }
   }
 
@@ -272,9 +277,9 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
 
       if (_imageFile != null) {
         request.files.add(
-          await http.MultipartFile.fromPath(
+          http.MultipartFile.fromBytes(
             'foto',
-            _imageFile!.path,
+            _imageBytes!,
             filename:
                 'penjemputan_${DateTime.now().millisecondsSinceEpoch}.jpg',
           ),
@@ -585,8 +590,8 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(11),
-                        child: Image.file(
-                          _imageFile!,
+                        child: Image.memory(
+                          _imageBytes!,
                           width: double.infinity,
                           height: double.infinity,
                           fit: BoxFit.cover,
