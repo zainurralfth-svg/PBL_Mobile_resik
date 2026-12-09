@@ -438,13 +438,14 @@ class B3DetailJemputScreen extends StatelessWidget {
     final jumlahText = items.isEmpty
         ? '-'
         : items
-              .map((i) {
-                final aktual = double.tryParse('${i['jumlah_petugas']}');
-                final sat = (i['satuan'] ?? '').toString();
-                return aktual != null
-                    ? '${i['jenis_b3']} ${f(aktual)} $sat'.trim()
-                    : '${i['jenis_b3']}';
-              })
+.map((i) {
+  final jml = double.tryParse('${i['jumlah_petugas']}') ??
+      double.tryParse('${i['jumlah']}');
+  final sat = (i['satuan'] ?? '').toString();
+  return jml != null
+      ? '${i['jenis_b3']} ${f(jml)} $sat'.trim()
+      : '${i['jenis_b3']}';
+})
               .join('\n');
     final estKg = double.tryParse('${dataWarga?['est_berat']}') ?? 0;
     final estLt = double.tryParse('${dataWarga?['est_liter']}') ?? 0;

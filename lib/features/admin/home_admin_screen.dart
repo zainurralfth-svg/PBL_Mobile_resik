@@ -40,6 +40,20 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   Map<String, dynamic> _b3Summary = {};
   bool _isLoadingB3 = true;
 
+  // Hanya petugas bank sampah desa (level: bank_sampah_{id_desa}) yang boleh
+  // memakai fitur setoran (Scan QR, konfirmasi, statistik & riwayat setor).
+  // Petugas DLH (level: petugas_dlh) hanya memakai Penjemputan & B3.
+  bool get _isBankSampah =>
+      (_adminData?['level'] ?? '').toString().startsWith('bank_sampah_');
+
+  // Urutan menu navigasi bawah. Menu 'scan' hanya untuk petugas bank sampah.
+  List<String> get _navKeys => [
+    'home',
+    if (_isBankSampah) 'scan',
+    'penjemputan',
+    'riwayat',
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -48,9 +62,8 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
     _fetchStatistik();
     _fetchB3Summary();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<StatistikProvider>().fetchStatistik();
-    });
+    // Statistik setoran diambil setelah data petugas dimuat (lihat _loadAdminData),
+    // karena hanya petugas bank sampah yang boleh mengaksesnya.
   }
 
   // HANDLE REFRESH (PULL TO REFRESH)
@@ -60,7 +73,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
       _fetchStatistik(),
       _fetchB3Summary(),
       _fetchNotificationCount(),
-      context.read<StatistikProvider>().fetchStatistik(),
+      if (_isBankSampah) context.read<StatistikProvider>().fetchStatistik(),
     ]);
   }
 
@@ -71,6 +84,12 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
       setState(() => _adminData = jsonDecode(userData));
       _fetchNotificationCount();
       _fetchB3Summary();
+      if (_isBankSampah) {
+        _fetchStatistik();
+        context.read<StatistikProvider>().fetchStatistik();
+      } else if (mounted) {
+        setState(() => _isLoadingStats = false);
+      }
     }
   }
 
@@ -130,7 +149,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   }
 
   Future<void> _fetchStatistik() async {
-    if (_adminData == null) return;
+    if (_adminData == null || !_isBankSampah) return;
 
     setState(() => _isLoadingStats = true);
     try {
@@ -301,23 +320,44 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   }
 
   void _onNavTap(int index) {
+    final keys = _navKeys;
+    if (index < 0 || index >= keys.length) return;
+    final key = keys[index];
+
+    // Pengaman tambahan: Scan hanya untuk petugas bank sampah.
+    if (key == 'scan' && !_isBankSampah) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Fitur setoran hanya untuk petugas bank sampah.'),
+        ),
+      );
+      return;
+    }
+
     setState(() {
       _selectedIndex = index;
     });
-    if (index == 1) {
+
+    if (key == 'scan') {
       Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => const QrBarcodeScreen()),
       );
-    } else if (index == 2) {
+    } else if (key == 'penjemputan') {
       Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => const PenjemputanScreen()),
       );
-    } else if (index == 3) {
+    } else if (key == 'riwayat') {
+      // Petugas bank sampah: Riwayat Setor (pilihan lain lewat bubble).
+      // Petugas DLH: langsung Riwayat Penjemputan.
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const RiwayatSetorAdminScreen()),
+        MaterialPageRoute(
+          builder: (_) => _isBankSampah
+              ? const RiwayatSetorAdminScreen()
+              : const RiwayatPenjemputanAdminScreen(),
+        ),
       );
     }
   }
@@ -356,7 +396,9 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                 child: FadeTransition(opacity: animation, child: child),
               );
             },
-            child: _selectedIndex == 3
+            child: (_isBankSampah &&
+                    _selectedIndex < _navKeys.length &&
+                    _navKeys[_selectedIndex] == 'riwayat')
                 ? Container(
                     key: const ValueKey<String>('riwayat_bubbles'),
                     padding: const EdgeInsets.symmetric(
@@ -469,20 +511,30 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   }
 
   Widget _buildNavItems() {
-    final items = [
-      {'icon': Icons.home_outlined, 'active': Icons.home, 'label': 'Beranda'},
-      {'icon': Icons.qr_code_scanner, 'active': Icons.qr_code, 'label': 'Scan'},
-      {
+    final semuaItem = <String, Map<String, dynamic>>{
+      'home': {
+        'icon': Icons.home_outlined,
+        'active': Icons.home,
+        'label': 'Beranda',
+      },
+      'scan': {
+        'icon': Icons.qr_code_scanner,
+        'active': Icons.qr_code,
+        'label': 'Scan',
+      },
+      'penjemputan': {
         'icon': Icons.local_shipping,
         'active': Icons.local_shipping,
         'label': 'Penjemputan',
       },
-      {
+      'riwayat': {
         'icon': Icons.history_outlined,
         'active': Icons.history,
         'label': 'Riwayat',
       },
-    ];
+    };
+    // Menu Scan otomatis hilang untuk petugas non-bank sampah (lihat _navKeys).
+    final items = _navKeys.map((k) => semuaItem[k]!).toList();
 
     return Container(
       height: 65,
@@ -693,8 +745,10 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildStatistikSection(),
-            const SizedBox(height: 16),
+            if (_isBankSampah) ...[
+              _buildStatistikSection(),
+              const SizedBox(height: 16),
+            ],
             _buildB3AdminBanner(), // Banner B3 Terhubung ke Database
             const SizedBox(height: 24),
             _buildSectionTitle(
