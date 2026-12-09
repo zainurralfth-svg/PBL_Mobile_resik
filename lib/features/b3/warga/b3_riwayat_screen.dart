@@ -6,38 +6,43 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../config/api_config.dart';
+import '../../../services/B3_service.dart';
 import 'b3_detail_screen.dart';
 import 'b3_info_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 /// Ubah ke false setelah endpoint API B3 siap.
 const bool kB3UseDummyData = false;
 
 // ==================== PALET WARNA ====================
 class _C {
-  static const green = Color(0xFF2D6A1E);
-  static const greenDark = Color(0xFF1F4F14);
-  static const cream = Color(0xFFFFF8E1);
-  static const card = Color(0xFFFFFCF0);
-  static const chipIdle = Color(0xFFEDE5B8);
-  static const text = Color(0xFF2B2B2B);
-  static const muted = Color(0xFF6B6B6B);
+  static const green = AppColors.primary;
+  static const cream = AppColors.pageBg;
+  static const card = Colors.white;
+  static const text = AppColors.textPrimary;
+  static const muted = AppColors.textSecondary;
 }
 
 // ==================== MODEL ====================
+// Daftar status pendaftaran B3 yang mungkin.
 enum B3Status {
   terdaftar,
   dijadwalkan,
   menungguVerifikasi,
   diverifikasi,
+  selesai,
   tidakSesuai,
+  tidakAdaDiTempat,
 }
 
+// Model satu baris riwayat. Data JSON dari API diubah menjadi objek ini.
 class B3RiwayatItem {
   final int id;
   final DateTime tanggal;
   final String periode;
   final String jenis;
   final double estimasiBerat;
+  // Tanda ? artinya boleh null (belum diverifikasi / tidak ada alasan).
   final double? beratTerverifikasi;
   final B3Status status;
   final String? alasan;
@@ -53,12 +58,15 @@ class B3RiwayatItem {
     this.alasan,
   });
 
+  // Ubah angka atau teks menjadi double dengan aman (null kalau gagal).
   static double? _toDouble(dynamic v) {
     if (v == null) return null;
     if (v is num) return v.toDouble();
     return double.tryParse(v.toString());
   }
 
+  // Ubah teks status dari server menjadi enum. Status tak dikenal ->
+  // dijadwalkan (default).
   static B3Status _toStatus(String? s) {
     switch ((s ?? '').toLowerCase().trim().replaceAll(' ', '_')) {
       case 'diverifikasi':
@@ -71,11 +79,18 @@ class B3RiwayatItem {
         return B3Status.terdaftar;
       case 'menunggu_verifikasi':
         return B3Status.menungguVerifikasi;
+      case 'selesai':
+      case 'selesai_dijemput':
+        return B3Status.selesai;
+      case 'tidak_ada_di_tempat':
+        return B3Status.tidakAdaDiTempat;
       default:
         return B3Status.dijadwalkan;
     }
   }
 
+  // Buat objek dari JSON API, dengan nama kolom cadangan (id / id_b3, tanggal /
+  // created_at).
   factory B3RiwayatItem.fromJson(Map<String, dynamic> j) {
     final jenisRaw = j['jenis'];
     return B3RiwayatItem(
@@ -84,6 +99,7 @@ class B3RiwayatItem {
           DateTime.tryParse('${j['tanggal'] ?? j['created_at']}') ??
           DateTime.now(),
       periode: '${j['periode'] ?? '-'}',
+      // jenis bisa berupa List atau String; List digabung dengan koma.
       jenis: jenisRaw is List ? jenisRaw.join(', ') : '${jenisRaw ?? '-'}',
       estimasiBerat: _toDouble(j['estimasi_berat']) ?? 0,
       beratTerverifikasi: _toDouble(j['berat_terverifikasi']),
@@ -94,6 +110,7 @@ class B3RiwayatItem {
 }
 
 // ==================== SCREEN ====================
+// Layar Riwayat B3: semua pendaftaran warga, dikelompokkan per tanggal.
 class B3RiwayatScreen extends StatefulWidget {
   const B3RiwayatScreen({super.key});
 
@@ -102,11 +119,12 @@ class B3RiwayatScreen extends StatefulWidget {
 }
 
 class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
+  // State: data riwayat, status loading, dan pesan error.
   List<B3RiwayatItem> _items = [];
   bool _loading = true;
   String? _error;
-  bool _onlyProcessing = false; // false = Semua Riwayat, true = Diproses
 
+  // Nama hari dan bulan untuk format tanggal bahasa Indonesia.
   static const _hari = [
     'Senin',
     'Selasa',
@@ -138,6 +156,7 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
   }
 
   // ---------- DATA ----------
+  // Memuat riwayat dari API: loading -> ambil data -> urutkan -> selesai.
   Future<void> _load() async {
     setState(() {
       _loading = true;
@@ -145,30 +164,35 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
     });
 
     try {
+      // Mode data contoh (false = pakai API sungguhan).
       if (kB3UseDummyData) {
         await Future.delayed(const Duration(milliseconds: 400));
         _items = _dummy();
       } else {
         final prefs = await SharedPreferences.getInstance();
+        // Ambil data login dari penyimpanan lokal (SharedPreferences).
         final userDataStr = prefs.getString('user_data');
         if (userDataStr == null) {
           throw 'Silakan login ulang';
         }
         final user = jsonDecode(userDataStr);
-        // Sama dengan B3Service.getPendaftaranSaya: user_id + tipe
-        final userId = (user['id_masyarakat'] ?? user['id_pns'] ?? '')
-            .toString();
-        final tipe = (user['tipe'] ?? '').toString();
+        final identity = B3Service.userQueryParameters(
+          Map<String, dynamic>.from(user as Map),
+        );
 
         final uri = Uri.parse(
+          // Endpoint riwayat; identitas warga dikirim sebagai query parameter.
           '${ApiConfig.baseUrl}/b3/riwayat',
-        ).replace(queryParameters: {'user_id': userId, 'tipe': tipe});
+        ).replace(queryParameters: identity);
 
+        // Request GET dengan batas waktu 10 detik.
         final res = await http
             .get(uri, headers: ApiConfig.headers)
             .timeout(const Duration(seconds: 10));
         final body = jsonDecode(res.body);
 
+        // Sukses -> ubah tiap elemen JSON menjadi B3RiwayatItem; gagal ->
+        // lempar pesan error.
         if (res.statusCode == 200 && body['status'] == 'success') {
           _items = (body['data'] as List? ?? [])
               .map((e) => B3RiwayatItem.fromJson(e as Map<String, dynamic>))
@@ -177,14 +201,17 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
           throw body['message'] ?? 'Gagal memuat data';
         }
       }
+      // Urutkan dari tanggal terbaru ke terlama.
       _items.sort((a, b) => b.tanggal.compareTo(a.tanggal));
     } catch (e) {
       _error = '$e';
     }
 
+    // Pastikan layar masih aktif sebelum setState (ada await di atas).
     if (mounted) setState(() => _loading = false);
   }
 
+  // Data contoh untuk uji tampilan tanpa API.
   List<B3RiwayatItem> _dummy() => [
     B3RiwayatItem(
       id: 1,
@@ -214,29 +241,24 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
     ),
   ];
 
-  List<B3RiwayatItem> get _filtered => _onlyProcessing
-      ? _items
-            .where(
-              (e) =>
-                  e.status != B3Status.diverifikasi &&
-                  e.status != B3Status.tidakSesuai,
-            )
-            .toList()
-      : _items;
-
   // Kelompokkan per tanggal (urutan sudah desc)
+  // Kelompokkan per tanggal: kunci = tanggal tanpa jam, nilai = daftar item
+  // pada hari itu.
   Map<DateTime, List<B3RiwayatItem>> _grouped(List<B3RiwayatItem> list) {
     final map = <DateTime, List<B3RiwayatItem>>{};
     for (final e in list) {
       final key = DateTime(e.tanggal.year, e.tanggal.month, e.tanggal.day);
+      // Kalau kunci belum ada, buat list baru lalu tambahkan item.
       map.putIfAbsent(key, () => []).add(e);
     }
     return map;
   }
 
+  // Contoh hasil: 'Kamis, 29 Oktober 2026'.
   String _formatTanggal(DateTime d) =>
       '${_hari[d.weekday - 1]}, ${d.day} ${_bulan[d.month - 1]} ${d.year}';
 
+  // 3.0 -> '3 kg', 3.5 -> '3.5 kg', null -> '-'.
   String _formatBerat(double? v) {
     if (v == null) return '-';
     final s = v == v.roundToDouble() ? v.toInt().toString() : v.toString();
@@ -244,6 +266,7 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
   }
 
   // ---------- BUILD ----------
+  // Susunan layar: header, tab Daftar/Riwayat, isi daftar, navbar bawah.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -251,6 +274,7 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
       body: Column(
         children: [
           _buildHeader(context),
+          // Tab Riwayat sedang aktif.
           const B3TabSwitch(riwayatAktif: true, warna: _C.green),
           Expanded(child: _buildBody()),
         ],
@@ -261,87 +285,90 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
 
   Widget _buildHeader(BuildContext context) {
     return Container(
-      width: double.infinity,
-      color: _C.green,
-      padding: EdgeInsets.fromLTRB(
-        8,
-        MediaQuery.of(context).padding.top + 8,
-        16,
-        14,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.gradientStart, AppColors.gradientEnd],
+        ),
       ),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.maybePop(context),
-          ),
-          const SizedBox(width: 2),
-          const Text(
-            'Riwayat B3',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBody() {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 16, 18),
           child: Row(
             children: [
-              Expanded(
-                child: _filterChip(
-                  'Semua Riwayat',
-                  !_onlyProcessing,
-                  () => setState(() => _onlyProcessing = false),
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => Navigator.maybePop(context),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.arrow_back_ios_new,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _filterChip(
-                  'Diproses',
-                  _onlyProcessing,
-                  () => setState(() => _onlyProcessing = true),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.2),
+                  ),
+                ),
+                child: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Riwayat B3',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Semua transaksi penjemputan B3',
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
-        Expanded(child: _buildList()),
-      ],
-    );
-  }
-
-  Widget _filterChip(String label, bool selected, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        height: 38,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? _C.green : _C.chipIdle,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: selected ? Colors.white : _C.text,
-          ),
-        ),
       ),
     );
   }
 
+  Widget _buildBody() {
+    return _buildList();
+  }
+
+  // Tiga kondisi: loading -> error -> daftar (atau pesan kosong).
   Widget _buildList() {
     if (_loading) {
       return const Center(child: CircularProgressIndicator(color: _C.green));
@@ -376,7 +403,8 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
       );
     }
 
-    final groups = _grouped(_filtered);
+    // RefreshIndicator di bawah: tarik ke bawah untuk memuat ulang.
+    final groups = _grouped(_items);
 
     return RefreshIndicator(
       color: _C.green,
@@ -417,6 +445,7 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
     );
   }
 
+  // Kartu bisa diketuk -> buka layar Detail dengan id pendaftaran.
   Widget _buildCard(B3RiwayatItem item) {
     return GestureDetector(
       onTap: () => Navigator.push(
@@ -428,6 +457,8 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
   }
 
   // ---------- CARD ----------
+  // Isi kartu: periode, jenis, berat dijemput, badge status, dan kotak alasan
+  // (kalau tidak sesuai).
   Widget _buildCardContent(B3RiwayatItem item) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -435,9 +466,9 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
       decoration: BoxDecoration(
         color: _C.card,
         borderRadius: BorderRadius.circular(14),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x1A000000),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -449,26 +480,55 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.cardBg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: AppColors.primary,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  'B3 · Periode ${item.periode}',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: _C.green,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'B3 · Periode ${item.periode}',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: _C.green,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    _infoLine('Jenis', item.jenis),
+                    // Berat dijemput hanya tampil kalau sudah ada dan lebih
+                    // dari 0.
+                    if (item.beratTerverifikasi != null &&
+                        item.beratTerverifikasi! > 0)
+                      _infoLine(
+                        'Berat dijemput',
+                        _formatBerat(item.beratTerverifikasi),
+                      ),
+                  ],
                 ),
               ),
               _statusBadge(item.status),
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.primary,
+                size: 20,
+              ),
             ],
           ),
-          const SizedBox(height: 6),
-          _infoLine('Jenis', item.jenis),
-          _infoLine('Est. berat', _formatBerat(item.estimasiBerat)),
-          _infoLine(
-            'Berat terverifikasi',
-            _formatBerat(item.beratTerverifikasi),
-          ),
+          // Kotak alasan hanya muncul untuk status 'Tidak sesuai'.
           if (item.status == B3Status.tidakSesuai &&
               (item.alasan ?? '').isNotEmpty) ...[
             const SizedBox(height: 10),
@@ -489,6 +549,7 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
     );
   }
 
+  // Badge: label dan warna ditentukan dari enum status.
   Widget _statusBadge(B3Status s) {
     late final String label;
     late final Color bg;
@@ -497,7 +558,7 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
     switch (s) {
       case B3Status.terdaftar:
         label = 'Terdaftar';
-        bg = const Color(0xFFEDE5B8);
+        bg = AppColors.cardBg;
         fg = const Color(0xFF6B5B00);
         break;
       case B3Status.dijadwalkan:
@@ -513,10 +574,20 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
       case B3Status.diverifikasi:
         label = 'Diverifikasi';
         bg = const Color(0xFFD7EDCF);
-        fg = const Color(0xFF2D6A1E);
+        fg = AppColors.primary;
+        break;
+      case B3Status.selesai:
+        label = 'Selesai';
+        bg = const Color(0xFFD7EDCF);
+        fg = AppColors.primary;
         break;
       case B3Status.tidakSesuai:
         label = 'Tidak sesuai';
+        bg = const Color(0xFFF6C9C4);
+        fg = const Color(0xFFB3261E);
+        break;
+      case B3Status.tidakAdaDiTempat:
+        label = 'Tidak ada di tempat';
         bg = const Color(0xFFF6C9C4);
         fg = const Color(0xFFB3261E);
         break;
@@ -535,6 +606,7 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
     );
   }
 
+  // Kotak merah berisi alasan penolakan.
   Widget _alasanBox(String alasan) {
     return Container(
       width: double.infinity,

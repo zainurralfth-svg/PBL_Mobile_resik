@@ -7,15 +7,25 @@
 import 'package:flutter/material.dart';
 
 import 'b3_form_screen.dart' show B3FormData;
+import 'b3_riwayat_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
+// Layar sukses setelah pendaftaran terkirim. StatelessWidget: tidak punya
+// state, semua data datang lewat constructor.
 class B3TerkirimScreen extends StatelessWidget {
+  // Data isian form (jenis, berat, tanggal jemput, dst.) yang dibawa dari layar
+  // Konfirmasi.
   /// Kalau tidak diisi, dipakai data contoh (bisa dibuka sendiri).
   final B3FormData data;
 
+  // Nomor pendaftaran dari server; Konfirmasi mengirimnya dari
+  // hasil['no_pendaftaran'].
   /// Contoh. Nanti diisi dari response backend.
   final String noPendaftaran;
   final String status;
 
+  // Semua parameter punya nilai default, jadi layar bisa dibuka sendiri untuk
+  // uji tampilan.
   const B3TerkirimScreen({
     super.key,
     this.data = const B3FormData(),
@@ -23,12 +33,15 @@ class B3TerkirimScreen extends StatelessWidget {
     this.status = 'Terdaftar',
   });
 
-  static const _green = Color(0xFF2E7D32);
-  static const _greenDark = Color(0xFF1B5E20);
-  static const _cream = Color(0xFFFAF4DC);
-  static const _card = Color(0xFFFFFDF5);
-  static const _badgeBg = Color(0xFFEAE4BE);
+  // Warna diambil dari AppColors supaya konsisten di seluruh aplikasi.
+  static const _green = AppColors.primary;
+  static const _greenDark = AppColors.primaryDark;
+  static const _cream = AppColors.cardBg;
+  static const _card = AppColors.pageBg;
+  static const _badgeBg = AppColors.cardBg;
 
+  // Susunan layar: bagian atas bisa di-scroll (ikon, judul, tanggal jemput,
+  // kartu ringkasan), dua tombol tetap di bawah.
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -41,6 +54,7 @@ class B3TerkirimScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(16, 56, 16, 16),
                 child: Column(
                   children: [
+                    // Ikon centang besar.
                     _checkIcon(),
                     const SizedBox(height: 22),
                     const Text(
@@ -61,6 +75,8 @@ class B3TerkirimScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
+                      // Tanggal jemput berasal dari data form, bukan dari
+                      // server.
                       data.tanggalJemput,
                       style: const TextStyle(
                         fontSize: 13.5,
@@ -69,11 +85,14 @@ class B3TerkirimScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 28),
+                    // Kartu ringkasan: nomor pendaftaran, badge status, jenis
+                    // dan perkiraan berat.
                     _summaryCard(),
                   ],
                 ),
               ),
             ),
+            // Dua tombol di bawah: Lihat Status dan Kembali ke Beranda.
             _actions(context),
           ],
         ),
@@ -81,6 +100,8 @@ class B3TerkirimScreen extends StatelessWidget {
     );
   }
 
+  // Dua lingkaran bertumpuk (luar transparan, dalam hijau) dengan ikon centang
+  // putih.
   Widget _checkIcon() {
     return Container(
       width: 124,
@@ -99,6 +120,7 @@ class B3TerkirimScreen extends StatelessWidget {
     );
   }
 
+  // Kartu ringkasan hasil pendaftaran.
   Widget _summaryCard() {
     return Container(
       width: double.infinity,
@@ -132,6 +154,7 @@ class B3TerkirimScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
+                      // Menampilkan nomor pendaftaran (contoh: #B3-00043).
                       noPendaftaran,
                       style: const TextStyle(
                         fontSize: 16,
@@ -143,12 +166,16 @@ class B3TerkirimScreen extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
                   color: _badgeBg,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: Text(
+                  // Teks badge status; defaultnya 'Terdaftar'.
                   status,
                   style: const TextStyle(
                     fontSize: 11,
@@ -169,6 +196,8 @@ class B3TerkirimScreen extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
+                  // Ringkasan jenis B3 dan perkiraan berat dari data form (string
+                  // interpolation).
                   '${data.jenisText} · Est. ${data.beratText}',
                   style: const TextStyle(fontSize: 12.5, color: _greenDark),
                 ),
@@ -180,6 +209,7 @@ class B3TerkirimScreen extends StatelessWidget {
     );
   }
 
+  // Dua tombol aksi di bagian bawah layar.
   Widget _actions(BuildContext context) {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 14),
@@ -191,7 +221,14 @@ class B3TerkirimScreen extends StatelessWidget {
             height: 52,
             child: ElevatedButton(
               onPressed: () {
-                // TODO: arahkan ke Riwayat B3 (W7) nanti.
+                // pushAndRemoveUntil: buka Riwayat lalu hapus layar di bawahnya
+                // sampai layar pertama, jadi tombol Back tidak kembali ke
+                // Form/Konfirmasi.
+                Navigator.pushAndRemoveUntil(
+                  context,
+                  MaterialPageRoute(builder: (_) => const B3RiwayatScreen()),
+                  (route) => route.isFirst,
+                );
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: _green,
@@ -213,6 +250,7 @@ class B3TerkirimScreen extends StatelessWidget {
             height: 52,
             child: OutlinedButton(
               // Sementara: tutup semua halaman B3, balik ke halaman pertama.
+              // popUntil: tutup semua layar sampai layar pertama (Beranda).
               onPressed: () => Navigator.popUntil(context, (r) => r.isFirst),
               style: OutlinedButton.styleFrom(
                 foregroundColor: _greenDark,
