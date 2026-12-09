@@ -17,6 +17,7 @@ import 'notification_list_screen_admin.dart';
 
 import 'package:provider/provider.dart';
 import '../../providers/statistik_provider.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class HomeAdminScreen extends StatefulWidget {
   const HomeAdminScreen({super.key});
@@ -39,6 +40,20 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   Map<String, dynamic> _b3Summary = {};
   bool _isLoadingB3 = true;
 
+  // Hanya petugas bank sampah desa (level: bank_sampah_{id_desa}) yang boleh
+  // memakai fitur setoran (Scan QR, konfirmasi, statistik & riwayat setor).
+  // Petugas DLH (level: petugas_dlh) hanya memakai Penjemputan & B3.
+  bool get _isBankSampah =>
+      (_adminData?['level'] ?? '').toString().startsWith('bank_sampah_');
+
+  // Urutan menu navigasi bawah. Menu 'scan' hanya untuk petugas bank sampah.
+  List<String> get _navKeys => [
+    'home',
+    if (_isBankSampah) 'scan',
+    'penjemputan',
+    'riwayat',
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -47,9 +62,8 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
     _fetchStatistik();
     _fetchB3Summary();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<StatistikProvider>().fetchStatistik();
-    });
+    // Statistik setoran diambil setelah data petugas dimuat (lihat _loadAdminData),
+    // karena hanya petugas bank sampah yang boleh mengaksesnya.
   }
 
   // HANDLE REFRESH (PULL TO REFRESH)
@@ -59,7 +73,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
       _fetchStatistik(),
       _fetchB3Summary(),
       _fetchNotificationCount(),
-      context.read<StatistikProvider>().fetchStatistik(),
+      if (_isBankSampah) context.read<StatistikProvider>().fetchStatistik(),
     ]);
   }
 
@@ -70,6 +84,12 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
       setState(() => _adminData = jsonDecode(userData));
       _fetchNotificationCount();
       _fetchB3Summary();
+      if (_isBankSampah) {
+        _fetchStatistik();
+        context.read<StatistikProvider>().fetchStatistik();
+      } else if (mounted) {
+        setState(() => _isLoadingStats = false);
+      }
     }
   }
 
@@ -129,7 +149,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   }
 
   Future<void> _fetchStatistik() async {
-    if (_adminData == null) return;
+    if (_adminData == null || !_isBankSampah) return;
 
     setState(() => _isLoadingStats = true);
     try {
@@ -216,7 +236,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                 style: TextStyle(
                   fontSize: 20,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
+                  color: AppColors.textPrimary,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -237,9 +257,9 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(ctx, false),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF4CAF50),
+                        foregroundColor: AppColors.primary,
                         side: const BorderSide(
-                          color: Color(0xFF4CAF50),
+                          color: AppColors.primary,
                           width: 1.5,
                         ),
                         padding: const EdgeInsets.symmetric(vertical: 14),
@@ -300,23 +320,44 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   }
 
   void _onNavTap(int index) {
+    final keys = _navKeys;
+    if (index < 0 || index >= keys.length) return;
+    final key = keys[index];
+
+    // Pengaman tambahan: Scan hanya untuk petugas bank sampah.
+    if (key == 'scan' && !_isBankSampah) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Fitur setoran hanya untuk petugas bank sampah.'),
+        ),
+      );
+      return;
+    }
+
     setState(() {
       _selectedIndex = index;
     });
-    if (index == 1) {
+
+    if (key == 'scan') {
       Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => const QrBarcodeScreen()),
       );
-    } else if (index == 2) {
+    } else if (key == 'penjemputan') {
       Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => const PenjemputanScreen()),
       );
-    } else if (index == 3) {
+    } else if (key == 'riwayat') {
+      // Petugas bank sampah: Riwayat Setor (pilihan lain lewat bubble).
+      // Petugas DLH: langsung Riwayat Penjemputan.
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const RiwayatSetorAdminScreen()),
+        MaterialPageRoute(
+          builder: (_) => _isBankSampah
+              ? const RiwayatSetorAdminScreen()
+              : const RiwayatPenjemputanAdminScreen(),
+        ),
       );
     }
   }
@@ -355,7 +396,9 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                 child: FadeTransition(opacity: animation, child: child),
               );
             },
-            child: _selectedIndex == 3
+            child: (_isBankSampah &&
+                    _selectedIndex < _navKeys.length &&
+                    _navKeys[_selectedIndex] == 'riwayat')
                 ? Container(
                     key: const ValueKey<String>('riwayat_bubbles'),
                     padding: const EdgeInsets.symmetric(
@@ -426,15 +469,15 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
         decoration: BoxDecoration(
           gradient: isActive
               ? const LinearGradient(
-                  colors: [Color(0xFF4CAF50), Color(0xFF81C784)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 )
               : null,
-          color: isActive ? null : const Color(0xFFE8F5E9),
+          color: isActive ? null : AppColors.cardBg,
           borderRadius: BorderRadius.circular(20),
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: const Color(0xFF4CAF50).withOpacity(0.3),
+                    color: AppColors.primary.withOpacity(0.3),
                     blurRadius: 6,
                     offset: const Offset(0, 3),
                   ),
@@ -447,14 +490,14 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
             Icon(
               icon,
               size: 18,
-              color: isActive ? Colors.white : const Color(0xFF4CAF50),
+              color: isActive ? Colors.white : AppColors.primary,
             ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 label,
                 style: TextStyle(
-                  color: isActive ? Colors.white : const Color(0xFF4CAF50),
+                  color: isActive ? Colors.white : AppColors.primary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -468,20 +511,30 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   }
 
   Widget _buildNavItems() {
-    final items = [
-      {'icon': Icons.home_outlined, 'active': Icons.home, 'label': 'Beranda'},
-      {'icon': Icons.qr_code_scanner, 'active': Icons.qr_code, 'label': 'Scan'},
-      {
+    final semuaItem = <String, Map<String, dynamic>>{
+      'home': {
+        'icon': Icons.home_outlined,
+        'active': Icons.home,
+        'label': 'Beranda',
+      },
+      'scan': {
+        'icon': Icons.qr_code_scanner,
+        'active': Icons.qr_code,
+        'label': 'Scan',
+      },
+      'penjemputan': {
         'icon': Icons.local_shipping,
         'active': Icons.local_shipping,
         'label': 'Penjemputan',
       },
-      {
+      'riwayat': {
         'icon': Icons.history_outlined,
         'active': Icons.history,
         'label': 'Riwayat',
       },
-    ];
+    };
+    // Menu Scan otomatis hilang untuk petugas non-bank sampah (lihat _navKeys).
+    final items = _navKeys.map((k) => semuaItem[k]!).toList();
 
     return Container(
       height: 65,
@@ -496,7 +549,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: isActive
                   ? BoxDecoration(
-                      color: const Color(0xFF4CAF50),
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.circular(20),
                     )
                   : null,
@@ -535,7 +588,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF4CAF50), Color(0xFF81C784)],
+          colors: [AppColors.gradientStart, AppColors.gradientEnd],
         ),
       ),
       child: SafeArea(
@@ -546,7 +599,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
               child: RefreshIndicator(
                 onRefresh: _handleRefresh,
                 color: Colors.white,
-                backgroundColor: const Color(0xFF2E7D32),
+                backgroundColor: AppColors.primary,
                 child: _buildBody(),
               ),
             ),
@@ -571,7 +624,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                 ? NetworkImage(foto)
                 : null,
             child: (foto == null || foto.toString().isEmpty)
-                ? const Icon(Icons.person, size: 40, color: Color(0xFF1B5E20))
+                ? const Icon(Icons.person, size: 40, color: AppColors.primaryDark)
                 : null,
           ),
           const SizedBox(width: 12),
@@ -692,8 +745,10 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildStatistikSection(),
-            const SizedBox(height: 16),
+            if (_isBankSampah) ...[
+              _buildStatistikSection(),
+              const SizedBox(height: 16),
+            ],
             _buildB3AdminBanner(), // Banner B3 Terhubung ke Database
             const SizedBox(height: 24),
             _buildSectionTitle(
@@ -746,7 +801,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
               borderRadius: BorderRadius.circular(16),
             ),
             child: const Center(
-              child: CircularProgressIndicator(color: Color(0xFF2196F3)),
+              child: CircularProgressIndicator(color: AppColors.teal),
             ),
           );
         }
@@ -758,15 +813,15 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Color(0xFFE8F5E9),
-                Color(0xFFC8E6C9),
+                AppColors.cardBg,
+                AppColors.inactive,
                 Color(0xFFA5D6A7),
               ],
             ),
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF4CAF50).withOpacity(0.15),
+                color: AppColors.primary.withOpacity(0.15),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -781,7 +836,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                     padding: const EdgeInsets.all(6),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                        colors: [AppColors.gradientStart, AppColors.gradientEnd],
                       ),
                       borderRadius: BorderRadius.circular(10),
                     ),
@@ -797,7 +852,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1B5E20),
+                      color: AppColors.primaryDark,
                     ),
                   ),
                 ],
@@ -822,7 +877,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                       '${stats['hari_ini'] ?? 0}',
                       'Transaksi',
                       Icons.receipt_long_rounded,
-                      const Color(0xFF2196F3),
+                      AppColors.teal,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -831,7 +886,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                       '${stats['selesai'] ?? 0}',
                       'Selesai',
                       Icons.check_circle_outline_rounded,
-                      const Color(0xFF4CAF50),
+                      AppColors.primary,
                     ),
                   ),
                 ],
@@ -876,7 +931,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                         'Total Nominal',
                         _formatRupiah(stats['total_nominal_hari_ini'] ?? 0),
                         Icons.attach_money_rounded,
-                        const Color(0xFF2E7D32),
+                        AppColors.primary,
                       ),
                     ),
                     Container(
@@ -925,7 +980,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2E7D32),
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(Icons.eco, color: Colors.white, size: 24),
@@ -938,7 +993,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                     const Text(
                       'Penjemputan B3 Hari Ini',
                       style: TextStyle(
-                        color: Color(0xFF1B5E20),
+                        color: AppColors.primaryDark,
                         fontWeight: FontWeight.bold,
                         fontSize: 14,
                       ),
@@ -960,7 +1015,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text('Sudah dijemput', style: TextStyle(fontSize: 11, color: Colors.grey)),
-              Text('$dijemput / $totalWarga warga', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Color(0xFF1B5E20))),
+              Text('$dijemput / $totalWarga warga', style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
             ],
           ),
           const SizedBox(height: 8),
@@ -968,8 +1023,8 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
             borderRadius: BorderRadius.circular(4),
             child: LinearProgressIndicator(
               value: progress,
-              backgroundColor: const Color(0xFFE8F5E9),
-              valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF2E7D32)),
+              backgroundColor: AppColors.cardBg,
+              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
               minHeight: 6,
             ),
           ),
@@ -988,7 +1043,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
                 ).then((_) => _fetchB3Summary());
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF2E7D32),
+                backgroundColor: AppColors.primary,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(10),
                 ),
@@ -1103,14 +1158,14 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
         style: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF1B5E20),
+          color: AppColors.primaryDark,
         ),
       ),
       TextButton(
         onPressed: onViewAll,
         child: const Text(
           'Lihat Semua',
-          style: TextStyle(color: Color(0xFF4CAF50)),
+          style: TextStyle(color: AppColors.primary),
         ),
       ),
     ],
@@ -1202,7 +1257,7 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: Colors.grey.shade200),
         ),
-        child: Icon(icon, size: 32, color: const Color(0xFF4CAF50)),
+        child: Icon(icon, size: 32, color: AppColors.primary),
       ),
       const SizedBox(height: 4),
       Text(

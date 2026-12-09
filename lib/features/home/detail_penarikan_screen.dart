@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:intl/intl.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class DetailPenarikanScreen extends StatefulWidget {
   final Map<String, dynamic>? penarikanData;
@@ -124,13 +125,13 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
   Widget build(BuildContext context) {
     if (_isLoading) {
       return Scaffold(
-        backgroundColor: const Color(0xFFF5F7FA),
+        backgroundColor: AppColors.pageBg,
         body: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+              colors: [AppColors.gradientStart, AppColors.gradientEnd],
             ),
           ),
           child: const SafeArea(
@@ -194,7 +195,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
 
     switch (status.toLowerCase()) {
       case 'berhasil':
-        statusColor = const Color(0xFF2E7D32);
+        statusColor = AppColors.primary;
         statusIcon = Icons.check_circle_rounded;
         statusText = 'BERHASIL';
         break;
@@ -217,7 +218,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
     }
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       body: Column(
         children: [
           // ============ APPBAR ============
@@ -226,7 +227,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                colors: [AppColors.gradientStart, AppColors.gradientEnd],
               ),
             ),
             child: SafeArea(
@@ -310,7 +311,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
 
   Widget _buildEmptyState() {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       body: Column(
         children: [
           Container(
@@ -318,7 +319,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                colors: [AppColors.gradientStart, AppColors.gradientEnd],
               ),
             ),
             child: SafeArea(
@@ -373,13 +374,13 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
                   Container(
                     padding: const EdgeInsets.all(24),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF4CAF50).withOpacity(0.1),
+                      color: AppColors.primary.withOpacity(0.1),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.receipt_long_rounded,
                       size: 60,
-                      color: Color(0xFF4CAF50),
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -388,7 +389,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1B5E20),
+                      color: AppColors.primaryDark,
                     ),
                   ),
                 ],
@@ -496,7 +497,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
                     width: 16,
                     height: 16,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFF5F7FA),
+                      color: AppColors.pageBg,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -508,7 +509,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
                     width: 16,
                     height: 16,
                     decoration: const BoxDecoration(
-                      color: Color(0xFFF5F7FA),
+                      color: AppColors.pageBg,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -577,11 +578,11 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [const Color(0xFFE8F5E9), const Color(0xFFC8E6C9)],
+                colors: [AppColors.cardBg, AppColors.inactive],
               ),
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: const Color(0xFF4CAF50).withOpacity(0.3),
+                color: AppColors.primary.withOpacity(0.3),
               ),
             ),
             child: Column(
@@ -590,7 +591,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
                   'TOTAL PENARIKAN',
                   style: TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF1B5E20),
+                    color: AppColors.primaryDark,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 1,
                   ),
@@ -601,7 +602,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
                   style: const TextStyle(
                     fontSize: 26,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2E7D32),
+                    color: AppColors.primary,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -691,7 +692,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
                     Icon(
                       Icons.eco_rounded,
                       size: 14,
-                      color: const Color(0xFF4CAF50),
+                      color: AppColors.primary,
                     ),
                     const SizedBox(width: 6),
                     const Text(
@@ -699,7 +700,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
                       style: TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1B5E20),
+                        color: AppColors.primaryDark,
                       ),
                     ),
                   ],
@@ -759,7 +760,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFF1B5E20),
+                color: AppColors.primaryDark,
                 fontFamily: isMonospace ? 'monospace' : null,
               ),
             ),

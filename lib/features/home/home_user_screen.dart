@@ -19,10 +19,10 @@ import 'riwayat_penarikan_screen.dart';
 import 'info_tps_screen.dart';
 import 'package:intl/intl.dart';
 import '../notification/notification_list_screen.dart';
-import 'package:resik/features/home/home_user_screen.dart';
 
 // ✅ TAMBAHKAN IMPORT INI:
 import '../shared/jenis_sampah_list_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class HomeUserScreen extends StatefulWidget {
   final double? initialSaldo;
@@ -107,9 +107,20 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
     if (_userData == null) return;
 
     try {
-      final userId = (_userData!['id_masyarakat'] ?? _userData!['id_pns'])
-          .toString();
-      final userType = _userData!['tipe'];
+      final userIdValue = _userData!['id_masyarakat'] ?? _userData!['id_pns'];
+      final prefs = await SharedPreferences.getInstance();
+      final userTypeValue = _userData!['tipe'] ?? prefs.getString('user_type');
+
+      if (userIdValue == null ||
+          userIdValue.toString().isEmpty ||
+          userTypeValue == null ||
+          userTypeValue.toString().isEmpty) {
+        debugPrint('❌ ID atau tipe pengguna tidak tersedia untuk saldo');
+        return;
+      }
+
+      final userId = userIdValue.toString();
+      final userType = userTypeValue.toString();
 
       final uri = Uri.parse(
         ApiConfig.baseUrl + '/notifications/unread-count',
@@ -242,6 +253,18 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
           debugPrint("🚨 JSON Decode Error: $jsonError");
           debugPrint("📄 Response yang gagal di-parse: ${response.body}");
         }
+      } else {
+        debugPrint(
+          "❌ Gagal memuat saldo: HTTP ${response.statusCode} ${response.body}",
+        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Gagal memuat saldo (HTTP ${response.statusCode})'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
       }
     } catch (e) {
       debugPrint("🚨 Exception: $e");
@@ -286,90 +309,175 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
     }
   }
 
-  // ✅ Navigasi Bawah: Ubah state + tampilkan bubble yang sesuai
+  // ✅ Navigasi Bawah. Nomor tab: 0 Beranda, 1 Laporan, 2 Bank Sampah, 3 Info TPS, 4 B3
   void _onNavTap(int index) {
+    if (index == 3 || index == 4) {
+      setState(() {
+        _selectedIndex = 0;
+        _activeBubbleSet = null;
+        _activeLaporanBubble = null;
+        _activeBankBubble = null;
+      });
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              index == 3 ? const InfoTpsScreen() : const B3InfoScreen(),
+        ),
+      ).then((_) {
+        if (!mounted) return;
+        _fetchPeriodeB3(); // banner B3 bisa berubah setelah warga mendaftar
+      });
+      return;
+    }
+
     setState(() {
       _selectedIndex = index;
 
       if (index == 1) {
-        // Tab Laporan
         _activeBubbleSet = 'laporan';
-        _activeBankBubble = null; // Reset bubble bank
+        _activeBankBubble = null;
       } else if (index == 2) {
-        // Tab Bank Sampah
         _activeBubbleSet = 'bank';
-        _activeLaporanBubble = null; // Reset bubble laporan
+        _activeLaporanBubble = null;
       } else {
-        // Tab lain: hide semua bubble
         _activeBubbleSet = null;
         _activeLaporanBubble = null;
         _activeBankBubble = null;
       }
     });
-
-    // ✅ TAMBAHKAN INI: Navigasi ke Info TPS
-    if (index == 3) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(builder: (_) => const InfoTpsScreen()),
-      );
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: _buildHomeContent(), // ✅ Konten tetap beranda
-      bottomNavigationBar: _buildBottomNavWithBubbles(),
+      body: Stack(
+        children: [
+          _buildHomeContent(),
+          // Gelembung melayang di atas navbar (di atas tombol Beranda yang menonjol)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 40,
+            child: _buildBubbleOverlay(),
+          ),
+        ],
+      ),
+      floatingActionButton: _buildHomeButton(),
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      bottomNavigationBar: _buildBottomBar(),
     );
   }
 
   // ==================== BUBBLE TABS & BOTTOM NAV ====================
-  Widget _buildBottomNavWithBubbles() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.08),
-            blurRadius: 15,
-            offset: const Offset(0, -5),
+  Widget _buildBubbleOverlay() {
+    return AnimatedSwitcher(
+      duration: const Duration(milliseconds: 300),
+      transitionBuilder: (child, animation) => SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.5),
+          end: Offset.zero,
+        ).animate(animation),
+        child: FadeTransition(opacity: animation, child: child),
+      ),
+      child: _activeBubbleSet == null
+          ? const SizedBox.shrink()
+          : Container(
+              key: ValueKey<String>(_activeBubbleSet!),
+              margin: const EdgeInsets.symmetric(horizontal: 16),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.12),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: _activeBubbleSet == 'laporan'
+                  ? _buildLaporanBubbles()
+                  : _buildBankSampahBubbles(),
+            ),
+    );
+  }
+
+  // Tombol Beranda bulat di tengah (separuh menonjol keluar bar)
+  Widget _buildHomeButton() {
+    final aktif = _selectedIndex == 0;
+    return SizedBox(
+      width: 64,
+      height: 64,
+      child: FloatingActionButton(
+        heroTag: 'fab_beranda',
+        elevation: aktif ? 6 : 3,
+        backgroundColor: AppColors.primary,
+        shape: const CircleBorder(),
+        onPressed: () => _onNavTap(0),
+        child: Icon(
+          aktif ? Icons.home : Icons.home_outlined,
+          color: Colors.white,
+          size: 30,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomBar() {
+    return BottomAppBar(
+      color: Colors.white,
+      elevation: 10,
+      height: 64,
+      padding: EdgeInsets.zero,
+      shape: const CircularNotchedRectangle(),
+      notchMargin: 8,
+      child: Row(
+        children: [
+          _navItem(1, Icons.assignment_outlined, Icons.assignment, 'Laporan'),
+          _navItem(2, Icons.store_outlined, Icons.store, 'Bank Sampah'),
+          const SizedBox(width: 72), // ruang untuk tombol Beranda
+          _navItem(
+            3,
+            Icons.location_on_outlined,
+            Icons.location_on,
+            'Info TPS',
+          ),
+          _navItem(
+            4,
+            Icons.warning_amber_outlined,
+            Icons.warning_amber_rounded,
+            'B3',
           ),
         ],
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // ✅ Animated Switcher untuk transisi bubble yang smooth
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            transitionBuilder: (Widget child, Animation<double> animation) {
-              return SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, 0.5),
-                  end: Offset.zero,
-                ).animate(animation),
-                child: FadeTransition(opacity: animation, child: child),
-              );
-            },
-            child: _activeBubbleSet != null
-                ? Container(
-                    key: ValueKey<String>(
-                      _activeBubbleSet!,
-                    ), // ✅ Key penting untuk animasi
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 10,
-                    ),
-                    child: _activeBubbleSet == 'laporan'
-                        ? _buildLaporanBubbles()
-                        : _buildBankSampahBubbles(),
-                  )
-                : const SizedBox.shrink(),
-          ),
-          // ✅ Navigasi Utama
-          _buildNavItems(),
-        ],
+    );
+  }
+
+  Widget _navItem(int id, IconData ikon, IconData ikonAktif, String label) {
+    final aktif = _selectedIndex == id;
+    final warna = aktif ? AppColors.primary : Colors.grey;
+    return Expanded(
+      child: InkWell(
+        onTap: () => _onNavTap(id),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(aktif ? ikonAktif : ikon, size: 24, color: warna),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 10,
+                color: warna,
+                fontWeight: aktif ? FontWeight.bold : FontWeight.normal,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -406,22 +514,10 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
   }
 
   // ✅ Bubble Tabs untuk Bank Sampah
+  //  Bubble Tabs untuk Bank Sampah (B3 sudah menjadi tab sendiri)
   Widget _buildBankSampahBubbles() {
     return Row(
       children: [
-        Expanded(
-          child: _buildBubble(
-            'B3',
-            Icons.warning_amber_rounded,
-            _activeBankBubble == 'b3',
-            () {
-              setState(() => _activeBankBubble = 'b3');
-              debugPrint('B3 ditekan');
-              _navigateToPage('b3');
-            },
-          ),
-        ),
-        const SizedBox(width: 8),
         Expanded(
           child: _buildBubble(
             'Setor',
@@ -433,7 +529,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
             },
           ),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 10),
         Expanded(
           child: _buildBubble(
             'Penarikan',
@@ -464,15 +560,15 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
         decoration: BoxDecoration(
           gradient: isActive
               ? const LinearGradient(
-                  colors: [Color(0xFF4CAF50), Color(0xFF81C784)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 )
               : null,
-          color: isActive ? null : const Color(0xFFE8F5E9),
+          color: isActive ? null : AppColors.cardBg,
           borderRadius: BorderRadius.circular(20),
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: const Color(0xFF4CAF50).withOpacity(0.3),
+                    color: AppColors.primary.withOpacity(0.3),
                     blurRadius: 6,
                     offset: const Offset(0, 3),
                   ),
@@ -485,14 +581,14 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
             Icon(
               icon,
               size: 18,
-              color: isActive ? Colors.white : const Color(0xFF4CAF50),
+              color: isActive ? Colors.white : AppColors.primary,
             ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 label,
                 style: TextStyle(
-                  color: isActive ? Colors.white : const Color(0xFF4CAF50),
+                  color: isActive ? Colors.white : AppColors.primary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -505,73 +601,6 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
     );
   }
 
-  // ✅ Navigasi Bawah (Items)
-  Widget _buildNavItems() {
-    final items = [
-      {'icon': Icons.home_outlined, 'active': Icons.home, 'label': 'Home'},
-      {
-        'icon': Icons.assignment_outlined,
-        'active': Icons.assignment,
-        'label': 'Laporan',
-      },
-      {
-        'icon': Icons.store_outlined,
-        'active': Icons.store,
-        'label': 'Bank Sampah',
-      },
-      {
-        'icon': Icons.location_on_outlined,
-        'active': Icons.location_on,
-        'label': 'Info TPS',
-      },
-    ];
-
-    return Container(
-      height: 65,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(items.length, (index) {
-          final isActive = _selectedIndex == index;
-          final item = items[index];
-          return GestureDetector(
-            onTap: () => _onNavTap(index),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: isActive
-                  ? BoxDecoration(
-                      color: const Color(0xFF4CAF50),
-                      borderRadius: BorderRadius.circular(20),
-                    )
-                  : null,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    isActive
-                        ? item['active'] as IconData
-                        : item['icon'] as IconData,
-                    color: isActive ? Colors.white : Colors.grey,
-                    size: 22,
-                  ),
-                  if (isActive) const SizedBox(width: 6),
-                  if (isActive)
-                    Text(
-                      item['label'] as String,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-
   // ==================== KONTEN BERANDA (TIDAK DIUBAH) ====================
   Widget _buildHomeContent() {
     return Container(
@@ -579,7 +608,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFF4CAF50), Color(0xFF81C784)],
+          colors: [AppColors.gradientStart, AppColors.gradientEnd],
         ),
       ),
       child: SafeArea(
@@ -621,7 +650,11 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                   ? NetworkImage(_userData!['foto'])
                   : null,
               child: _userData?['foto'] == null
-                  ? const Icon(Icons.person, size: 40, color: Color(0xFF1B5E20))
+                  ? const Icon(
+                      Icons.person,
+                      size: 40,
+                      color: AppColors.primaryDark,
+                    )
                   : null,
             ),
           ),
@@ -724,7 +757,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
     );
   }
 
-// ✅ WIDGET KHUSUS BANNER B3
+  // ✅ WIDGET KHUSUS BANNER B3
   // Tampil hanya kalau admin sudah membuat periode untuk desa warga dan
   // statusnya 'Dibuka'. Saat belum dibuka atau sudah ditutup, banner hilang.
   Widget _buildB3Banner() {
@@ -737,10 +770,10 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F8E9), // Warna hijau sangat muda (background)
+        color: AppColors.pageBg, // Warna hijau sangat muda (background)
         borderRadius: BorderRadius.circular(12),
         // Menggunakan border solid sebagai alternatif karena package dotted_border belum ada
-        border: Border.all(color: const Color(0xFF81C784), width: 1.5),
+        border: Border.all(color: AppColors.primaryLight, width: 1.5),
       ),
       child: Row(
         children: [
@@ -750,7 +783,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
               color: Colors.white,
               shape: BoxShape.circle,
             ),
-            child: const Icon(Icons.eco, color: Color(0xFF4CAF50), size: 24),
+            child: const Icon(Icons.eco, color: AppColors.primary, size: 24),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -760,17 +793,14 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                 const Text(
                   'Pendaftaran B3 dibuka',
                   style: TextStyle(
-                    color: Color(0xFF1B5E20),
+                    color: AppColors.primaryDark,
                     fontWeight: FontWeight.bold,
                     fontSize: 14,
                   ),
                 ),
                 Text(
                   'Daftar sebelum $sampai',
-                  style: const TextStyle(
-                    color: Colors.grey,
-                    fontSize: 11,
-                  ),
+                  style: const TextStyle(color: Colors.grey, fontSize: 11),
                 ),
               ],
             ),
@@ -778,7 +808,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
           ElevatedButton(
             onPressed: () => _navigateToPage('b3'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF4CAF50),
+              backgroundColor: AppColors.primary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -787,7 +817,11 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
             ),
             child: const Text(
               'Daftar',
-              style: TextStyle(fontSize: 12, color: Colors.white, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 12,
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -805,7 +839,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
       ),
       child: RefreshIndicator(
         onRefresh: _handleRefresh,
-        color: const Color(0xFF4CAF50),
+        color: AppColors.primary,
         child: SingleChildScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           child: Column(
@@ -835,7 +869,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF4CAF50),
+                  color: AppColors.primary,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Material(
@@ -871,7 +905,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                   ),
                 ),
               ),
-// ✅ TAMBAHKAN BANNER B3 DI SINI
+              // ✅ TAMBAHKAN BANNER B3 DI SINI
               _buildB3Banner(),
               if (_periodeB3?.status == 'Dibuka') const SizedBox(height: 24),
 
@@ -933,7 +967,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: const Color(0xFF4CAF50), size: 28),
+          Icon(icon, color: AppColors.primary, size: 28),
           const SizedBox(height: 8),
           Text(
             title,
@@ -955,7 +989,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1B5E20),
+                    color: AppColors.primaryDark,
                     fontFamily: 'Montserrat',
                   ),
                 ),
@@ -973,14 +1007,14 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
         style: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF1B5E20),
+          color: AppColors.primaryDark,
         ),
       ),
       TextButton(
         onPressed: onViewAll, // ✅ Gunakan callback dari parameter
         child: const Text(
           'Lihat Semua',
-          style: TextStyle(color: Color(0xFF4CAF50)),
+          style: TextStyle(color: AppColors.primary),
         ),
       ),
     ],
@@ -1101,7 +1135,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF1B5E20),
+                              color: AppColors.primaryDark,
                               height: 1.3,
                             ),
                             maxLines: 2,
@@ -1118,7 +1152,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                                   const Icon(
                                     Icons.calendar_today_rounded,
                                     size: 10,
-                                    color: Color(0xFF4CAF50),
+                                    color: AppColors.primary,
                                   ),
                                   const SizedBox(width: 4),
                                   Text(
@@ -1126,7 +1160,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                                     style: const TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w600,
-                                      color: Color(0xFF1B5E20),
+                                      color: AppColors.primaryDark,
                                     ),
                                   ),
                                 ],
@@ -1140,8 +1174,8 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
                                     colors: [
-                                      Color(0xFF2E7D32),
-                                      Color(0xFF4CAF50),
+                                      AppColors.primary,
+                                      AppColors.primary,
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(6),
@@ -1223,7 +1257,7 @@ class _HomeUserScreenState extends State<HomeUserScreen> {
     }
   }
 
-Widget _buildJenisSampahGrid() => GridView.count(
+  Widget _buildJenisSampahGrid() => GridView.count(
     shrinkWrap: true,
     physics: const NeverScrollableScrollPhysics(),
     crossAxisCount: 4,
@@ -1251,7 +1285,7 @@ Widget _buildJenisSampahGrid() => GridView.count(
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: Colors.grey.shade200),
         ),
-        child: Icon(icon, size: 32, color: const Color(0xFF4CAF50)),
+        child: Icon(icon, size: 32, color: AppColors.primary),
       ),
       const SizedBox(height: 4),
       Text(

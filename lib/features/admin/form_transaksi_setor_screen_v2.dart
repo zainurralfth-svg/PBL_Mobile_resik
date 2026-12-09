@@ -8,6 +8,7 @@ import 'package:dio/dio.dart';
 import '../../utils/request_manager.dart';
 import 'package:provider/provider.dart';
 import '../../providers/statistik_provider.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class FormTransaksiSetorScreenV2 extends StatefulWidget {
   final Map<String, dynamic> userData;
@@ -181,7 +182,7 @@ class _FormTransaksiSetorScreenV2State
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Berhasil!'),
-              backgroundColor: Color(0xFF4CAF50),
+              backgroundColor: AppColors.primary,
             ),
           );
 
@@ -284,7 +285,7 @@ class _FormTransaksiSetorScreenV2State
         '-';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -292,12 +293,12 @@ class _FormTransaksiSetorScreenV2State
           icon: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F8E9),
+              color: AppColors.pageBg,
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.arrow_back_ios_new,
-              color: Color(0xFF2E7D32),
+              color: AppColors.primary,
               size: 16,
             ),
           ),
@@ -317,7 +318,7 @@ class _FormTransaksiSetorScreenV2State
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -333,7 +334,7 @@ class _FormTransaksiSetorScreenV2State
             const Text(
               'Form Transaksi Setor',
               style: TextStyle(
-                color: Color(0xFF1A1A1A),
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
                 letterSpacing: 0.3,
@@ -404,12 +405,12 @@ class _FormTransaksiSetorScreenV2State
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF2E7D32), Color(0xFF4CAF50), Color(0xFF66BB6A)],
+          colors: [AppColors.gradientStart, AppColors.primary, AppColors.gradientEnd],
         ),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF2E7D32).withOpacity(0.3),
+            color: AppColors.primary.withOpacity(0.3),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -578,7 +579,7 @@ class _FormTransaksiSetorScreenV2State
           height: 20,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+              colors: [AppColors.gradientStart, AppColors.gradientEnd],
             ),
             borderRadius: BorderRadius.circular(2),
           ),
@@ -592,7 +593,7 @@ class _FormTransaksiSetorScreenV2State
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF1A1A1A),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 2),
@@ -619,7 +620,7 @@ class _FormTransaksiSetorScreenV2State
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
             letterSpacing: 0.3,
           ),
         ),
@@ -643,7 +644,7 @@ class _FormTransaksiSetorScreenV2State
                   height: 20,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Color(0xFF4CAF50),
+                    color: AppColors.primary,
                   ),
                 ),
                 SizedBox(width: 12),
@@ -705,14 +706,14 @@ class _FormTransaksiSetorScreenV2State
               value: _selectedJenisSampah,
               isExpanded: true,
               style: const TextStyle(
-                color: Color(0xFF1A1A1A),
+                color: AppColors.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w500,
               ),
               dropdownColor: Colors.white,
               icon: const Icon(
                 Icons.keyboard_arrow_down_rounded,
-                color: Color(0xFF4CAF50),
+                color: AppColors.primary,
               ),
               decoration: const InputDecoration(
                 hintText: 'Pilih jenis sampah',
@@ -729,7 +730,7 @@ class _FormTransaksiSetorScreenV2State
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: BorderRadius.all(Radius.circular(12)),
-                  borderSide: BorderSide(color: Color(0xFF4CAF50), width: 2),
+                  borderSide: BorderSide(color: AppColors.primary, width: 2),
                 ),
                 contentPadding: EdgeInsets.symmetric(
                   horizontal: 16,
@@ -749,7 +750,7 @@ class _FormTransaksiSetorScreenV2State
                         child: Text(
                           jenis['jenis'] ?? '-',
                           style: const TextStyle(
-                            color: Color(0xFF1A1A1A),
+                            color: AppColors.textPrimary,
                             fontSize: 14,
                             fontWeight: FontWeight.w500,
                           ),
@@ -760,7 +761,7 @@ class _FormTransaksiSetorScreenV2State
                       Text(
                         '$hargaFormatted/$satuan',
                         style: const TextStyle(
-                          color: Color(0xFF4CAF50),
+                          color: AppColors.primary,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
                         ),
@@ -789,7 +790,7 @@ class _FormTransaksiSetorScreenV2State
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
             letterSpacing: 0.3,
           ),
         ),
@@ -816,7 +817,7 @@ class _FormTransaksiSetorScreenV2State
               hintStyle: TextStyle(color: Colors.grey),
               filled: true,
               fillColor: Colors.white,
-              prefixIcon: Icon(Icons.scale_rounded, color: Color(0xFF4CAF50)),
+              prefixIcon: Icon(Icons.scale_rounded, color: AppColors.primary),
               suffixText: 'kg',
               suffixStyle: TextStyle(
                 color: Colors.grey,
@@ -855,10 +856,10 @@ class _FormTransaksiSetorScreenV2State
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFF4CAF50).withOpacity(0.2)),
+        border: Border.all(color: AppColors.primary.withOpacity(0.2)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF4CAF50).withOpacity(0.08),
+            color: AppColors.primary.withOpacity(0.08),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -872,12 +873,12 @@ class _FormTransaksiSetorScreenV2State
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE8F5E9),
+                  color: AppColors.cardBg,
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Icon(
                   Icons.calculate_rounded,
-                  color: Color(0xFF2E7D32),
+                  color: AppColors.primary,
                   size: 18,
                 ),
               ),
@@ -887,7 +888,7 @@ class _FormTransaksiSetorScreenV2State
                 style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF1B5E20),
+                  color: AppColors.primaryDark,
                 ),
               ),
             ],
@@ -917,7 +918,7 @@ class _FormTransaksiSetorScreenV2State
           label,
           style: TextStyle(
             fontSize: isTotal ? 14 : 12,
-            color: isTotal ? const Color(0xFF1B5E20) : Colors.grey[600],
+            color: isTotal ? AppColors.primaryDark : Colors.grey[600],
             fontWeight: isTotal ? FontWeight.w700 : FontWeight.w500,
           ),
         ),
@@ -925,7 +926,7 @@ class _FormTransaksiSetorScreenV2State
           value,
           style: TextStyle(
             fontSize: isTotal ? 18 : 13,
-            color: isTotal ? const Color(0xFF2E7D32) : const Color(0xFF1B5E20),
+            color: isTotal ? AppColors.primary : AppColors.primaryDark,
             fontWeight: isTotal ? FontWeight.w800 : FontWeight.w600,
           ),
         ),
@@ -944,7 +945,7 @@ class _FormTransaksiSetorScreenV2State
             style: ElevatedButton.styleFrom(
               backgroundColor: _isProcessing
                   ? Colors.grey[400]
-                  : const Color(0xFF2E7D32),
+                  : AppColors.primary,
               foregroundColor: Colors.white,
               disabledBackgroundColor: Colors.grey[400],
               disabledForegroundColor: Colors.white,
@@ -952,7 +953,7 @@ class _FormTransaksiSetorScreenV2State
                 borderRadius: BorderRadius.circular(14),
               ),
               elevation: _isProcessing ? 0 : 4,
-              shadowColor: const Color(0xFF2E7D32).withOpacity(0.4),
+              shadowColor: AppColors.primary.withOpacity(0.4),
             ),
             child: _isProcessing
                 ? const Row(

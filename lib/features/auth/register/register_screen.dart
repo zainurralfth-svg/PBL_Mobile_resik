@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:intl/intl.dart';
 import '../../../config/api_config.dart';
 import 'package:flutter/services.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -145,7 +146,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: const BoxDecoration(
-                color: Color(0xFF22C55E),
+                color: AppColors.primary,
                 borderRadius: BorderRadius.only(
                   bottomLeft: Radius.circular(24),
                   bottomRight: Radius.circular(24),
@@ -383,12 +384,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
             height: 54,
             decoration: BoxDecoration(
               gradient: const LinearGradient(
-                colors: [Color(0xFF2E7D32), Color(0xFF22C55E)],
+                colors: [AppColors.gradientStart, AppColors.gradientEnd],
               ),
               borderRadius: BorderRadius.circular(14),
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF22C55E).withOpacity(0.3),
+                  color: AppColors.primary.withOpacity(0.3),
                   blurRadius: 12,
                   offset: const Offset(0, 6),
                 ),
@@ -475,7 +476,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF111827),
+                            color: AppColors.textPrimary,
                             fontFamily: 'Poppins',
                           ),
                         ),
@@ -495,12 +496,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     height: 54,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF2E7D32), Color(0xFF22C55E)],
+                        colors: [AppColors.gradientStart, AppColors.gradientEnd],
                       ),
                       borderRadius: BorderRadius.circular(14),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF22C55E).withOpacity(0.3),
+                          color: AppColors.primary.withOpacity(0.3),
                           blurRadius: 12,
                           offset: const Offset(0, 6),
                         ),
@@ -579,7 +580,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           style: TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF111827),
+                            color: AppColors.textPrimary,
                             fontFamily: 'Poppins',
                           ),
                         ),
@@ -596,12 +597,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     height: 54,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF2E7D32), Color(0xFF22C55E)],
+                        colors: [AppColors.gradientStart, AppColors.gradientEnd],
                       ),
                       borderRadius: BorderRadius.circular(14),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF22C55E).withOpacity(0.3),
+                          color: AppColors.primary.withOpacity(0.3),
                           blurRadius: 12,
                           offset: const Offset(0, 6),
                         ),
@@ -662,7 +663,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         children: [
           Row(
             children: [
-              Icon(icon, color: const Color(0xFF22C55E)),
+              Icon(icon, color: AppColors.primary),
               const SizedBox(width: 10),
               Text(
                 title,
@@ -703,14 +704,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
           style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w500,
-            color: Color(0xFF6B7280),
+            color: AppColors.textSecondary,
             fontFamily: 'Poppins',
           ),
         ),
         const SizedBox(height: 6),
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFF9FAFB),
+            color: AppColors.pageBg,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: const Color(0xFFE5E7EB)),
           ),
@@ -726,7 +727,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 color: Color(0xFF9CA3AF),
                 fontFamily: 'Poppins',
               ),
-              prefixIcon: Icon(icon, color: const Color(0xFF22C55E)),
+              prefixIcon: Icon(icon, color: AppColors.primary),
               border: InputBorder.none,
               contentPadding: const EdgeInsets.all(14),
             ),
@@ -751,7 +752,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w500,
-            color: Color(0xFF6B7280),
+            color: AppColors.textSecondary,
             fontFamily: 'Poppins',
           ),
         ),
@@ -759,7 +760,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            color: const Color(0xFFF9FAFB),
+            color: AppColors.pageBg,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: const Color(0xFFE5E7EB)),
           ),
@@ -817,7 +818,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w500,
-            color: Color(0xFF6B7280),
+            color: AppColors.textSecondary,
             fontFamily: 'Poppins',
           ),
         ),
@@ -825,7 +826,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            color: const Color(0xFFF9FAFB),
+            color: AppColors.pageBg,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: const Color(0xFFE5E7EB)),
           ),
@@ -838,7 +839,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: Color(0xFF22C55E),
+                        color: AppColors.primary,
                       ),
                     ),
                   ),
@@ -928,14 +929,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
           style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w500,
-            color: Color(0xFF6B7280),
+            color: AppColors.textSecondary,
             fontFamily: 'Poppins',
           ),
         ),
         const SizedBox(height: 6),
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFF9FAFB),
+            color: AppColors.pageBg,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: const Color(0xFFE5E7EB)),
           ),
@@ -963,7 +964,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     item[itemLabel],
                     style: const TextStyle(
                       fontFamily: 'Poppins',
-                      color: Color(0xFF111827),
+                      color: AppColors.textPrimary,
                     ),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -1007,7 +1008,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w500,
-            color: Color(0xFF6B7280),
+            color: AppColors.textSecondary,
             fontFamily: 'Poppins',
           ),
         ),
@@ -1029,7 +1030,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 return Theme(
                   data: Theme.of(context).copyWith(
                     colorScheme: const ColorScheme.light(
-                      primary: Color(0xFF22C55E),
+                      primary: AppColors.primary,
                     ),
                   ),
                   child: child!,
@@ -1050,7 +1051,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFFF9FAFB),
+              color: AppColors.pageBg,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(color: const Color(0xFFE5E7EB)),
             ),
@@ -1059,7 +1060,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               children: [
                 Row(
                   children: [
-                    Icon(icon, color: const Color(0xFF22C55E)),
+                    Icon(icon, color: AppColors.primary),
                     const SizedBox(width: 8),
                     Text(
                       controller.text.isEmpty
@@ -1067,7 +1068,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           : controller.text,
                       style: const TextStyle(
                         fontFamily: 'Poppins',
-                        color: Color(0xFF111827),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                   ],
@@ -1115,7 +1116,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         const SizedBox(height: 8),
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFF9FAFB),
+            color: AppColors.pageBg,
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: const Color(0xFFE5E7EB), width: 1.5),
           ),
@@ -1125,7 +1126,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             style: const TextStyle(
               fontFamily: 'Poppins',
               fontSize: 14,
-              color: Color(0xFF111827),
+              color: AppColors.textPrimary,
             ),
             decoration: InputDecoration(
               hintText: hint,
@@ -1138,7 +1139,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 margin: const EdgeInsets.only(right: 8),
                 child: const Icon(
                   Icons.lock_outline_rounded,
-                  color: Color(0xFF22C55E),
+                  color: AppColors.primary,
                   size: 20,
                 ),
               ),
@@ -1147,7 +1148,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   _obscureStates[keyName]!
                       ? Icons.visibility_off_outlined
                       : Icons.visibility_outlined,
-                  color: const Color(0xFF6B7280),
+                  color: AppColors.textSecondary,
                   size: 20,
                 ),
                 onPressed: () {
@@ -1177,10 +1178,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
       margin: const EdgeInsets.only(top: 16),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFE3F2FD), // ← Biru muda (BLUE)
+        color: AppColors.tealLight, // ← Biru muda (BLUE)
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: const Color(0xFF2196F3), // ← Border BIRU
+          color: AppColors.teal, // ← Border BIRU
           width: 1.5,
         ),
       ),
@@ -1193,7 +1194,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF1B5E20),
+              color: AppColors.primaryDark,
               fontFamily: 'Poppins',
             ),
           ),
@@ -1232,7 +1233,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               shape: BoxShape.circle,
               border: Border.all(
                 color: isMet
-                    ? const Color(0xFF4CAF50)
+                    ? AppColors.primary
                     : const Color(0xFFB0B0B0),
                 width: 2,
               ),
@@ -1243,7 +1244,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       width: 10,
                       height: 10,
                       decoration: const BoxDecoration(
-                        color: Color(0xFF4CAF50),
+                        color: AppColors.primary,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -1255,7 +1256,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
             text,
             style: TextStyle(
               fontSize: 13,
-              color: isMet ? const Color(0xFF1B5E20) : const Color(0xFF6B7280),
+              color: isMet ? AppColors.primaryDark : AppColors.textSecondary,
               fontWeight: isMet ? FontWeight.w600 : FontWeight.normal,
               fontFamily: 'Poppins',
             ),
@@ -1271,9 +1272,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       child: ElevatedButton(
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF22C55E),
+          backgroundColor: AppColors.primary,
           elevation: 0,
-          shadowColor: const Color(0xFF22C55E).withOpacity(0.3),
+          shadowColor: AppColors.primary.withOpacity(0.3),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
@@ -1319,7 +1320,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           style: const TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.bold,
-            color: Color(0xFF111827),
+            color: AppColors.textPrimary,
             fontFamily: 'Poppins',
           ),
         ),
@@ -1516,7 +1517,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: const Color(0xFF22C55E),
+        backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),

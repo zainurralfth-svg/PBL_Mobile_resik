@@ -7,6 +7,7 @@ import '../../config/api_config.dart';
 import 'home_admin_screen.dart';
 import 'form_penjemputan_screen.dart';
 import 'riwayat_setor_admin_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class RiwayatPenjemputanAdminScreen extends StatefulWidget {
   final String? highlightId;
@@ -172,7 +173,7 @@ class _RiwayatPenjemputanAdminScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -180,12 +181,12 @@ class _RiwayatPenjemputanAdminScreenState
           icon: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F8E9),
+              color: AppColors.pageBg,
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.arrow_back_ios_new,
-              color: Color(0xFF2E7D32),
+              color: AppColors.primary,
               size: 16,
             ),
           ),
@@ -202,7 +203,7 @@ class _RiwayatPenjemputanAdminScreenState
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 ),
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -216,7 +217,7 @@ class _RiwayatPenjemputanAdminScreenState
             const Text(
               'Riwayat Penjemputan',
               style: TextStyle(
-                color: Color(0xFF1A1A1A),
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
                 letterSpacing: 0.3,
@@ -268,11 +269,11 @@ class _RiwayatPenjemputanAdminScreenState
           Expanded(
             child: RefreshIndicator(
               onRefresh: _handleRefresh,
-              color: const Color(0xFF2E7D32),
+              color: AppColors.primary,
               child: _isLoading
                   ? const Center(
                       child: CircularProgressIndicator(
-                        color: Color(0xFF2E7D32),
+                        color: AppColors.primary,
                       ),
                     )
                   : _riwayatPenjemputan.isEmpty
@@ -287,13 +288,13 @@ class _RiwayatPenjemputanAdminScreenState
                                 Container(
                                   padding: const EdgeInsets.all(20),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFE8F5E9),
+                                    color: AppColors.cardBg,
                                     shape: BoxShape.circle,
                                   ),
                                   child: const Icon(
                                     Icons.local_shipping_rounded,
                                     size: 60,
-                                    color: Color(0xFF2E7D32),
+                                    color: AppColors.primary,
                                   ),
                                 ),
                                 const SizedBox(height: 16),
@@ -352,15 +353,15 @@ class _RiwayatPenjemputanAdminScreenState
         decoration: BoxDecoration(
           gradient: isActive
               ? const LinearGradient(
-                  colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 )
               : null,
-          color: isActive ? null : const Color(0xFFE8F5E9),
+          color: isActive ? null : AppColors.cardBg,
           borderRadius: BorderRadius.circular(20),
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: const Color(0xFF2E7D32).withOpacity(0.3),
+                    color: AppColors.primary.withOpacity(0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -373,14 +374,14 @@ class _RiwayatPenjemputanAdminScreenState
             Icon(
               icon,
               size: 18,
-              color: isActive ? Colors.white : const Color(0xFF2E7D32),
+              color: isActive ? Colors.white : AppColors.primary,
             ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 label,
                 style: TextStyle(
-                  color: isActive ? Colors.white : const Color(0xFF2E7D32),
+                  color: isActive ? Colors.white : AppColors.primary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -420,8 +421,8 @@ class _RiwayatPenjemputanAdminScreenState
 
     switch (status) {
       case 'disetujui':
-        statusColor = const Color(0xFF2E7D32);
-        statusBgColor = const Color(0xFFE8F5E9);
+        statusColor = AppColors.primary;
+        statusBgColor = AppColors.cardBg;
         statusText = 'DISETUJUI';
         statusIcon = Icons.check_circle_rounded;
         break;
@@ -522,7 +523,7 @@ class _RiwayatPenjemputanAdminScreenState
                           ),
                           child: const Center(
                             child: CircularProgressIndicator(
-                              color: Color(0xFF2E7D32),
+                              color: AppColors.primary,
                             ),
                           ),
                         );
@@ -593,7 +594,7 @@ class _RiwayatPenjemputanAdminScreenState
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1A1A1A),
+                        color: AppColors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -653,10 +654,10 @@ class _RiwayatPenjemputanAdminScreenState
           Container(
             padding: const EdgeInsets.all(4),
             decoration: BoxDecoration(
-              color: const Color(0xFFE8F5E9),
+              color: AppColors.cardBg,
               borderRadius: BorderRadius.circular(6),
             ),
-            child: Icon(icon, size: 12, color: const Color(0xFF2E7D32)),
+            child: Icon(icon, size: 12, color: AppColors.primary),
           ),
           const SizedBox(width: 8),
           SizedBox(
@@ -677,7 +678,7 @@ class _RiwayatPenjemputanAdminScreenState
               style: const TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF1A1A1A),
+                color: AppColors.textPrimary,
               ),
             ),
           ),
@@ -747,7 +748,7 @@ class _RiwayatPenjemputanAdminScreenState
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: isActive
                   ? BoxDecoration(
-                      color: const Color(0xFF4CAF50),
+                      color: AppColors.primary,
                       borderRadius: BorderRadius.circular(20),
                     )
                   : null,

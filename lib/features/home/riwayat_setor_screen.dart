@@ -3,12 +3,10 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:http/http.dart' as http;
 import '../../config/api_config.dart';
-import 'home_user_screen.dart';
-import 'laporan_screen.dart';
 import 'riwayat_penarikan_screen.dart';
-import 'info_tps_screen.dart';
 import 'dart:async';
-import '../b3/warga/b3_info_screen.dart';
+import 'package:resik/theme/app_colors.dart';
+import '../shared/user_bottom_nav.dart';
 
 class RiwayatSetorScreen extends StatefulWidget {
   final int? highlightId;
@@ -166,7 +164,7 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       body: Column(
         children: [
           // ============ CUSTOM APPBAR ============
@@ -175,7 +173,7 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                colors: [AppColors.gradientStart, AppColors.gradientEnd],
               ),
             ),
             child: SafeArea(
@@ -286,7 +284,7 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
           Expanded(
             child: RefreshIndicator(
               onRefresh: _handleRefresh,
-              color: const Color(0xFF4CAF50),
+              color: AppColors.primary,
               backgroundColor: Colors.white,
               child: FadeTransition(
                 opacity: _fadeAnimation,
@@ -295,24 +293,12 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
             ),
           ),
 
-                    // ============ BUBBLE TABS ============
+          // ============ BUBBLE TABS ============
           Container(
             color: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             child: Row(
               children: [
-                Expanded(
-                  child: _buildBubble(
-                    'B3',
-                    Icons.warning_amber_rounded,
-                    false,
-                    () => Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const B3InfoScreen()),
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
                 Expanded(
                   child: _buildBubble(
                     'Setor',
@@ -338,7 +324,7 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
               ],
             ),
           ),
-          
+
           // ============ BOTTOM NAV ============
           _buildConsistentBottomNav(context),
         ],
@@ -360,7 +346,7 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
         decoration: BoxDecoration(
           gradient: isActive
               ? const LinearGradient(
-                  colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 )
               : null,
           color: isActive ? null : const Color(0xFFF5F5F5),
@@ -369,7 +355,7 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: const Color(0xFF4CAF50).withOpacity(0.3),
+                    color: AppColors.primary.withOpacity(0.3),
                     blurRadius: 8,
                     offset: const Offset(0, 3),
                   ),
@@ -413,15 +399,15 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
         decoration: BoxDecoration(
           gradient: isActive
               ? const LinearGradient(
-                  colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 )
               : null,
-          color: isActive ? null : const Color(0xFFE8F5E9),
+          color: isActive ? null : AppColors.cardBg,
           borderRadius: BorderRadius.circular(20),
           boxShadow: isActive
               ? [
                   BoxShadow(
-                    color: const Color(0xFF4CAF50).withOpacity(0.3),
+                    color: AppColors.primary.withOpacity(0.3),
                     blurRadius: 6,
                     offset: const Offset(0, 3),
                   ),
@@ -434,14 +420,14 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
             Icon(
               icon,
               size: 18,
-              color: isActive ? Colors.white : const Color(0xFF2E7D32),
+              color: isActive ? Colors.white : AppColors.primary,
             ),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 label,
                 style: TextStyle(
-                  color: isActive ? Colors.white : const Color(0xFF2E7D32),
+                  color: isActive ? Colors.white : AppColors.primary,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),
@@ -454,102 +440,8 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
     );
   }
 
-  Widget _buildConsistentBottomNav(BuildContext context) {
-    final items = [
-      {'icon': Icons.home_outlined, 'active': Icons.home, 'label': 'Home'},
-      {
-        'icon': Icons.assignment_outlined,
-        'active': Icons.assignment,
-        'label': 'Laporan',
-      },
-      {
-        'icon': Icons.store_outlined,
-        'active': Icons.store,
-        'label': 'Bank Sampah',
-      },
-      {
-        'icon': Icons.location_on_outlined,
-        'active': Icons.location_on,
-        'label': 'Info TPS',
-      },
-    ];
-
-    return Container(
-      height: 65,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(items.length, (index) {
-          final isActive = index == 2;
-          final item = items[index];
-
-          return GestureDetector(
-            onTap: () {
-              if (index == 0) {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const HomeUserScreen()),
-                  (route) => false,
-                );
-              } else if (index == 1) {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const LaporanScreen()),
-                  (route) => false,
-                );
-              } else if (index == 3) {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const InfoTpsScreen()),
-                  (route) => false,
-                );
-              }
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: isActive
-                  ? const BoxDecoration(
-                      color: Color(0xFF4CAF50),
-                      borderRadius: BorderRadius.all(Radius.circular(20)),
-                    )
-                  : null,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    isActive
-                        ? item['active'] as IconData
-                        : item['icon'] as IconData,
-                    color: isActive ? Colors.white : Colors.grey,
-                    size: 22,
-                  ),
-                  if (isActive) const SizedBox(width: 6),
-                  if (isActive)
-                    Text(
-                      item['label'] as String,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
-        }),
-      ),
-    );
-  }
+  Widget _buildConsistentBottomNav(BuildContext context) =>
+      const UserBottomNav(aktif: UserTab.bankSampah);
 
   Widget _buildContent() {
     if (_isLoading) {
@@ -559,7 +451,7 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
           SizedBox(
             height: MediaQuery.of(context).size.height - 300,
             child: const Center(
-              child: CircularProgressIndicator(color: Color(0xFF4CAF50)),
+              child: CircularProgressIndicator(color: AppColors.primary),
             ),
           ),
         ],
@@ -603,7 +495,7 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
                     icon: const Icon(Icons.refresh_rounded, size: 18),
                     label: const Text('Coba Lagi'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4CAF50),
+                      backgroundColor: AppColors.primary,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(
                         horizontal: 20,
@@ -646,8 +538,8 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          const Color(0xFF4CAF50).withOpacity(0.1),
-                          const Color(0xFF81C784).withOpacity(0.1),
+                          AppColors.primary.withOpacity(0.1),
+                          AppColors.primaryLight.withOpacity(0.1),
                         ],
                       ),
                       shape: BoxShape.circle,
@@ -655,7 +547,7 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
                     child: const Icon(
                       Icons.recycling_rounded,
                       size: 60,
-                      color: Color(0xFF4CAF50),
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -666,7 +558,7 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1B5E20),
+                      color: AppColors.primaryDark,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -731,8 +623,8 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
 
     switch (status) {
       case 'selesai':
-        statusColor = const Color(0xFF2E7D32);
-        statusBgColor = const Color(0xFFE8F5E9);
+        statusColor = AppColors.primary;
+        statusBgColor = AppColors.cardBg;
         statusText = 'SELESAI';
         statusIcon = Icons.check_circle_rounded;
         break;
@@ -749,8 +641,8 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
         statusIcon = Icons.cancel_rounded;
         break;
       default:
-        statusColor = const Color(0xFF2E7D32);
-        statusBgColor = const Color(0xFFE8F5E9);
+        statusColor = AppColors.primary;
+        statusBgColor = AppColors.cardBg;
         statusText = 'SELESAI';
         statusIcon = Icons.check_circle_rounded;
     }
@@ -820,12 +712,12 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                    colors: [AppColors.gradientStart, AppColors.gradientEnd],
                   ),
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF4CAF50).withOpacity(0.3),
+                      color: AppColors.primary.withOpacity(0.3),
                       blurRadius: 6,
                       offset: const Offset(0, 3),
                     ),
@@ -847,7 +739,7 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1B5E20),
+                        color: AppColors.primaryDark,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -906,7 +798,7 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: const Color(0xFFF9FBF9),
+              color: AppColors.pageBg,
               borderRadius: BorderRadius.circular(10),
             ),
             child: Column(
@@ -916,13 +808,13 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
                   jenisSampah,
                   Icons.category_rounded,
                 ),
-                const Divider(height: 16, color: Color(0xFFE8F5E9)),
+                const Divider(height: 16, color: AppColors.cardBg),
                 _buildInfoRow(
                   'Berat',
                   '${berat.toStringAsFixed(1)} kg',
                   Icons.scale_rounded,
                 ),
-                const Divider(height: 16, color: Color(0xFFE8F5E9)),
+                const Divider(height: 16, color: AppColors.cardBg),
                 _buildInfoRow(
                   'Harga/Kg',
                   _formatRupiah(hargaPerKg),
@@ -938,10 +830,7 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [
-                  const Color(0xFFE8F5E9),
-                  const Color(0xFFE8F5E9).withOpacity(0.5),
-                ],
+                colors: [AppColors.cardBg, AppColors.cardBg.withOpacity(0.5)],
               ),
               borderRadius: BorderRadius.circular(10),
             ),
@@ -954,7 +843,7 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
                   'Total Harga',
                   style: TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF1B5E20),
+                    color: AppColors.primaryDark,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -964,13 +853,13 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
                   style: const TextStyle(
                     fontSize: 16, // ✅ 2. DIPERBESAR SEDIKIT AGAR LEBIH MENONJOL
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF2E7D32),
+                    color: AppColors.primary,
                   ),
                 ),
                 const SizedBox(height: 10),
                 const Divider(
                   height: 1,
-                  color: Color(0xFFC8E6C9),
+                  color: AppColors.inactive,
                 ), // ✅ 3. TAMBAH GARIS PEMISAH
                 const SizedBox(height: 10),
 
@@ -980,13 +869,13 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
                     Container(
                       padding: const EdgeInsets.all(4),
                       decoration: const BoxDecoration(
-                        color: Color(0xFFE3F2FD),
+                        color: AppColors.tealLight,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
                         Icons.person_rounded,
                         size: 12,
-                        color: Color(0xFF2196F3),
+                        color: AppColors.teal,
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -997,7 +886,7 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
                         style: const TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF2196F3),
+                          color: AppColors.teal,
                         ),
                         maxLines: 2, // ✅ 5. BATASI MAKSIMAL 2 BARIS
                         overflow: TextOverflow.ellipsis,
@@ -1019,10 +908,10 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
         Container(
           padding: const EdgeInsets.all(4),
           decoration: BoxDecoration(
-            color: const Color(0xFFE8F5E9),
+            color: AppColors.cardBg,
             borderRadius: BorderRadius.circular(6),
           ),
-          child: Icon(icon, size: 12, color: const Color(0xFF2E7D32)),
+          child: Icon(icon, size: 12, color: AppColors.primary),
         ),
         const SizedBox(width: 8),
         SizedBox(
@@ -1042,7 +931,7 @@ class _RiwayatSetorScreenState extends State<RiwayatSetorScreen>
             value,
             style: const TextStyle(
               fontSize: 12,
-              color: Color(0xFF1B5E20),
+              color: AppColors.primaryDark,
               fontWeight: FontWeight.w600,
             ),
           ),

@@ -4,7 +4,7 @@ class ApiConfig {
   // 🌐 Base URL dinamis berdasarkan mode
   static String get _baseUrl {
     if (isProduction) {
-      return 'https://resik.pbltifnganjuk.com';
+      return 'http://resik.pbltifnganjuk.com';
     } else {
       // 📱 Android Emulator  → 'http://10.0.2.2:8000'
       // 🍎 iOS Simulator/Web → 'http://localhost:8000'
@@ -84,6 +84,7 @@ class ApiConfig {
   // id_petugas dikirim lewat query / body (lihat PetugasSession.getId()).
   static String get petugasB3Ringkasan => '$baseUrl/petugas/b3-ringkasan';
   static String get petugasB3Rute => '$baseUrl/petugas/b3-rute';
+  static String get b3Jenis => '$baseUrl/b3/jenis';
   static String get petugasB3Tasks => '$baseUrl/petugas/b3-tasks';
   static String petugasB3TaskStatus(dynamic idTask) =>
       '$baseUrl/petugas/b3-tasks/$idTask/status'; // POST multipart (foto)
@@ -99,14 +100,25 @@ class ApiConfig {
   // ✅ HELPER GAMBAR (Otomatis ikut base URL local/prod)
   static String imageUrl(String? path) {
     if (path == null || path.isEmpty) return '';
+
     final parsedUrl = Uri.tryParse(path);
+    String uploadPath;
     if (parsedUrl != null && parsedUrl.hasScheme) {
-      if (parsedUrl.host == 'localhost' || parsedUrl.host == '127.0.0.1') {
-        return '$_baseUrl${parsedUrl.path}';
+      final uploadsIndex = parsedUrl.pathSegments.indexOf('uploads');
+      if (uploadsIndex == -1 ||
+          uploadsIndex == parsedUrl.pathSegments.length - 1) {
+        return path;
       }
-      return path;
+      uploadPath = parsedUrl.pathSegments.skip(uploadsIndex + 1).join('/');
+    } else {
+      uploadPath = path.replaceFirst(RegExp(r'^/?(?:storage|uploads)/'), '');
     }
-    String cleanPath = path.replaceFirst(RegExp(r'^storage/|^uploads/'), '');
-    return '$storageUrl/$cleanPath';
+
+    if (uploadPath.isEmpty) return '';
+    final encodedPath = uploadPath
+        .split('/')
+        .map(Uri.encodeComponent)
+        .join('/');
+    return '$baseUrl/media/$encodedPath';
   }
 }

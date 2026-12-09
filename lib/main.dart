@@ -18,11 +18,65 @@ import 'package:http/http.dart' as http;
 import 'config/api_config.dart';
 import 'features/admin/notification_list_screen_admin.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:resik/theme/app_colors.dart';
+import 'services/api_client.dart';
+import 'services/auth_http_client.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+final FlutterLocalNotificationsPlugin _localNotif =
+    FlutterLocalNotificationsPlugin();
+
+const AndroidNotificationChannel _channel = AndroidNotificationChannel(
+  'high_importance_channel',
+  'Notifikasi Penting',
+  description: 'Notifikasi RESIK',
+  importance: Importance.max,
+);
+
+Future<void> _setupNotifikasi() async {
+  const init = InitializationSettings(
+    android: AndroidInitializationSettings(
+      '@drawable/ic_stat_logo_r_removebg_preview',
+    ),
+  );
+  await _localNotif.initialize(init);
+
+  // Channel dengan importance max = muncul sebagai pop-up (heads-up)
+  await _localNotif
+      .resolvePlatformSpecificImplementation<
+        AndroidFlutterLocalNotificationsPlugin
+      >()
+      ?.createNotificationChannel(_channel);
+
+  // Saat aplikasi sedang terbuka, FCM tidak menampilkan apa pun, jadi tampilkan sendiri
+  FirebaseMessaging.onMessage.listen((RemoteMessage m) {
+    final n = m.notification;
+    if (n == null) return;
+    _localNotif.show(
+      n.hashCode,
+      n.title,
+      n.body,
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channel.id,
+          _channel.name,
+          channelDescription: _channel.description,
+          importance: Importance.max,
+          priority: Priority.high,
+          icon: '@drawable/ic_stat_logo_r_removebg_preview',
+        ),
+      ),
+    );
+  });
+}
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await _bootstrap();
+}
 
+Future<void> _bootstrap() async {
   if (!kIsWeb) {
     // ✅ INITIALIZE FIREBASE
     await Firebase.initializeApp();
@@ -32,6 +86,7 @@ void main() async {
 
     // ✅ REQUEST PERMISSION NOTIFIKASI
     await messaging.requestPermission(alert: true, badge: true, sound: true);
+    await _setupNotifikasi();
 
     // ✅ GET FCM TOKEN
     String? fcmToken = await messaging.getToken();
@@ -55,7 +110,7 @@ void main() async {
       child: const MyApp(),
     ),
   );
-} // ← tutup main()
+}
 
 // ✅ FUNCTION BARU: UPDATE TOKEN KE BACKEND
 Future<void> _updateFcmTokenIfLoggedIn(String token) async {
@@ -86,7 +141,7 @@ Future<void> _updateFcmTokenIfLoggedIn(String token) async {
 
     if (userId == null) return;
 
-    final response = await http.post(
+    final response = await ApiClient.post(
       Uri.parse(ApiConfig.saveFcmToken),
       headers: {'Content-Type': 'application/json'},
       body: jsonEncode({
@@ -113,7 +168,7 @@ class MyApp extends StatelessWidget {
       navigatorKey: navigatorKey,
       title: 'RESIK',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(primarySwatch: Colors.green, fontFamily: 'Montserrat'),
+      theme: AppColors.theme(),
       initialRoute: '/',
       routes: {
         '/': (context) => const SplashScreen(),

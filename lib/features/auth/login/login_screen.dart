@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:intl/intl.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'dart:async';
+import 'package:resik/theme/app_colors.dart';
+import '../../../services/api_client.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -34,7 +36,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (currentToken != null) {
         // ✅ PENTING: Hanya kirim ke backend jika token BERBEDA atau BELUM PERNAH disimpan
         if (currentToken != savedToken) {
-          final response = await http.post(
+          final response = await ApiClient.post(
             Uri.parse(ApiConfig.saveFcmToken),
             headers: {'Content-Type': 'application/json'},
             body: jsonEncode({
@@ -42,7 +44,7 @@ class _LoginScreenState extends State<LoginScreen> {
               'tipe': tipe,
               'fcm_token': currentToken,
             }),
-          );  
+          );
           if (response.statusCode == 200) {
             final result = jsonDecode(response.body);
             if (result['status'] == 'success') {
@@ -80,11 +82,13 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final response = await http.post(
-        Uri.parse(ApiConfig.login),
-        headers: {'Content-Type': 'application/json'},
-        body: jsonEncode({'email': email, 'password': password}),
-      ).timeout(const Duration(seconds: 30));
+      final response = await http
+          .post(
+            Uri.parse(ApiConfig.login),
+            headers: {'Content-Type': 'application/json'},
+            body: jsonEncode({'email': email, 'password': password}),
+          )
+          .timeout(const Duration(seconds: 30));
 
       setState(() => _isLoading = false);
       final result = jsonDecode(response.body);
@@ -118,9 +122,10 @@ class _LoginScreenState extends State<LoginScreen> {
         }
 
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setString('user_type', tipe);
         await prefs.setString('user_data', jsonEncode(userData));
+        await prefs.setString('user_type', tipe);
         await prefs.setBool('is_logged_in', true);
+        await ApiClient.saveToken(result['data']['token']?.toString());
         final now = DateTime.now();
 
         await prefs.setInt('login_timestamp', now.millisecondsSinceEpoch);
@@ -196,7 +201,7 @@ class _LoginScreenState extends State<LoginScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: const Color(0xFF2E7D32),
+        backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -211,7 +216,7 @@ class _LoginScreenState extends State<LoginScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF4CAF50), Color(0xFF66BB6A)],
+            colors: [AppColors.gradientStart, AppColors.gradientEnd],
           ),
         ),
         child: SafeArea(
@@ -261,7 +266,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: TextStyle(
                           fontSize: 32,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1B5E20),
+                          color: AppColors.primaryDark,
                           fontFamily: 'Montserrat',
                         ),
                       ),
@@ -296,7 +301,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: const Text(
                             'Lupa kata sandi?',
                             style: TextStyle(
-                              color: Color(0xFF4CAF50),
+                              color: AppColors.primary,
                               fontSize: 12,
                               fontFamily: 'Montserrat',
                             ),
@@ -308,7 +313,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         width: double.infinity,
                         height: 52,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF2E7D32),
+                          color: AppColors.primary,
                           borderRadius: BorderRadius.circular(12),
                           boxShadow: [
                             BoxShadow(
@@ -393,7 +398,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: const Text(
                               'Daftar Disini',
                               style: TextStyle(
-                                color: Color(0xFF4CAF50),
+                                color: AppColors.primary,
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,
                                 fontFamily: 'Montserrat',
@@ -424,7 +429,7 @@ class _LoginScreenState extends State<LoginScreen> {
           style: const TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
             fontFamily: 'Montserrat',
           ),
         ),
@@ -443,7 +448,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F8E9),
+        color: AppColors.pageBg,
         borderRadius: BorderRadius.circular(12),
       ),
       child: TextField(
@@ -451,7 +456,7 @@ class _LoginScreenState extends State<LoginScreen> {
         obscureText: isPasswordField ? _obscurePassword : false,
         keyboardType: keyboardType,
         style: const TextStyle(
-          color: Color(0xFF1B5E20),
+          color: AppColors.primaryDark,
           fontFamily: 'Montserrat',
         ),
         decoration: InputDecoration(
@@ -460,13 +465,13 @@ class _LoginScreenState extends State<LoginScreen> {
             color: Colors.grey[400],
             fontFamily: 'Montserrat',
           ),
-          prefixIcon: Icon(prefixIcon, color: const Color(0xFF2E7D32)),
+          prefixIcon: Icon(prefixIcon, color: AppColors.primary),
           // ✅ ICON MATA untuk show/hide password
           suffixIcon: isPasswordField
               ? IconButton(
                   icon: Icon(
                     _obscurePassword ? Icons.visibility_off : Icons.visibility,
-                    color: const Color(0xFF2E7D32),
+                    color: AppColors.primary,
                   ),
                   onPressed: () {
                     setState(() {

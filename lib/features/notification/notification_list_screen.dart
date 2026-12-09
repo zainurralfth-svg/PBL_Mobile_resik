@@ -8,6 +8,8 @@ import '../home/riwayat_setor_screen.dart';
 import '../home/riwayat_penarikan_screen.dart';
 import '../home/detail_penarikan_screen.dart';
 import '../home/detail_laporan_screen.dart';
+import 'package:resik/theme/app_colors.dart';
+import '../b3/warga/b3_riwayat_screen.dart';
 
 class NotificationListScreen extends StatefulWidget {
   const NotificationListScreen({super.key});
@@ -149,7 +151,7 @@ class _NotificationListScreenState extends State<NotificationListScreen>
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Semua notifikasi ditandai telah dibaca'),
-            backgroundColor: Color(0xFF4CAF50),
+            backgroundColor: AppColors.primary,
           ),
         );
       }
@@ -192,7 +194,7 @@ class _NotificationListScreenState extends State<NotificationListScreen>
                   ),
                 ],
               ),
-              backgroundColor: Color(0xFF4CAF50),
+              backgroundColor: AppColors.primary,
               duration: Duration(seconds: 1),
             ),
           );
@@ -235,7 +237,7 @@ class _NotificationListScreenState extends State<NotificationListScreen>
                   ),
                 ],
               ),
-              backgroundColor: Color(0xFF4CAF50),
+              backgroundColor: AppColors.primary,
               duration: Duration(seconds: 1),
             ),
           );
@@ -280,7 +282,7 @@ class _NotificationListScreenState extends State<NotificationListScreen>
                   ),
                 ],
               ),
-              backgroundColor: Color(0xFF4CAF50),
+              backgroundColor: AppColors.primary,
               duration: Duration(seconds: 1),
             ),
           );
@@ -299,11 +301,15 @@ class _NotificationListScreenState extends State<NotificationListScreen>
           contextMessage = 'Gagal memuat detail, diarahkan ke Riwayat Setor';
         }
         break;
-
-      case 'pickup_result':
-        targetScreen = const RiwayatSetorScreen();
-        contextMessage = 'Mengarahkan ke Riwayat Penjemputan';
-        break;
+            case 'b3_terdaftar':
+      case 'b3_dijadwalkan':
+      case 'b3_dijemput':
+      case 'b3_tidak_ada':
+      case 'b3_diverifikasi':
+      case 'b3_tidak_sesuai':
+        targetScreen = const B3RiwayatScreen();
+        contextMessage = 'Mengarahkan ke Riwayat B3';
+      break;
 
       default:
         contextMessage = 'Notifikasi umum';
@@ -330,7 +336,7 @@ class _NotificationListScreenState extends State<NotificationListScreen>
               ),
             ],
           ),
-          backgroundColor: const Color(0xFF4CAF50),
+          backgroundColor: AppColors.primary,
           duration: const Duration(seconds: 2),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -602,6 +608,18 @@ class _NotificationListScreenState extends State<NotificationListScreen>
         return Icons.cancel;
       case 'pickup_result':
         return Icons.local_shipping;
+      case 'b3_terdaftar':
+        return Icons.assignment_turned_in_outlined;
+      case 'b3_dijadwalkan':
+        return Icons.event_available_outlined;
+      case 'b3_dijemput':
+        return Icons.local_shipping;
+      case 'b3_tidak_ada':
+        return Icons.person_off_outlined;
+      case 'b3_diverifikasi':
+        return Icons.verified_outlined;
+      case 'b3_tidak_sesuai':
+        return Icons.cancel_outlined;
       default:
         return Icons.notifications;
     }
@@ -611,13 +629,13 @@ class _NotificationListScreenState extends State<NotificationListScreen>
     switch (type) {
       case 'report_result':
         return const LinearGradient(
-          colors: [Color(0xFF42A5F5), Color(0xFF1976D2)],
+          colors: [Color(0xFF42A5F5), AppColors.teal],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         );
       case 'withdrawal_result':
         return const LinearGradient(
-          colors: [Color(0xFF66BB6A), Color(0xFF388E3C)],
+          colors: [AppColors.primaryLight, AppColors.primary],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         );
@@ -639,9 +657,25 @@ class _NotificationListScreenState extends State<NotificationListScreen>
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         );
+      case 'b3_terdaftar':
+      case 'b3_dijadwalkan':
+      case 'b3_dijemput':
+      case 'b3_diverifikasi':
+        return const LinearGradient(
+          colors: [AppColors.primaryLight, AppColors.primary],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
+      case 'b3_tidak_ada':
+      case 'b3_tidak_sesuai':
+        return const LinearGradient(
+          colors: [Color(0xFFEF5350), Color(0xFFC62828)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        );
       default:
         return const LinearGradient(
-          colors: [Color(0xFF9E9E9E), Color(0xFF616161)],
+          colors: [Color(0xFF9E9E9E), AppColors.textSecondary],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         );
@@ -660,6 +694,12 @@ class _NotificationListScreenState extends State<NotificationListScreen>
         return 'Setoran Ditolak';
       case 'pickup_result':
         return 'Penjemputan';
+      case 'b3_terdaftar':
+        return 'B3 Terdaftar';
+      case 'b3_dijadwalkan':
+        return 'B3 Dijadwalkan';
+      case 'b3_dijemput':
+        return 'B3 Dijemput';
       default:
         return 'Umum';
     }
@@ -671,7 +711,7 @@ class _NotificationListScreenState extends State<NotificationListScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -679,17 +719,17 @@ class _NotificationListScreenState extends State<NotificationListScreen>
           icon: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F8E9),
+              color: AppColors.pageBg,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(Icons.arrow_back, color: Color(0xFF4CAF50)),
+            child: const Icon(Icons.arrow_back, color: AppColors.primary),
           ),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
           'Notifikasi',
           style: TextStyle(
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
             fontSize: 18,
             fontWeight: FontWeight.bold,
             fontFamily: 'Montserrat',
@@ -712,7 +752,7 @@ class _NotificationListScreenState extends State<NotificationListScreen>
                   ),
                 ),
                 style: TextButton.styleFrom(
-                  foregroundColor: const Color(0xFF4CAF50),
+                  foregroundColor: AppColors.primary,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                 ),
               ),
@@ -739,7 +779,7 @@ class _NotificationListScreenState extends State<NotificationListScreen>
               controller: _tabController,
               indicator: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF4CAF50), Color(0xFF66BB6A)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 ),
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -828,13 +868,13 @@ class _NotificationListScreenState extends State<NotificationListScreen>
           Expanded(
             child: _isLoading
                 ? const Center(
-                    child: CircularProgressIndicator(color: Color(0xFF4CAF50)),
+                    child: CircularProgressIndicator(color: AppColors.primary),
                   )
                 : _filteredNotifications.isEmpty
                 ? _buildEmptyState()
                 : RefreshIndicator(
                     onRefresh: _fetchNotifications,
-                    color: const Color(0xFF4CAF50),
+                    color: AppColors.primary,
                     child: ListView.builder(
                       physics: const AlwaysScrollableScrollPhysics(),
                       padding: const EdgeInsets.all(16),
@@ -855,7 +895,7 @@ class _NotificationListScreenState extends State<NotificationListScreen>
   Widget _buildEmptyState() {
     return RefreshIndicator(
       onRefresh: _fetchNotifications,
-      color: const Color(0xFF4CAF50),
+      color: AppColors.primary,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
@@ -870,8 +910,8 @@ class _NotificationListScreenState extends State<NotificationListScreen>
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
                         colors: [
-                          const Color(0xFF4CAF50).withOpacity(0.1),
-                          const Color(0xFF81C784).withOpacity(0.1),
+                          AppColors.primary.withOpacity(0.1),
+                          AppColors.primaryLight.withOpacity(0.1),
                         ],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
@@ -881,7 +921,7 @@ class _NotificationListScreenState extends State<NotificationListScreen>
                     child: const Icon(
                       Icons.notifications_active_outlined,
                       size: 64,
-                      color: Color(0xFF4CAF50),
+                      color: AppColors.primary,
                     ),
                   ),
                   const SizedBox(height: 20),
@@ -892,7 +932,7 @@ class _NotificationListScreenState extends State<NotificationListScreen>
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF1B5E20),
+                      color: AppColors.primaryDark,
                       fontFamily: 'Montserrat',
                     ),
                   ),
@@ -927,16 +967,16 @@ class _NotificationListScreenState extends State<NotificationListScreen>
       duration: const Duration(milliseconds: 300),
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: isRead ? Colors.white : const Color(0xFFE3F2FD),
+        color: isRead ? Colors.white : AppColors.tealLight,
         borderRadius: BorderRadius.circular(16),
         border: isRead
             ? Border.all(color: Colors.grey.shade200, width: 1)
-            : Border.all(color: const Color(0xFF2196F3), width: 1),
+            : Border.all(color: AppColors.teal, width: 1),
         boxShadow: [
           BoxShadow(
             color: isRead
                 ? Colors.black.withOpacity(0.03)
-                : const Color(0xFF2196F3).withOpacity(0.2),
+                : AppColors.teal.withOpacity(0.2),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -1013,8 +1053,8 @@ class _NotificationListScreenState extends State<NotificationListScreen>
                               decoration: BoxDecoration(
                                 gradient: const LinearGradient(
                                   colors: [
-                                    Color(0xFF2196F3), // ← Biru
-                                    Color(0xFF1976D2), // ← Biru tua
+                                    AppColors.teal, // ← Biru
+                                    AppColors.teal, // ← Biru tua
                                   ],
                                 ),
                                 borderRadius: BorderRadius.circular(6),
@@ -1036,7 +1076,7 @@ class _NotificationListScreenState extends State<NotificationListScreen>
                               width: 8,
                               height: 8,
                               decoration: const BoxDecoration(
-                                color: Color(0xFF2196F3), // ← Biru
+                                color: AppColors.teal, // ← Biru
                                 shape: BoxShape.circle,
                               ),
                             ),
@@ -1054,7 +1094,7 @@ class _NotificationListScreenState extends State<NotificationListScreen>
                               : FontWeight.bold,
                           color: isRead
                               ? Colors.grey[700]
-                              : const Color(0xFF1B5E20),
+                              : AppColors.primaryDark,
                           fontFamily: 'Montserrat',
                         ),
                       ),
@@ -1095,7 +1135,7 @@ class _NotificationListScreenState extends State<NotificationListScreen>
                           Icon(
                             Icons.arrow_forward_ios,
                             size: 12,
-                            color: const Color(0xFF4CAF50).withOpacity(0.6),
+                            color: AppColors.primary.withOpacity(0.6),
                           ),
                         ],
                       ),

@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
@@ -12,6 +12,7 @@ import '../../config/api_config.dart';
 import 'home_admin_screen.dart';
 import 'package:resik/features/b3/petugas/b3_ringkasan_screen.dart'; // Import halaman ringkasan muatan
 import 'package:resik/features/b3/petugas/petugas_session.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class PenjemputanScreen extends StatefulWidget {
   final String? initialTab;
@@ -30,10 +31,13 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
   final _lokasiCtrl = TextEditingController();
   final _beratCtrl = TextEditingController();
   final _keteranganCtrl = TextEditingController();
-  File? _imageFile;
+  XFile? _imageFile;
+  Uint8List? _imageBytes;
   final _picker = ImagePicker();
   bool _isFormLoading = false;
   Map<String, dynamic>? _adminData;
+  bool get _bolehAjukan =>
+      (_adminData?['level'] ?? '').toString().startsWith('bank_sampah_');
 
   // State Rute B3 (dari database)
   bool _b3Loading = true;
@@ -140,7 +144,11 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
       imageQuality: 85,
     );
     if (picked != null) {
-      setState(() => _imageFile = File(picked.path));
+      final imageBytes = await picked.readAsBytes();
+      setState(() {
+        _imageFile = picked;
+        _imageBytes = imageBytes;
+      });
     }
   }
 
@@ -170,7 +178,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 20),
@@ -182,7 +190,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
                       child: _buildImageSourceButton(
                         icon: Icons.camera_alt_rounded,
                         label: 'Kamera',
-                        color: const Color(0xFF2E7D32),
+                        color: AppColors.primary,
                         onTap: () {
                           Navigator.pop(context);
                           _pickImage(ImageSource.camera);
@@ -194,7 +202,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
                       child: _buildImageSourceButton(
                         icon: Icons.photo_library_rounded,
                         label: 'Galeri',
-                        color: const Color(0xFF1976D2),
+                        color: AppColors.teal,
                         onTap: () {
                           Navigator.pop(context);
                           _pickImage(ImageSource.gallery);
@@ -340,9 +348,9 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
       request.fields['status'] = 'diproses';
       if (_imageFile != null) {
         request.files.add(
-          await http.MultipartFile.fromPath(
+          http.MultipartFile.fromBytes(
             'foto',
-            _imageFile!.path,
+            _imageBytes!,
             filename: 'penjemputan_${DateTime.now().millisecondsSinceEpoch}.jpg',
           ),
         );
@@ -354,12 +362,15 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
       if (mounted) {
         setState(() => _isFormLoading = false);
         if (response.statusCode == 200 || response.statusCode == 201) {
-          _showSnackBar('Penjemputan berhasil diajukan', const Color(0xFF2E7D32));
+          _showSnackBar('Penjemputan berhasil diajukan', AppColors.primary);
           _waktuCtrl.clear();
           _lokasiCtrl.clear();
           _beratCtrl.clear();
           _keteranganCtrl.clear();
-          setState(() => _imageFile = null);
+          setState(() {
+            _imageFile = null;
+            _imageBytes = null;
+          });
         } else {
           _showSnackBar(result['message'] ?? 'Gagal mengajukan penjemputan', Colors.red);
         }
@@ -373,7 +384,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -381,12 +392,12 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
           icon: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F8E9),
+              color: AppColors.pageBg,
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.arrow_back_ios_new,
-              color: Color(0xFF2E7D32),
+              color: AppColors.primary,
               size: 16,
             ),
           ),
@@ -403,7 +414,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 ),
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -417,7 +428,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
             const Text(
               'Penjemputan Sampah',
               style: TextStyle(
-                color: Color(0xFF1A1A1A),
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
                 letterSpacing: 0.3,
@@ -467,6 +478,18 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
 
   // --- KONTEN FORM REGULER ---
   Widget _buildKontenFormReguler() {
+    if (_adminData != null && !_bolehAjukan) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(28),
+          child: Text(
+            'Pengajuan penjemputan hanya dapat dilakukan oleh petugas bank sampah desa.',
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 14),
+          ),
+        ),
+      );
+    }
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(20),
@@ -505,7 +528,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
           height: 20,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+              colors: [AppColors.gradientStart, AppColors.gradientEnd],
             ),
             borderRadius: BorderRadius.circular(2),
           ),
@@ -519,7 +542,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF1A1A1A),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 2),
@@ -546,7 +569,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
           ),
         ),
         const SizedBox(height: 8),
@@ -559,13 +582,13 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
               color: Colors.white,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: _imageFile != null ? const Color(0xFF4CAF50) : Colors.grey.shade200,
+                color: _imageFile != null ? AppColors.primary : Colors.grey.shade200,
               ),
             ),
             child: _imageFile != null
                 ? ClipRRect(
                     borderRadius: BorderRadius.circular(11),
-                    child: Image.file(_imageFile!, fit: BoxFit.cover),
+                    child: Image.memory(_imageBytes!, fit: BoxFit.cover),
                   )
                 : Column(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -573,13 +596,13 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE8F5E9),
+                          color: AppColors.cardBg,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(
                           Icons.add_a_photo_rounded,
                           size: 32,
-                          color: Color(0xFF2E7D32),
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -588,7 +611,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1B5E20),
+                          color: AppColors.primaryDark,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -613,7 +636,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
           ),
         ),
         const SizedBox(height: 8),
@@ -626,7 +649,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
           ),
           child: Row(
             children: [
-              const Icon(Icons.access_time_rounded, color: Color(0xFF2E7D32), size: 16),
+              const Icon(Icons.access_time_rounded, color: AppColors.primary, size: 16),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
@@ -650,7 +673,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
           ),
         ),
         const SizedBox(height: 8),
@@ -665,17 +688,17 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
             ),
             child: Row(
               children: [
-                const Icon(Icons.location_on_rounded, color: Color(0xFF2E7D32), size: 18),
+                const Icon(Icons.location_on_rounded, color: AppColors.primary, size: 18),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     _lokasiCtrl.text.isEmpty
                         ? 'Klik untuk mendapatkan lokasi'
                         : _lokasiCtrl.text,
-                    style: const TextStyle(fontSize: 13, color: Color(0xFF1A1A1A)),
+                    style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
                   ),
                 ),
-                const Icon(Icons.my_location_rounded, color: Color(0xFF2E7D32), size: 16),
+                const Icon(Icons.my_location_rounded, color: AppColors.primary, size: 16),
               ],
             ),
           ),
@@ -693,7 +716,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
           ),
         ),
         const SizedBox(height: 8),
@@ -708,7 +731,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: const InputDecoration(
               hintText: '0',
-              prefixIcon: Icon(Icons.scale_rounded, color: Color(0xFF2E7D32)),
+              prefixIcon: Icon(Icons.scale_rounded, color: AppColors.primary),
               suffixText: 'kg',
               border: InputBorder.none,
               contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
@@ -736,7 +759,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
           ),
         ),
         const SizedBox(height: 8),
@@ -751,7 +774,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
             maxLines: 3,
             decoration: const InputDecoration(
               hintText: 'Jenis sampah, akses lokasi, dll',
-              prefixIcon: Icon(Icons.notes_rounded, color: Color(0xFF2E7D32)),
+              prefixIcon: Icon(Icons.notes_rounded, color: AppColors.primary),
               border: InputBorder.none,
               contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             ),
@@ -768,7 +791,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
       child: ElevatedButton(
         onPressed: _isFormLoading ? null : _submitPenjemputan,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF2E7D32),
+          backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
@@ -787,7 +810,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
   // --- KONTEN RUTE B3 (data dari database) ---
   Widget _buildKontenRuteB3() {
     if (_b3Loading) {
-      return const Center(child: CircularProgressIndicator(color: Color(0xFF2E7D32)));
+      return const Center(child: CircularProgressIndicator(color: AppColors.primary));
     }
     if (_b3Error != null) {
       return Center(
@@ -809,7 +832,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
     final judul = _b3Wilayah.startsWith('Kec.') ? 'Rute $_b3Wilayah' : 'Belum ada rute aktif';
 
     return RefreshIndicator(
-      color: const Color(0xFF2E7D32),
+      color: AppColors.primary,
       onRefresh: _fetchB3Rute,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
@@ -827,7 +850,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
               children: [
                 Text(
                   judul,
-                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1B5E20)),
+                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppColors.primaryDark),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -841,7 +864,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
                     const Text('Progres rute', style: TextStyle(fontSize: 12, color: Colors.grey)),
                     Text(
                       '$_b3Dijemput / $_b3TotalWarga warga',
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: Color(0xFF1B5E20)),
+                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryDark),
                     ),
                   ],
                 ),
@@ -850,17 +873,17 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
                   borderRadius: BorderRadius.circular(4),
                   child: LinearProgressIndicator(
                     value: progress,
-                    backgroundColor: const Color(0xFFE8F5E9),
-                    valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF2E7D32)),
+                    backgroundColor: AppColors.cardBg,
+                    valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primary),
                     minHeight: 8,
                   ),
                 ),
                 const SizedBox(height: 16),
                 Row(
                   children: [
-                    Expanded(child: _buildB3StatCard('$_b3TotalWarga', 'Warga', const Color(0xFFF1F8E9), const Color(0xFF2E7D32))),
+                    Expanded(child: _buildB3StatCard('$_b3TotalWarga', 'Warga', AppColors.pageBg, AppColors.primary)),
                     const SizedBox(width: 8),
-                    Expanded(child: _buildB3StatCard(_fmtKg(_b3TotalBerat), 'Est. kg', const Color(0xFFE3F2FD), const Color(0xFF1976D2))),
+                    Expanded(child: _buildB3StatCard(_fmtKg(_b3TotalBerat), 'Est. kg', AppColors.tealLight, AppColors.teal)),
                     const SizedBox(width: 8),
                     Expanded(child: _buildB3StatCard('$_b3Dijemput', 'Dijemput', const Color(0xFFFFF3E0), const Color(0xFFF57C00))),
                   ],
@@ -881,7 +904,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
               children: [
                 const Text(
                   'Desa dalam Rute',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Color(0xFF1B5E20)),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: AppColors.primaryDark),
                 ),
                 const SizedBox(height: 12),
                 if (_b3ListDesa.isEmpty)
@@ -911,8 +934,8 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
                       style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF2E7D32),
-                      side: const BorderSide(color: Color(0xFF2E7D32)),
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primary),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                     ),
                   ),
@@ -962,15 +985,15 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
         trailing: Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
-            color: const Color(0xFFE8F5E9),
+            color: AppColors.cardBg,
             borderRadius: BorderRadius.circular(8),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(status, style: const TextStyle(fontSize: 10, color: Color(0xFF2E7D32), fontWeight: FontWeight.bold)),
+              Text(status, style: const TextStyle(fontSize: 10, color: AppColors.primary, fontWeight: FontWeight.bold)),
               const SizedBox(width: 4),
-              const Icon(Icons.chevron_right, size: 14, color: Color(0xFF2E7D32)),
+              const Icon(Icons.chevron_right, size: 14, color: AppColors.primary),
             ],
           ),
         ),
@@ -996,7 +1019,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
         duration: const Duration(milliseconds: 200),
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
         decoration: BoxDecoration(
-          color: isActive ? const Color(0xFF2E7D32) : const Color(0xFFE8F5E9),
+          color: isActive ? AppColors.primary : AppColors.cardBg,
           borderRadius: BorderRadius.circular(25),
         ),
         child: Row(
@@ -1005,17 +1028,17 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
             Icon(
               icon,
               size: 18,
-              color: isActive ? Colors.white : const Color(0xFF2E7D32),
+              color: isActive ? Colors.white : AppColors.primary,
             ),
             const SizedBox(width: 6),
             Text(
               label,
               style: TextStyle(
-                color: isActive ? Colors.white : const Color(0xFF2E7D32),
+                color: isActive ? Colors.white : AppColors.primary,
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
               ),
-            ),
+            ), 
           ],
         ),
       ),

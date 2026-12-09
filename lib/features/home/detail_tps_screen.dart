@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import '../../config/api_config.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class DetailTpsScreen extends StatefulWidget {
   final int tpsId;
@@ -148,7 +149,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
 
     _webViewController = WebViewController()
       ..setJavaScriptMode(JavaScriptMode.unrestricted)
-      ..setBackgroundColor(const Color(0xFFE8F5E9))
+      ..setBackgroundColor(AppColors.cardBg)
       ..addJavaScriptChannel(
         'ZoomChannel',
         onMessageReceived: (JavaScriptMessage message) {
@@ -217,7 +218,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       body: Column(
         children: [
           // ============ CUSTOM APPBAR ============
@@ -243,7 +244,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+          colors: [AppColors.gradientStart, AppColors.gradientEnd],
         ),
       ),
       child: SafeArea(
@@ -406,7 +407,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF1A1A1A),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 8),
@@ -425,7 +426,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text('Coba Lagi'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF4CAF50),
+                backgroundColor: AppColors.primary,
                 foregroundColor: Colors.white,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 28,
@@ -461,7 +462,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
           Container(
             height: 240,
             width: double.infinity,
-            color: const Color(0xFFE8F5E9),
+            color: AppColors.cardBg,
             child: Stack(
               children: [
                 // WebView Map
@@ -471,20 +472,20 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
                 // Loading overlay
                 if (!_mapLoaded)
                   Container(
-                    color: const Color(0xFFE8F5E9),
+                    color: AppColors.cardBg,
                     child: const Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           CircularProgressIndicator(
-                            color: Color(0xFF4CAF50),
+                            color: AppColors.primary,
                             strokeWidth: 2.5,
                           ),
                           SizedBox(height: 12),
                           Text(
                             'Memuat peta...',
                             style: TextStyle(
-                              color: Color(0xFF2E7D32),
+                              color: AppColors.primary,
                               fontSize: 13,
                               fontWeight: FontWeight.w500,
                             ),
@@ -594,7 +595,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
                               style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF1A1A1A),
+                                color: AppColors.textPrimary,
                               ),
                             ),
                           ],
@@ -675,7 +676,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(
-                                colors: [Color(0xFF4CAF50), Color(0xFF81C784)],
+                                colors: [AppColors.gradientStart, AppColors.gradientEnd],
                               ),
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -695,7 +696,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
                                   style: const TextStyle(
                                     fontSize: 17,
                                     fontWeight: FontWeight.w800,
-                                    color: Color(0xFF1B5E20),
+                                    color: AppColors.primaryDark,
                                     height: 1.3,
                                   ),
                                 ),
@@ -706,7 +707,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
                                     vertical: 3,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFE8F5E9),
+                                    color: AppColors.cardBg,
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: const Text(
@@ -714,7 +715,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
                                     style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
-                                      color: Color(0xFF2E7D32),
+                                      color: AppColors.primary,
                                       letterSpacing: 0.3,
                                     ),
                                   ),
@@ -732,7 +733,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
                       // Alamat
                       _buildInfoDetailRow(
                         icon: Icons.place_rounded,
-                        iconColor: const Color(0xFF1976D2),
+                        iconColor: AppColors.teal,
                         label: 'Alamat Lengkap',
                         value: alamat,
                       ),
@@ -786,7 +787,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
                             ),
                           ),
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF4CAF50),
+                            backgroundColor: AppColors.primary,
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             shape: RoundedRectangleBorder(
@@ -808,10 +809,10 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8F5E9),
+                    color: AppColors.cardBg,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: const Color(0xFFC8E6C9),
+                      color: AppColors.inactive,
                       width: 1,
                     ),
                   ),
@@ -825,7 +826,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
                         ),
                         child: const Icon(
                           Icons.eco_rounded,
-                          color: Color(0xFF4CAF50),
+                          color: AppColors.primary,
                           size: 18,
                         ),
                       ),
@@ -839,7 +840,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
                               style: TextStyle(
                                 fontSize: 12,
                                 fontWeight: FontWeight.w700,
-                                color: Color(0xFF1B5E20),
+                                color: AppColors.primaryDark,
                               ),
                             ),
                             SizedBox(height: 2),
@@ -847,7 +848,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
                               'Buang sampah pada tempatnya!',
                               style: TextStyle(
                                 fontSize: 11,
-                                color: Color(0xFF2E7D32),
+                                color: AppColors.primary,
                               ),
                             ),
                           ],
@@ -904,7 +905,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
                 value,
                 style: TextStyle(
                   fontSize: 13,
-                  color: const Color(0xFF1A1A1A),
+                  color: AppColors.textPrimary,
                   fontWeight: FontWeight.w600,
                   height: 1.4,
                   fontFamily: isMono ? 'monospace' : null,
@@ -941,7 +942,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
               ),
             ],
           ),
-          child: Icon(icon, color: const Color(0xFF4CAF50), size: 22),
+          child: Icon(icon, color: AppColors.primary, size: 22),
         ),
       ),
     );
@@ -986,7 +987,7 @@ class _DetailTpsScreenState extends State<DetailTpsScreen> {
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFF1B5E20),
+                  color: AppColors.primaryDark,
                 ),
               ),
             ],

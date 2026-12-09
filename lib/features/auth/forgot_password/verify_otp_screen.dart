@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import '../../../config/api_config.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class VerifyOtpScreen extends StatefulWidget {
   final String email;
@@ -92,7 +93,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(message),
-        backgroundColor: const Color(0xFF2E7D32),
+        backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
@@ -108,8 +109,8 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF4CAF50),
-              Color(0xFF66BB6A),
+              AppColors.primary,
+              AppColors.primaryLight,
             ],
           ),
         ),
@@ -147,7 +148,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                           style: TextStyle(
                             fontSize: 28,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1B5E20),
+                            color: AppColors.primaryDark,
                             fontFamily: 'Montserrat',
                           ),
                         ),
@@ -186,10 +187,10 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                               height: 50,
                               margin: const EdgeInsets.symmetric(horizontal: 8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFF1F8E9),
+                                color: AppColors.pageBg,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
-                                  color: const Color(0xFF2E7D32),
+                                  color: AppColors.primary,
                                   width: 1,
                                 ),
                               ),
@@ -202,7 +203,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                                 style: const TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.bold,
-                                  color: Color(0xFF1B5E20),
+                                  color: AppColors.primaryDark,
                                   fontFamily: 'Montserrat',
                                 ),
                                 decoration: const InputDecoration(
@@ -225,7 +226,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                           child: const Text(
                             'Kembali ke Login?',
                             style: TextStyle(
-                              color: Color(0xFF4CAF50),
+                              color: AppColors.primary,
                               fontSize: 14,
                               fontFamily: 'Montserrat',
                             ),
@@ -239,7 +240,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                           width: double.infinity,
                           height: 52,
                           decoration: BoxDecoration(
-                            color: const Color(0xFF2E7D32),
+                            color: AppColors.primary,
                             borderRadius: BorderRadius.circular(12),
                             boxShadow: [
                               BoxShadow(
@@ -299,7 +300,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
                               child: const Text(
                                 'Kirim Ulang',
                                 style: TextStyle(
-                                  color: Color(0xFF4CAF50),
+                                  color: AppColors.primary,
                                   fontSize: 14,
                                   fontWeight: FontWeight.bold,
                                   fontFamily: 'Montserrat',
@@ -328,7 +329,7 @@ class _VerifyOtpScreenState extends State<VerifyOtpScreen> {
       context: context,
       barrierDismissible: false,
       builder: (context) => const Center(
-        child: CircularProgressIndicator(color: Color(0xFF2E7D32)),
+        child: CircularProgressIndicator(color: AppColors.primary),
       ),
     );
 

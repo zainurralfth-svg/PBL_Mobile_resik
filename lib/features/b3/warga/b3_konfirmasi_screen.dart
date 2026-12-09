@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import '../../../services/b3_service.dart';
 import 'b3_form_screen.dart' show B3FormData;
 import 'b3_terkirim_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class B3KonfirmasiScreen extends StatefulWidget {
   /// Kalau tidak diisi, dipakai data contoh (bisa dibuka sendiri tanpa W4).
@@ -23,10 +24,10 @@ class _B3KonfirmasiScreenState extends State<B3KonfirmasiScreen> {
   B3FormData get data => widget.data;
   bool _loading = false;
 
-  static const _green = Color(0xFF2E7D32);
-  static const _greenDark = Color(0xFF1B5E20);
-  static const _cream = Color(0xFFFAF4DC);
-  static const _card = Color(0xFFFFFDF5);
+  static const _green = AppColors.primary;
+  static const _greenDark = AppColors.primaryDark;
+  static const _cream = AppColors.cardBg;
+  static const _card = AppColors.pageBg;
   static const _iconTile = Color(0xFFE3EFD9);
   static const _warnBg = Color(0xFFF6EBC4);
   static const _warnFg = Color(0xFF7A5B00);
@@ -39,6 +40,7 @@ class _B3KonfirmasiScreenState extends State<B3KonfirmasiScreen> {
         idPeriode: data.idPeriode,
         jenis: data.jenis,
         beratKg: data.beratKg,
+        literL: data.literL,
         desa: data.desa,
         alamat: data.alamat,
         keterangan: data.keterangan,
@@ -71,7 +73,7 @@ class _B3KonfirmasiScreenState extends State<B3KonfirmasiScreen> {
     final rows = <_Row>[
       _Row(Icons.event_note_rounded, 'Periode', data.periodeLabel),
       _Row(Icons.recycling_rounded, 'Jenis B3', data.jenisText),
-      _Row(Icons.scale_outlined, 'Estimasi berat', data.beratText),
+      _Row(Icons.scale_outlined, 'Perkiraan', data.estimasiText),
       _Row(
         Icons.place_outlined,
         'Alamat jemput',

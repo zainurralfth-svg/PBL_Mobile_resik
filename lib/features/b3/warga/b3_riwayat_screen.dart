@@ -6,21 +6,21 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../config/api_config.dart';
+import '../../../services/B3_service.dart';
 import 'b3_detail_screen.dart';
 import 'b3_info_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 /// Ubah ke false setelah endpoint API B3 siap.
 const bool kB3UseDummyData = false;
 
 // ==================== PALET WARNA ====================
 class _C {
-  static const green = Color.fromARGB(255, 43, 30, 106);
-  static const greenDark = Color(0xFF1F4F14);
-  static const cream = Color(0xFFFFF8E1);
-  static const card = Color(0xFFFFFCF0);
-  static const chipIdle = Color(0xFFEDE5B8);
-  static const text = Color(0xFF2B2B2B);
-  static const muted = Color(0xFF6B6B6B);
+  static const green = AppColors.primary;
+  static const cream = AppColors.pageBg;
+  static const card = Colors.white;
+  static const text = AppColors.textPrimary;
+  static const muted = AppColors.textSecondary;
 }
 
 // ==================== MODEL ====================
@@ -29,7 +29,9 @@ enum B3Status {
   dijadwalkan,
   menungguVerifikasi,
   diverifikasi,
+  selesai,
   tidakSesuai,
+  tidakAdaDiTempat,
 }
 
 class B3RiwayatItem {
@@ -71,6 +73,11 @@ class B3RiwayatItem {
         return B3Status.terdaftar;
       case 'menunggu_verifikasi':
         return B3Status.menungguVerifikasi;
+      case 'selesai':
+      case 'selesai_dijemput':
+        return B3Status.selesai;
+      case 'tidak_ada_di_tempat':
+        return B3Status.tidakAdaDiTempat;
       default:
         return B3Status.dijadwalkan;
     }
@@ -105,7 +112,6 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
   List<B3RiwayatItem> _items = [];
   bool _loading = true;
   String? _error;
-  bool _onlyProcessing = false; // false = Semua Riwayat, true = Diproses
 
   static const _hari = [
     'Senin',
@@ -155,14 +161,13 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
           throw 'Silakan login ulang';
         }
         final user = jsonDecode(userDataStr);
-        // Sama dengan B3Service.getPendaftaranSaya: user_id + tipe
-        final userId = (user['id_masyarakat'] ?? user['id_pns'] ?? '')
-            .toString();
-        final tipe = (user['tipe'] ?? '').toString();
+        final identity = B3Service.userQueryParameters(
+          Map<String, dynamic>.from(user as Map),
+        );
 
         final uri = Uri.parse(
           '${ApiConfig.baseUrl}/b3/riwayat',
-        ).replace(queryParameters: {'user_id': userId, 'tipe': tipe});
+        ).replace(queryParameters: identity);
 
         final res = await http
             .get(uri, headers: ApiConfig.headers)
@@ -214,16 +219,6 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
     ),
   ];
 
-  List<B3RiwayatItem> get _filtered => _onlyProcessing
-      ? _items
-            .where(
-              (e) =>
-                  e.status != B3Status.diverifikasi &&
-                  e.status != B3Status.tidakSesuai,
-            )
-            .toList()
-      : _items;
-
   // Kelompokkan per tanggal (urutan sudah desc)
   Map<DateTime, List<B3RiwayatItem>> _grouped(List<B3RiwayatItem> list) {
     final map = <DateTime, List<B3RiwayatItem>>{};
@@ -261,85 +256,87 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
 
   Widget _buildHeader(BuildContext context) {
     return Container(
-      width: double.infinity,
-      color: _C.green,
-      padding: EdgeInsets.fromLTRB(
-        8,
-        MediaQuery.of(context).padding.top + 8,
-        16,
-        14,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.gradientStart, AppColors.gradientEnd],
+        ),
       ),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.maybePop(context),
-          ),
-          const SizedBox(width: 2),
-          const Text(
-            'Riwayat B3',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBody() {
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 16, 18),
           child: Row(
             children: [
-              Expanded(
-                child: _filterChip(
-                  'Semua Riwayat',
-                  !_onlyProcessing,
-                  () => setState(() => _onlyProcessing = false),
+              Material(
+                color: Colors.transparent,
+                child: InkWell(
+                  onTap: () => Navigator.maybePop(context),
+                  borderRadius: BorderRadius.circular(12),
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.2),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.arrow_back_ios_new,
+                      color: Colors.white,
+                      size: 16,
+                    ),
+                  ),
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: _filterChip(
-                  'Diproses',
-                  _onlyProcessing,
-                  () => setState(() => _onlyProcessing = true),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.2),
+                  ),
+                ),
+                child: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: Colors.white,
+                  size: 20,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Riwayat B3',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Semua transaksi penjemputan B3',
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
-        Expanded(child: _buildList()),
-      ],
+      ),
     );
   }
 
-  Widget _filterChip(String label, bool selected, VoidCallback onTap) {
-    return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        height: 38,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: selected ? _C.green : _C.chipIdle,
-          borderRadius: BorderRadius.circular(20),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: selected ? Colors.white : _C.text,
-          ),
-        ),
-      ),
-    );
+  Widget _buildBody() {
+    return _buildList();
   }
 
   Widget _buildList() {
@@ -376,7 +373,7 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
       );
     }
 
-    final groups = _grouped(_filtered);
+    final groups = _grouped(_items);
 
     return RefreshIndicator(
       color: _C.green,
@@ -435,9 +432,9 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
       decoration: BoxDecoration(
         color: _C.card,
         borderRadius: BorderRadius.circular(14),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x1A000000),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 8,
             offset: Offset(0, 2),
           ),
@@ -449,25 +446,51 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: AppColors.cardBg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: AppColors.primary,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 10),
               Expanded(
-                child: Text(
-                  'B3 · Periode ${item.periode}',
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w800,
-                    color: _C.green,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'B3 · Periode ${item.periode}',
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w800,
+                        color: _C.green,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    _infoLine('Jenis', item.jenis),
+                    if (item.beratTerverifikasi != null &&
+                        item.beratTerverifikasi! > 0)
+                      _infoLine(
+                        'Berat dijemput',
+                        _formatBerat(item.beratTerverifikasi),
+                      ),
+                  ],
                 ),
               ),
               _statusBadge(item.status),
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.primary,
+                size: 20,
+              ),
             ],
-          ),
-          const SizedBox(height: 6),
-          _infoLine('Jenis', item.jenis),
-          _infoLine('Est. berat', _formatBerat(item.estimasiBerat)),
-          _infoLine(
-            'Berat terverifikasi',
-            _formatBerat(item.beratTerverifikasi),
           ),
           if (item.status == B3Status.tidakSesuai &&
               (item.alasan ?? '').isNotEmpty) ...[
@@ -497,7 +520,7 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
     switch (s) {
       case B3Status.terdaftar:
         label = 'Terdaftar';
-        bg = const Color(0xFFEDE5B8);
+        bg = AppColors.cardBg;
         fg = const Color(0xFF6B5B00);
         break;
       case B3Status.dijadwalkan:
@@ -513,10 +536,20 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
       case B3Status.diverifikasi:
         label = 'Diverifikasi';
         bg = const Color(0xFFD7EDCF);
-        fg = const Color(0xFF2D6A1E);
+        fg = AppColors.primary;
+        break;
+      case B3Status.selesai:
+        label = 'Selesai';
+        bg = const Color(0xFFD7EDCF);
+        fg = AppColors.primary;
         break;
       case B3Status.tidakSesuai:
         label = 'Tidak sesuai';
+        bg = const Color(0xFFF6C9C4);
+        fg = const Color(0xFFB3261E);
+        break;
+      case B3Status.tidakAdaDiTempat:
+        label = 'Tidak ada di tempat';
         bg = const Color(0xFFF6C9C4);
         fg = const Color(0xFFB3261E);
         break;

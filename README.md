@@ -1,16 +1,22 @@
-# resik
+# RESIK
 
-A new Flutter project.
+## Menjalankan aplikasi dengan API lokal di HP fisik
 
-## Getting Started
+`localhost` hanya menunjuk ke perangkat yang menjalankan aplikasi. Untuk
+mengakses backend lokal dari HP, sambungkan HP dan laptop ke jaringan yang sama,
+lalu jalankan backend agar menerima koneksi jaringan:
 
-This project is a starting point for a Flutter application.
+```powershell
+php artisan serve --host=0.0.0.0 --port=8000
+```
 
-A few resources to get you started if this is your first Flutter project:
+Di terminal lain, jalankan Flutter dengan IPv4 laptop pada jaringan tersebut:
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```powershell
+flutter run --dart-define=API_BASE=http://<IP-laptop>:8000
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+`API_BASE` adalah alamat server tanpa `/api`; aplikasi menambahkan `/api`
+secara otomatis. Izinkan koneksi masuk TCP port 8000 di Windows Firewall pada
+jaringan tepercaya. Perintah yang sama membuat browser dan HP memakai API
+tersebut tanpa `adb reverse`. Jika IP laptop berubah, ganti nilainya.

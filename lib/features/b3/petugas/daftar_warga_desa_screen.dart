@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import '../../../config/api_config.dart';
 import 'b3_detail_jemput_screen.dart';
 import 'petugas_session.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class DaftarWargaDesaScreen extends StatefulWidget {
   final String namaDesa;
@@ -65,9 +66,9 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
           }).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF7EE),
+      backgroundColor: AppColors.pageBg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1B5E20),
+        backgroundColor: AppColors.primaryDark,
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
@@ -103,7 +104,7 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
           ),
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: Color(0xFF1B5E20)))
+                ? const Center(child: CircularProgressIndicator(color: AppColors.primaryDark))
                 : _wargaList.isEmpty
                     ? const Center(
                         child: Text(
@@ -132,13 +133,13 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFF1B5E20) : const Color(0xFFE8E5CE),
+          color: isSelected ? AppColors.primaryDark : AppColors.cardBg,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
           label,
           style: TextStyle(
-            color: isSelected ? Colors.white : const Color(0xFF333333),
+            color: isSelected ? Colors.white : AppColors.textPrimary,
             fontSize: 12,
             fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
           ),
@@ -150,16 +151,16 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
   Widget _buildWargaCard(Map<String, dynamic> item) {
   String statusDb = item['status'] ?? 'pending';
   String statusText = 'Dijadwalkan';
-  Color statusBgColor = const Color(0xFFD3E3FD);
+  Color statusBgColor = AppColors.tealLight;
   Color statusTextColor = const Color(0xFF045DBF);
    if (statusDb == 'selesai') {
     statusText = 'Selesai Dijemput';
-    statusBgColor = const Color(0xFFE8F5E9);
-    statusTextColor = const Color(0xFF2E7D32);
+    statusBgColor = AppColors.cardBg;
+    statusTextColor = AppColors.primary;
    } else if (statusDb == 'tidak_ada') {
     statusText = 'Tidak Ada di Tempat';
-    statusBgColor = const Color(0xFFFFF3E0);
-    statusTextColor = const Color(0xFFE65100);
+    statusBgColor = AppColors.b3Bg;
+    statusTextColor = AppColors.b3;
    }
     String jenisB3 = 'Limbah B3';
     if (item['items'] != null && (item['items'] as List).isNotEmpty) {
@@ -207,7 +208,7 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
                         style: const TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF1B5E20),
+                          color: AppColors.primaryDark,
                         ),
                       ),
                       const SizedBox(height: 2),
@@ -239,31 +240,38 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
             ),
             const SizedBox(height: 12),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE8E5CE),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    jenisB3,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: Color(0xFF333333),
-                      fontWeight: FontWeight.w500,
+                Expanded(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.cardBg,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      jenisB3,
+                      softWrap: true,
+                      style: const TextStyle(
+                        fontSize: 11,
+                        color: AppColors.textPrimary,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
                       'Est. ${item['est_berat'] ?? 0} kg',
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF1B5E20),
+                        color: AppColors.primaryDark,
                       ),
                     ),
                     const SizedBox(width: 4),

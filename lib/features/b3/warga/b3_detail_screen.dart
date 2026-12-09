@@ -5,19 +5,21 @@ import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
 
 import '../../../config/api_config.dart';
+import 'package:resik/theme/app_colors.dart';
+import 'b3_panduan_kemas_screen.dart';
 
 /// Ubah ke false setelah endpoint detail B3 siap.
 const bool kB3DetailUseDummy = false;
 
 class _C {
-  static const green = Color(0xFF2D6A1E);
-  static const cream = Color(0xFFFFF8E1);
-  static const card = Color(0xFFFFFCF0);
-  static const iconBg = Color(0xFFE3EDCF);
-  static const muted = Color(0xFF6B6B6B);
-  static const pending = Color(0xFFE2DDB9);
-  static const pendingText = Color(0xFF9A9777);
-  static const divider = Color(0xFFE9E3C8);
+  static const green = AppColors.primary;
+  static const cream = AppColors.pageBg;
+  static const card = Colors.white;
+  static const iconBg = AppColors.cardBg;
+  static const muted = AppColors.textSecondary;
+  static const pending = AppColors.warningBg;
+  static const pendingText = AppColors.warningText;
+  static const divider = AppColors.cardBg;
   static const red = Color(0xFFB3261E);
 }
 
@@ -26,6 +28,8 @@ enum B3DetailStatus {
   dijadwalkan,
   menungguVerifikasi,
   diverifikasi,
+  selesai,
+  tidakAdaDiTempat,
   tidakSesuai,
 }
 
@@ -41,6 +45,7 @@ class B3Detail {
   final String? beratDijemput;
   final String? tanggalDijemput;
   final String? tanggalDiperiksa;
+  final String? tanggalTidakAda;
   final B3DetailStatus status;
   final String? alasan;
 
@@ -57,8 +62,30 @@ class B3Detail {
     this.beratDijemput,
     this.tanggalDijemput,
     this.tanggalDiperiksa,
+    this.tanggalTidakAda,
     this.alasan,
   });
+
+  static String _estimasiTeks(dynamic kg, dynamic lt) {
+    String f(double v) =>
+        v % 1 == 0 ? v.toInt().toString() : v.toString().replaceAll('.', ',');
+    final k = double.tryParse('$kg') ?? 0;
+    final l = double.tryParse('$lt') ?? 0;
+    final p = <String>[if (k > 0) '${f(k)} kg', if (l > 0) '${f(l)} liter'];
+    return p.isEmpty ? '-' : p.join(' + ');
+  }
+
+  static String _petugasNama(Map<String, dynamic> j) {
+    final rawPetugas = j['petugas'];
+    final nestedNama = rawPetugas is Map
+        ? rawPetugas['nama_lengkap']
+        : rawPetugas;
+    for (final value in [nestedNama, j['nama_petugas']]) {
+      final nama = value?.toString().trim();
+      if (nama != null && nama.isNotEmpty && nama != 'null') return nama;
+    }
+    return '-';
+  }
 
   factory B3Detail.fromJson(Map<String, dynamic> j) {
     final jenis = j['jenis'];
@@ -74,19 +101,32 @@ class B3Detail {
       case 'terdaftar':
         st = B3DetailStatus.terdaftar;
         break;
+      case 'dijadwalkan':
+        st = B3DetailStatus.dijadwalkan;
+        break;
       case 'menunggu_verifikasi':
         st = B3DetailStatus.menungguVerifikasi;
         break;
+      case 'selesai':
+      case 'selesai_dijemput':
+        st = B3DetailStatus.selesai;
+        break;
+      case 'tidak_ada_di_tempat':
+      case 'tidak_ada':
+        st = B3DetailStatus.tidakAdaDiTempat;
+        break;
       default:
-        st = B3DetailStatus.dijadwalkan;
+        throw FormatException(
+          'Status pendaftaran B3 tidak dikenali: ${j['status']}',
+        );
     }
     return B3Detail(
       noPendaftaran: '${j['no_pendaftaran'] ?? '-'}',
       jenis: jenis is List ? jenis.join(', ') : '${jenis ?? '-'}',
-      estimasiBerat: '${j['estimasi_berat'] ?? '-'} kg',
+      estimasiBerat: _estimasiTeks(j['estimasi_berat'], j['estimasi_liter']),
       alamat: '${j['alamat'] ?? '-'}',
       jadwalJemput: '${j['jadwal_jemput'] ?? '-'}',
-      petugas: '${j['petugas'] ?? '-'}',
+      petugas: _petugasNama(j),
       tanggalDaftar: '${j['tanggal_daftar'] ?? '-'}',
       tanggalDijadwalkan: '${j['tanggal_dijadwalkan'] ?? '-'}',
       status: st,
@@ -95,6 +135,7 @@ class B3Detail {
           : '${j['berat_dijemput']} kg',
       tanggalDijemput: j['tanggal_dijemput']?.toString(),
       tanggalDiperiksa: j['tanggal_diperiksa']?.toString(),
+      tanggalTidakAda: j['tanggal_tidak_ada']?.toString(),
       alasan: j['alasan']?.toString(),
     );
   }
@@ -225,24 +266,20 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
         child: SizedBox(
           width: double.infinity,
           height: 48,
-          child: OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              foregroundColor: _C.green,
-              backgroundColor: _C.card,
-              side: const BorderSide(color: _C.green, width: 1.2),
+          child: ElevatedButton.icon(
+            style: ElevatedButton.styleFrom(
+              foregroundColor: Colors.white,
+              backgroundColor: _C.green,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
-            onPressed: () {
-              // TODO: arahkan ke B3InfoScreen (cara mengemas B3) jika sudah dibuat
-              // Navigator.push(context,
-              //     MaterialPageRoute(builder: (_) => const B3InfoScreen()));
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Halaman panduan belum tersedia')),
-              );
-            },
-            child: const Text(
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const B3PanduanKemasScreen()),
+            ),
+            icon: const Icon(Icons.inventory_2_outlined, size: 18),
+            label: const Text(
               'Lihat Cara Mengemas B3',
               style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
             ),
@@ -254,30 +291,63 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
 
   Widget _header(BuildContext context) {
     return Container(
-      width: double.infinity,
-      color: _C.green,
-      padding: EdgeInsets.fromLTRB(
-        8,
-        MediaQuery.of(context).padding.top + 8,
-        16,
-        14,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.gradientStart, AppColors.gradientEnd],
+        ),
       ),
-      child: Row(
-        children: [
-          IconButton(
-            icon: const Icon(Icons.arrow_back, color: Colors.white),
-            onPressed: () => Navigator.maybePop(context),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 8, 16, 16),
+          child: Row(
+            children: [
+              IconButton(
+                icon: const Icon(
+                  Icons.arrow_back_ios_new,
+                  color: Colors.white,
+                  size: 18,
+                ),
+                onPressed: () => Navigator.maybePop(context),
+              ),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(
+                  Icons.receipt_long_outlined,
+                  color: Colors.white,
+                  size: 21,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Detail Pendaftaran',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 2),
+                    Text(
+                      'Informasi dan progres penjemputan B3',
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 2),
-          const Text(
-            'Detail Pendaftaran',
-            style: TextStyle(
-              color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -319,7 +389,8 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
         padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
         children: [
           _infoCard(d),
-          if (d.status == B3DetailStatus.tidakSesuai &&
+          if ((d.status == B3DetailStatus.tidakSesuai ||
+                  d.status == B3DetailStatus.tidakAdaDiTempat) &&
               (d.alasan ?? '').isNotEmpty) ...[
             const SizedBox(height: 14),
             _alasanCard(d.alasan!),
@@ -343,9 +414,13 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
   // ---------- KARTU INFO ----------
   BoxDecoration get _cardDeco => BoxDecoration(
     color: _C.card,
-    borderRadius: BorderRadius.circular(14),
-    boxShadow: const [
-      BoxShadow(color: Color(0x1A000000), blurRadius: 8, offset: Offset(0, 2)),
+    borderRadius: BorderRadius.circular(16),
+    boxShadow: [
+      BoxShadow(
+        color: Colors.black.withValues(alpha: 0.05),
+        blurRadius: 10,
+        offset: const Offset(0, 3),
+      ),
     ],
   );
 
@@ -386,27 +461,35 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
           if (d.status == B3DetailStatus.terdaftar ||
               d.status == B3DetailStatus.dijadwalkan) ...[
             _row(Icons.battery_charging_full_outlined, 'Jenis B3', d.jenis),
-            _row(Icons.scale_outlined, 'Estimasi berat', d.estimasiBerat),
+            if (d.estimasiBerat != '-')
+              _row(Icons.scale_outlined, 'Perkiraan jumlah', d.estimasiBerat),
             _row(Icons.location_on_outlined, 'Alamat jemput', d.alamat),
             _row(
               Icons.local_shipping_outlined,
-              'Jadwal jemput',
+              d.status == B3DetailStatus.terdaftar
+                  ? 'Pilihan jadwal jemput'
+                  : 'Jadwal jemput',
               d.jadwalJemput,
+              last: d.status != B3DetailStatus.dijadwalkan,
             ),
-            _row(Icons.person_outline, 'Petugas DLH', d.petugas, last: true),
+            if (d.status == B3DetailStatus.dijadwalkan)
+              _row(Icons.person_outline, 'Petugas DLH', d.petugas, last: true),
           ] else ...[
             _row(Icons.attach_file, 'Jenis B3', d.jenis),
-            _row(
-              Icons.scale_outlined,
-              'Estimasi · berat dijemput',
-              d.beratDijemput == null
-                  ? d.estimasiBerat
-                  : '${d.estimasiBerat} · ${d.beratDijemput}',
-            ),
+            if (d.estimasiBerat != '-')
+              _row(Icons.scale_outlined, 'Perkiraan jumlah', d.estimasiBerat),
+            if (d.beratDijemput != null)
+              _row(Icons.scale_outlined, 'Berat dijemput', d.beratDijemput!),
+            if (d.petugas != '-')
+              _row(Icons.person_outline, 'Petugas DLH', d.petugas),
             _row(
               Icons.local_shipping_outlined,
-              'Dijemput',
-              d.jadwalJemput,
+              d.status == B3DetailStatus.tidakAdaDiTempat
+                  ? 'Status penjemputan'
+                  : 'Dijemput',
+              d.status == B3DetailStatus.tidakAdaDiTempat
+                  ? 'Tidak ada di tempat · ${d.tanggalTidakAda ?? '-'}'
+                  : d.tanggalDijemput ?? d.jadwalJemput,
               last: true,
             ),
           ],
@@ -501,7 +584,7 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
     switch (s) {
       case B3DetailStatus.terdaftar:
         label = 'Terdaftar';
-        bg = const Color(0xFFEDE5B8);
+        bg = AppColors.cardBg;
         fg = const Color(0xFF6B5B00);
         break;
       case B3DetailStatus.dijadwalkan:
@@ -518,6 +601,16 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
         label = 'Diverifikasi';
         bg = const Color(0xFFD7EDCF);
         fg = _C.green;
+        break;
+      case B3DetailStatus.selesai:
+        label = 'Selesai dijemput';
+        bg = const Color(0xFFD7EDCF);
+        fg = _C.green;
+        break;
+      case B3DetailStatus.tidakAdaDiTempat:
+        label = 'Tidak ada di tempat';
+        bg = const Color(0xFFF6C9C4);
+        fg = _C.red;
         break;
       case B3DetailStatus.tidakSesuai:
         label = 'Tidak sesuai';
@@ -542,8 +635,11 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
   Widget _timelineCard(B3Detail d) {
     final rejected = d.status == B3DetailStatus.tidakSesuai;
     final verified = d.status == B3DetailStatus.diverifikasi;
+    final completed = d.status == B3DetailStatus.selesai;
+    final notAtHome = d.status == B3DetailStatus.tidakAdaDiTempat;
+    final waitingForVerification =
+        d.status == B3DetailStatus.menungguVerifikasi || verified || rejected;
 
-    // Tahap yang sudah dicapai: 1 terdaftar, 2 dijadwalkan, 3 dijemput/menunggu verifikasi, 4 selesai
     int level;
     switch (d.status) {
       case B3DetailStatus.terdaftar:
@@ -556,7 +652,11 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
       case B3DetailStatus.tidakSesuai:
         level = 3;
         break;
+      case B3DetailStatus.tidakAdaDiTempat:
+        level = 2;
+        break;
       case B3DetailStatus.diverifikasi:
+      case B3DetailStatus.selesai:
         level = 4;
         break;
     }
@@ -565,6 +665,35 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
     final diperiksa = d.tanggalDiperiksa == null
         ? 'Admin memeriksa berat dan jenis'
         : 'Diperiksa admin · ${d.tanggalDiperiksa}';
+    final _Step hasilAkhir;
+    if (rejected) {
+      hasilAkhir = _Step(
+        'Selesai dijemput',
+        diperiksa,
+        done: true,
+        error: true,
+      );
+    } else if (notAtHome) {
+      hasilAkhir = _Step('Selesai dijemput', 'Penjemputan belum berhasil');
+    } else if (completed) {
+      hasilAkhir = _Step(
+        'Selesai dijemput',
+        d.tanggalDijemput == null
+            ? 'Penjemputan selesai'
+            : 'Dijemput · $dijemput',
+        done: true,
+      );
+    } else if (verified) {
+      hasilAkhir = _Step('Selesai dijemput', diperiksa, done: true);
+    } else if (waitingForVerification) {
+      hasilAkhir = _Step(
+        'Selesai dijemput',
+        'Dijemput $dijemput · Menunggu verifikasi',
+        done: true,
+      );
+    } else {
+      hasilAkhir = _Step('Selesai dijemput', 'Menunggu petugas menjemput');
+    }
 
     final steps = <_Step>[
       _Step('Terdaftar', d.tanggalDaftar, done: true),
@@ -578,18 +707,20 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
         done: level >= 2,
       ),
       _Step(
-        'Menunggu verifikasi',
-        level >= 3 ? 'Dijemput $dijemput' : 'Setelah petugas menjemput',
-        done: level >= 3,
+        'Penjemputan',
+        notAtHome
+            ? [
+                'Petugas tidak menemukan warga',
+                if (d.tanggalTidakAda != null) d.tanggalTidakAda!,
+                if ((d.alasan ?? '').isNotEmpty) d.alasan!,
+              ].join(' · ')
+            : level >= 3
+            ? 'Dijemput $dijemput'
+            : 'Menunggu petugas menjemput',
+        done: level >= 3 || notAtHome,
+        error: notAtHome,
       ),
-      if (rejected)
-        _Step('Tidak sesuai', diperiksa, done: true, error: true)
-      else
-        _Step(
-          'Diverifikasi',
-          verified ? diperiksa : 'Admin memeriksa berat dan jenis',
-          done: verified,
-        ),
+      hasilAkhir,
     ];
 
     return Container(

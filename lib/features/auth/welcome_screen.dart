@@ -1,12 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:resik/theme/app_colors.dart';
+import 'dart:math' as math;
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
+        final screenHeight = MediaQuery.of(context).size.height;
     final padding = MediaQuery.of(context).padding;
+    const maxContentHeight = 850.0; // batas agar tidak terlalu renggang di tablet
+    final minContentHeight = math.min(
+      screenHeight - padding.top - padding.bottom,
+      maxContentHeight,
+    );
 
     return Scaffold(
       body: Stack(
@@ -21,7 +28,7 @@ class WelcomeScreen extends StatelessWidget {
               'assets/images/welcome_bg3.png',
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
-                return Container(color: const Color(0xFFE8F5E9));
+                return Container(color: AppColors.cardBg);
               },
             ),
           ),
@@ -34,9 +41,8 @@ class WelcomeScreen extends StatelessWidget {
               child: Center(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
-                    minHeight: screenHeight - padding.top - padding.bottom,
-                    maxHeight:
-                        850, // Batas agar tidak terlalu renggang di tablet
+                    minHeight: minContentHeight,
+                    maxHeight: maxContentHeight,
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -97,7 +103,7 @@ class WelcomeScreen extends StatelessWidget {
                                 textAlign: TextAlign.justify,
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: Color(0xFF1B5E20),
+                                  color: AppColors.primaryDark,
                                   fontFamily: 'Montserrat',
                                   height: 1.5,
                                   fontWeight: FontWeight.w500,

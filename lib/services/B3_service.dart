@@ -22,6 +22,62 @@ class B3Service {
   /// true -> contoh "periode dibuka" (W2), false -> "belum ada periode" (W3).
   static const bool dummyAdaPeriode = true;
 
+  static Map<String, String> userQueryParameters(
+    Map<String, dynamic> storedUser,
+  ) {
+    final storedData = storedUser['data'];
+    final data = storedData is Map
+        ? Map<String, dynamic>.from(storedData)
+        : <String, dynamic>{};
+    final nestedUser = storedUser['user'] ?? data['user'];
+    final hasStoredUserFields =
+        storedUser.containsKey('id_masyarakat') ||
+        storedUser.containsKey('id_pns');
+    final user = nestedUser is Map
+        ? Map<String, dynamic>.from(nestedUser)
+        : hasStoredUserFields
+        ? storedUser
+        : data.containsKey('id_masyarakat') || data.containsKey('id_pns')
+        ? data
+        : storedUser;
+
+    final tipe =
+        (user['tipe'] ??
+                storedUser['tipe'] ??
+                storedUser['user_type'] ??
+                data['tipe'] ??
+                '')
+            .toString()
+            .toLowerCase();
+    final isPns =
+        tipe == 'pns' ||
+        (tipe.isEmpty &&
+            (user['id_pns'] ?? storedUser['id_pns'] ?? data['id_pns']) != null);
+    final normalizedType = isPns ? 'pns' : 'masyarakat';
+    final rawId = isPns
+        ? (user['id_pns'] ?? user['id'] ?? data['id_pns'] ?? data['id'])
+        : (user['id_masyarakat'] ??
+              user['id'] ??
+              data['id_masyarakat'] ??
+              data['id']);
+    final userId = int.tryParse((rawId ?? '').toString());
+
+    if (userId == null || userId <= 0) {
+      throw Exception(
+        'ID akun tidak ditemukan. Silakan logout, login kembali, lalu coba lagi.',
+      );
+    }
+
+    return {
+      'user_id': userId.toString(),
+      'tipe': normalizedType,
+      if (isPns)
+        'id_pns': userId.toString()
+      else
+        'id_masyarakat': userId.toString(),
+    };
+  }
+
   /// Periode B3 untuk desa warga. null = belum ada periode.
   static Future<B3Periode?> getPeriodeAktif({String? idDesa}) async {
     if (useDummyPeriode) {
@@ -54,6 +110,15 @@ class B3Service {
     required String userId,
     required String tipe,
   }) async {
+    final parsedUserId = int.tryParse(userId);
+    if (parsedUserId == null ||
+        parsedUserId <= 0 ||
+        !{'masyarakat', 'pns'}.contains(tipe)) {
+      throw Exception(
+        'Data akun tidak lengkap. Silakan logout lalu login kembali.',
+      );
+    }
+
     if (useDummyPendaftaran) {
       await Future.delayed(const Duration(milliseconds: 500));
       // Riwayat contoh, tidak bergantung pada ada/tidaknya periode.
@@ -68,9 +133,13 @@ class B3Service {
       ];
     }
 
-    final uri = Uri.parse(
-      '${ApiConfig.baseUrl}/b3/riwayat',
-    ).replace(queryParameters: {'user_id': userId, 'tipe': tipe});
+    final uri = Uri.parse('${ApiConfig.baseUrl}/b3/riwayat').replace(
+      queryParameters: {
+        'user_id': userId,
+        'tipe': tipe,
+        if (tipe == 'pns') 'id_pns': userId else 'id_masyarakat': userId,
+      },
+    );
     final body = await _get(uri);
     final list = (body['data'] as List? ?? const []);
     return list
@@ -86,7 +155,8 @@ class B3Service {
   static Future<Map<String, dynamic>> daftar({
     required int idPeriode,
     required List<String> jenis,
-    required double beratKg,
+    double beratKg = 0,
+    double literL = 0,
     required String desa,
     required String alamat,
     String keterangan = '',
@@ -111,13 +181,21 @@ class B3Service {
     final body = await _post(Uri.parse('${ApiConfig.baseUrl}/b3'), {
       'id_periode': idPeriode,
       if (isPns) 'id_pns': userId else 'id_masyarakat': userId,
-      'est_berat': beratKg,
-      'items': jenis.map((j) => {'jenis_b3': j, 'jumlah': 1}).toList(),
+      if (beratKg > 0) 'est_berat': beratKg,
+      if (literL > 0) 'est_liter': literL,
+      'items': jenis.map((j) => {'jenis_b3': j}).toList(),
     });
     final data = body['data'];
     return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
   }
 
+  /// Jenis B3 yang aktif, dari tabel Jenis & Harga (kategori B3) di web.
+  static Future<List<Map<String, dynamic>>> getJenis() async {
+    final body = await _get(Uri.parse(ApiConfig.b3Jenis));
+    final data = body['data'];
+    if (data is! List) return [];
+    return data.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+  }
   // ---------- helper ----------
 
   static Future<Map<String, dynamic>> _post(

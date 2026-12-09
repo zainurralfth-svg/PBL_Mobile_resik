@@ -5,6 +5,8 @@ import 'package:http/http.dart' as http;
 import '../../config/api_config.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/services.dart';
+import 'package:resik/theme/app_colors.dart';
+import '../../services/api_client.dart';
 
 class WithdrawalScreen extends StatefulWidget {
   const WithdrawalScreen({super.key});
@@ -181,7 +183,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
               Expanded(
                 child: Text(
                   'Saldo Tidak Mencukupi',
-                  style: TextStyle(color: Color(0xFF1B5E20)),
+                  style: TextStyle(color: AppColors.primaryDark),
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
@@ -203,7 +205,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
               child: Text(
                 'Tutup',
                 style: TextStyle(
-                  color: Color(0xFF4CAF50),
+                  color: AppColors.primary,
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -225,7 +227,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
         "📤 Request Body: ${jsonEncode({'id_masyarakat': tipeUser == 'masyarakat' ? userId : null, 'id_pns': tipeUser == 'pns' ? userId : null, 'tipe_user': tipeUser, 'nama_pene': _namaPenerimaCtrl.text, 'jenis_layanan': _selectedJenisLayanan, 'jenis_ewallet': _selectedJenisLayanan == 'bank' ? null : _selectedProvider, 'nama_bank': _selectedJenisLayanan == 'bank' ? _selectedProvider : null, 'nomor_ewallet': _nomorRekeningCtrl.text, 'jumlah_uang': jumlahUang})}",
       );
 
-      final response = await http
+      final response = await ApiClient
           .post(
             Uri.parse(ApiConfig.penarikanStore),
             headers: {'Content-Type': 'application/json'},
@@ -286,10 +288,6 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                 jsonEncode(penarikanData),
               );
 
-              // ✅ Update saldo di SharedPreferences
-              final newSaldo = _saldo - jumlahUang;
-              await prefs.setDouble('saldo', newSaldo);
-
               showDialog(
                 context: context,
                 barrierDismissible: false,
@@ -311,11 +309,11 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [Color(0xFF4CAF50), Color(0xFF81C784)],
+                              colors: [AppColors.gradientStart, AppColors.gradientEnd],
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: Color(0xFF4CAF50).withOpacity(0.3),
+                                color: AppColors.primary.withOpacity(0.3),
                                 blurRadius: 12,
                                 offset: Offset(0, 4),
                               ),
@@ -336,7 +334,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                           style: TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF1B5E20),
+                            color: AppColors.primaryDark,
                           ),
                         ),
 
@@ -344,7 +342,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
 
                         // ✅ Subtitle
                         Text(
-                          'Penarikan dana Anda sedang diproses',
+                          'Pengajuan penarikan Anda menunggu persetujuan admin',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 14,
@@ -357,18 +355,19 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                         // ✅ Info Cards
                         _buildInfoCard(
                           icon: Icons.account_balance_wallet_rounded,
-                          title: 'Saldo Dikurangi',
+                          title: 'Saldo Tetap',
                           subtitle:
-                              'Saldo Anda telah dikurangi secara otomatis',
-                          iconColor: Color(0xFF2196F3),
+                              'Saldo baru dipotong setelah penarikan disetujui admin',
+                          iconColor: AppColors.teal,
                         ),
 
                         const SizedBox(height: 12),
 
                         _buildInfoCard(
-                          icon: Icons.access_time_rounded,
-                          title: 'Estimasi Transfer',
-                          subtitle: '1-3 hari kerja',
+                          icon: Icons.admin_panel_settings_rounded,
+                          title: 'Persetujuan Admin',
+                          subtitle:
+                              'Admin akan meninjau pengajuan penarikan Anda',
                           iconColor: Color(0xFFFF9800),
                         ),
 
@@ -393,7 +392,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                               Navigator.pop(context);
                             },
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Color(0xFF4CAF50),
+                              backgroundColor: AppColors.primary,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),
@@ -467,7 +466,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        backgroundColor: Color(0xFF4CAF50),
+        backgroundColor: AppColors.primary,
         elevation: 0,
         leading: Padding(
           padding: const EdgeInsets.all(12),
@@ -506,7 +505,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFF4CAF50), Color(0xFF81C784)],
+            colors: [AppColors.gradientStart, AppColors.gradientEnd],
           ),
         ),
         child: SafeArea(
@@ -567,7 +566,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                           'Saldo Tersedia',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Color(0xFF1B5E20),
+                            color: AppColors.primaryDark,
                             fontFamily: 'Montserrat',
                           ),
                         ),
@@ -589,7 +588,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                             width: 20,
                             child: CircularProgressIndicator(
                               strokeWidth: 2,
-                              color: Color(0xFF4CAF50),
+                              color: AppColors.primary,
                             ),
                           )
                         : Text(
@@ -597,7 +596,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF2E7D32),
+                              color: AppColors.primary,
                               fontFamily: 'Montserrat',
                             ),
                           ),
@@ -629,8 +628,8 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                                 decoration: BoxDecoration(
                                   gradient: const LinearGradient(
                                     colors: [
-                                      Color(0xFF2E7D32),
-                                      Color(0xFF4CAF50),
+                                      AppColors.primary,
+                                      AppColors.primary,
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(8),
@@ -660,7 +659,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                                       style: TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold,
-                                        color: Color(0xFF1B5E20),
+                                        color: AppColors.primaryDark,
                                       ),
                                     ),
                                     const SizedBox(height: 2),
@@ -776,7 +775,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.bold,
-                              color: Color(0xFF1B5E20),
+                              color: AppColors.primaryDark,
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -793,7 +792,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                               labelText: 'Nominal',
                               labelStyle: const TextStyle(
                                 fontSize: 12,
-                                color: Color(0xFF1B5E20),
+                                color: AppColors.primaryDark,
                                 fontWeight: FontWeight.w600,
                               ),
                               hintText: 'Minimal Rp 50.000',
@@ -802,7 +801,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                                 fontSize: 13,
                               ),
                               filled: true,
-                              fillColor: const Color(0xFFF9FBF9),
+                              fillColor: AppColors.pageBg,
                               prefixIcon: Container(
                                 margin: const EdgeInsets.only(
                                   left: 12,
@@ -813,7 +812,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                                   vertical: 6,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFE8F5E9),
+                                  color: AppColors.cardBg,
                                   borderRadius: BorderRadius.circular(8),
                                 ),
                                 child: const Row(
@@ -822,7 +821,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                                     Icon(
                                       Icons.attach_money_rounded,
                                       size: 16,
-                                      color: Color(0xFF2E7D32),
+                                      color: AppColors.primary,
                                     ),
                                     SizedBox(width: 2),
                                     Text(
@@ -830,7 +829,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.bold,
-                                        color: Color(0xFF2E7D32),
+                                        color: AppColors.primary,
                                       ),
                                     ),
                                   ],
@@ -855,7 +854,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                               focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
                                 borderSide: const BorderSide(
-                                  color: Color(0xFF4CAF50),
+                                  color: AppColors.primary,
                                   width: 2,
                                 ),
                               ),
@@ -893,7 +892,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                             child: ElevatedButton(
                               onPressed: _isLoading ? null : _submitWithdrawal,
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFF2E7D32),
+                                backgroundColor: AppColors.primary,
                                 disabledBackgroundColor: Colors.grey[400],
                                 foregroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(
@@ -950,12 +949,12 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
           height: 32,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+              colors: [AppColors.gradientStart, AppColors.gradientEnd],
             ),
             borderRadius: BorderRadius.circular(8),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF4CAF50).withOpacity(0.3),
+                color: AppColors.primary.withOpacity(0.3),
                 blurRadius: 6,
                 offset: const Offset(0, 2),
               ),
@@ -982,7 +981,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                 style: const TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1B5E20),
+                  color: AppColors.primaryDark,
                 ),
               ),
               const SizedBox(height: 2),
@@ -1013,7 +1012,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
           label,
           style: const TextStyle(
             fontSize: 12,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -1025,10 +1024,10 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
             hintText: hint,
             hintStyle: TextStyle(color: Colors.grey[400], fontSize: 13),
             filled: true,
-            fillColor: const Color(0xFFF9FBF9),
+            fillColor: AppColors.pageBg,
             prefixIcon: Icon(
               prefixIcon,
-              color: const Color(0xFF4CAF50),
+              color: AppColors.primary,
               size: 20,
             ),
             border: OutlineInputBorder(
@@ -1041,7 +1040,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFF4CAF50), width: 2),
+              borderSide: const BorderSide(color: AppColors.primary, width: 2),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -1075,7 +1074,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
           label,
           style: const TextStyle(
             fontSize: 12,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -1086,10 +1085,10 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
             hintText: hint,
             hintStyle: TextStyle(color: Colors.grey[400], fontSize: 13),
             filled: true,
-            fillColor: const Color(0xFFF9FBF9),
+            fillColor: AppColors.pageBg,
             prefixIcon: Icon(
               prefixIcon,
-              color: const Color(0xFF4CAF50),
+              color: AppColors.primary,
               size: 20,
             ),
             border: OutlineInputBorder(
@@ -1102,7 +1101,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
-              borderSide: const BorderSide(color: Color(0xFF4CAF50), width: 2),
+              borderSide: const BorderSide(color: AppColors.primary, width: 2),
             ),
             errorBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
@@ -1119,7 +1118,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
           dropdownColor: Colors.white,
           icon: const Icon(
             Icons.keyboard_arrow_down_rounded,
-            color: Color(0xFF4CAF50),
+            color: AppColors.primary,
           ),
         ),
       ],
@@ -1161,7 +1160,7 @@ class _WithdrawalScreenState extends State<WithdrawalScreen> {
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: Color(0xFF1B5E20),
+                    color: AppColors.primaryDark,
                   ),
                 ),
                 const SizedBox(height: 4),

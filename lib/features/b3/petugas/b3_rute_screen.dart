@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import '../../../config/api_config.dart';
 import 'daftar_warga_desa_screen.dart';
 import 'petugas_session.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class B3RuteScreen extends StatefulWidget {
   const B3RuteScreen({super.key});
@@ -57,13 +58,13 @@ class _B3RuteScreenState extends State<B3RuteScreen> {
     double progress = _totalWarga > 0 ? (_dijemput / _totalWarga) : 0.0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFAF7EE),
+      backgroundColor: AppColors.pageBg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFF1B5E20),
+        backgroundColor: AppColors.primaryDark,
         title: const Text('Rute Penjemputan B3', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF1B5E20)))
+          ? const Center(child: CircularProgressIndicator(color: AppColors.primaryDark))
           : SingleChildScrollView(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -75,12 +76,12 @@ class _B3RuteScreenState extends State<B3RuteScreen> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE9E3C8)),
+                      border: Border.all(color: AppColors.cardBg),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(_wilayah.isEmpty ? 'Rute Penjemputan' : 'Rute $_wilayah', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF1B5E20))),
+                        Text(_wilayah.isEmpty ? 'Rute Penjemputan' : 'Rute $_wilayah', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.primaryDark)),
                         const SizedBox(height: 4),
                         const Text('Periode Berjalan • Status Aktif', style: TextStyle(fontSize: 11, color: Colors.grey)),
                         const SizedBox(height: 14),
@@ -88,7 +89,7 @@ class _B3RuteScreenState extends State<B3RuteScreen> {
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             const Text('Progres rute', style: TextStyle(fontSize: 12, color: Colors.grey)),
-                            Text('$_dijemput / $_totalWarga warga', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: Color(0xFF1B5E20))),
+                            Text('$_dijemput / $_totalWarga warga', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12, color: AppColors.primaryDark)),
                           ],
                         ),
                         const SizedBox(height: 8),
@@ -96,17 +97,17 @@ class _B3RuteScreenState extends State<B3RuteScreen> {
                           borderRadius: BorderRadius.circular(8),
                           child: LinearProgressIndicator(
                             value: progress,
-                            backgroundColor: const Color(0xFFE8E5CE),
-                            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF1B5E20)),
+                            backgroundColor: AppColors.cardBg,
+                            valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryDark),
                             minHeight: 6,
                           ),
                         ),
                         const SizedBox(height: 16),
                         Row(
                           children: [
-                            Expanded(child: _buildStatBox('$_totalWarga', 'Warga', const Color(0xFFE8E2B5))),
+                            Expanded(child: _buildStatBox('$_totalWarga', 'Warga', AppColors.cardBg)),
                             const SizedBox(width: 8),
-                            Expanded(child: _buildStatBox('${_totalBerat.toStringAsFixed(1)} kg', 'Est. kg', const Color(0xFFDCE8F5))),
+                            Expanded(child: _buildStatBox('${_totalBerat.toStringAsFixed(1)} kg', 'Est. kg', AppColors.tealLight)),
                             const SizedBox(width: 8),
                             Expanded(child: _buildStatBox('$_dijemput', 'Dijemput', const Color(0xFFFFE082))),
                           ],
@@ -115,7 +116,7 @@ class _B3RuteScreenState extends State<B3RuteScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  const Text('Desa dalam Rute', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF1B5E20))),
+                  const Text('Desa dalam Rute', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.primaryDark)),
                   const SizedBox(height: 10),
 
                   // --- LIST DESA DINAMIS DARI DB ---
@@ -151,7 +152,7 @@ class _B3RuteScreenState extends State<B3RuteScreen> {
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(desa['nama_desa'] ?? 'Desa', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF1B5E20))),
+                                  Text(desa['nama_desa'] ?? 'Desa', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.primaryDark)),
                                   const SizedBox(height: 4),
                                   Text('${desa['dijemput_desa']} / ${desa['total_warga_desa']} warga dijemput • est. ${desa['est_berat_desa']} kg', style: const TextStyle(fontSize: 11, color: Colors.grey)),
                                 ],
@@ -159,12 +160,12 @@ class _B3RuteScreenState extends State<B3RuteScreen> {
                               Container(
                                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFE8F5E9),
+                                  color: AppColors.cardBg,
                                   borderRadius: BorderRadius.circular(20),
                                 ),
                                 child: Text(
                                   desa['status_rute'] ?? 'Dijadwalkan',
-                                  style: const TextStyle(color: Color(0xFF2E7D32), fontSize: 11, fontWeight: FontWeight.bold),
+                                  style: const TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.bold),
                                 ),
                               ),
                             ],
@@ -185,7 +186,7 @@ class _B3RuteScreenState extends State<B3RuteScreen> {
       decoration: BoxDecoration(color: warna, borderRadius: BorderRadius.circular(12)),
       child: Column(
         children: [
-          Text(nilai, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1B5E20))),
+          Text(nilai, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
           const SizedBox(height: 2),
           Text(label, style: const TextStyle(fontSize: 10.5, color: Colors.black54)),
         ],

@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "603548742290",
-    "project_id": "resik-dlh-nganjuk",
-    "storage_bucket": "resik-dlh-nganjuk.firebasestorage.app"
+    "project_number": "907415677955",
+    "project_id": "resik-dlh-nganjuk-cc8f1",
+    "storage_bucket": "resik-dlh-nganjuk-cc8f1.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:603548742290:android:eac87c51a8257afeac2c4b",
+        "mobilesdk_app_id": "1:907415677955:android:e2fccb2f455ad1ae48b236",
         "android_client_info": {
           "package_name": "com.example.resik"
         }
@@ -15,7 +15,26 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyAcAxQiGl0fP96Fh04i8GuoX7EvAm0ODI0"
+          "current_key": "AIzaSyDDWsIaqiuCrRPyQeWK291FKImC9_QC7TI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:907415677955:android:0a03be328e96c51e48b236",
+        "android_client_info": {
+          "package_name": "com.resik.dlhnganjuk"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDDWsIaqiuCrRPyQeWK291FKImC9_QC7TI"
         }
       ],
       "services": {

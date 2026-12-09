@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:geolocator/geolocator.dart';
@@ -9,6 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import '../../config/api_config.dart';
 import 'home_admin_screen.dart';
+import 'package:resik/theme/app_colors.dart';
 
 class FormPenjemputanScreen extends StatefulWidget {
   const FormPenjemputanScreen({super.key});
@@ -24,10 +25,13 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
   final _beratCtrl = TextEditingController();
   final _keteranganCtrl = TextEditingController();
 
-  File? _imageFile;
+  XFile? _imageFile;
+  Uint8List? _imageBytes;
   final _picker = ImagePicker();
   bool _isLoading = false;
   Map<String, dynamic>? _adminData;
+    bool get _bolehAjukan =>
+      (_adminData?['level'] ?? '').toString().startsWith('bank_sampah_');
 
   @override
   void initState() {
@@ -55,7 +59,11 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
       imageQuality: 85,
     );
     if (picked != null) {
-      setState(() => _imageFile = File(picked.path));
+      final imageBytes = await picked.readAsBytes();
+      setState(() {
+        _imageFile = picked;
+        _imageBytes = imageBytes;
+      });
     }
   }
 
@@ -85,7 +93,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: Color(0xFF1A1A1A),
+                  color: AppColors.textPrimary,
                 ),
               ),
               const SizedBox(height: 20),
@@ -97,7 +105,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
                       child: _buildImageSourceButton(
                         icon: Icons.camera_alt_rounded,
                         label: 'Kamera',
-                        color: const Color(0xFF2E7D32),
+                        color: AppColors.primary,
                         onTap: () {
                           Navigator.pop(context);
                           _pickImage(ImageSource.camera);
@@ -109,7 +117,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
                       child: _buildImageSourceButton(
                         icon: Icons.photo_library_rounded,
                         label: 'Galeri',
-                        color: const Color(0xFF1976D2),
+                        color: AppColors.teal,
                         onTap: () {
                           Navigator.pop(context);
                           _pickImage(ImageSource.gallery);
@@ -269,9 +277,9 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
 
       if (_imageFile != null) {
         request.files.add(
-          await http.MultipartFile.fromPath(
+          http.MultipartFile.fromBytes(
             'foto',
-            _imageFile!.path,
+            _imageBytes!,
             filename:
                 'penjemputan_${DateTime.now().millisecondsSinceEpoch}.jpg',
           ),
@@ -309,12 +317,12 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFFE8F5E9),
+                color: AppColors.cardBg,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(
                 Icons.check_circle_rounded,
-                color: Color(0xFF2E7D32),
+                color: AppColors.primary,
                 size: 24,
               ),
             ),
@@ -322,7 +330,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
             const Text(
               'Berhasil!',
               style: TextStyle(
-                color: Color(0xFF1B5E20),
+                color: AppColors.primaryDark,
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -343,7 +351,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF2E7D32),
+              backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
               shape: RoundedRectangleBorder(
@@ -371,8 +379,29 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_adminData != null && !_bolehAjukan) {
+      return Scaffold(
+        backgroundColor: AppColors.pageBg,
+        appBar: AppBar(
+          backgroundColor: Colors.white,
+          elevation: 0,
+          iconTheme: const IconThemeData(color: Colors.black87),
+          title: const Text('Ajukan Penjemputan',
+              style: TextStyle(color: Colors.black87, fontSize: 16)),
+        ),
+        body: const Center(
+          child: Padding(
+            padding: EdgeInsets.all(28),
+            child: Text(
+              'Pengajuan penjemputan hanya dapat dilakukan oleh petugas bank sampah desa.',
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      );
+    }
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F7FA),
+      backgroundColor: AppColors.pageBg,
       appBar: AppBar(
         backgroundColor: Colors.white,
         elevation: 0,
@@ -380,12 +409,12 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
           icon: Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F8E9),
+              color: AppColors.pageBg,
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(
               Icons.arrow_back_ios_new,
-              color: Color(0xFF2E7D32),
+              color: AppColors.primary,
               size: 16,
             ),
           ),
@@ -398,7 +427,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                  colors: [AppColors.gradientStart, AppColors.gradientEnd],
                 ),
                 borderRadius: BorderRadius.circular(8),
               ),
@@ -412,7 +441,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
             const Text(
               'Ajukan Penjemputan',
               style: TextStyle(
-                color: Color(0xFF1A1A1A),
+                color: AppColors.textPrimary,
                 fontWeight: FontWeight.w700,
                 fontSize: 16,
                 letterSpacing: 0.3,
@@ -488,7 +517,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
           height: 20,
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+              colors: [AppColors.gradientStart, AppColors.gradientEnd],
             ),
             borderRadius: BorderRadius.circular(2),
           ),
@@ -502,7 +531,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
               style: const TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w700,
-                color: Color(0xFF1A1A1A),
+                color: AppColors.textPrimary,
               ),
             ),
             const SizedBox(height: 2),
@@ -529,7 +558,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
             letterSpacing: 0.3,
           ),
         ),
@@ -544,7 +573,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: _imageFile != null
-                    ? const Color(0xFF4CAF50)
+                    ? AppColors.primary
                     : Colors.grey.shade200,
                 width: _imageFile != null ? 2 : 1,
               ),
@@ -561,8 +590,8 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(11),
-                        child: Image.file(
-                          _imageFile!,
+                        child: Image.memory(
+                          _imageBytes!,
                           width: double.infinity,
                           height: double.infinity,
                           fit: BoxFit.cover,
@@ -633,13 +662,13 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE8F5E9),
+                          color: AppColors.cardBg,
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: const Icon(
                           Icons.add_a_photo_rounded,
                           size: 32,
-                          color: Color(0xFF2E7D32),
+                          color: AppColors.primary,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -648,7 +677,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: Color(0xFF1B5E20),
+                          color: AppColors.primaryDark,
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -673,7 +702,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
             letterSpacing: 0.3,
           ),
         ),
@@ -690,12 +719,12 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE8F5E9),
+                  color: AppColors.cardBg,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: const Icon(
                   Icons.access_time_rounded,
-                  color: Color(0xFF2E7D32),
+                  color: AppColors.primary,
                   size: 16,
                 ),
               ),
@@ -742,7 +771,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
             letterSpacing: 0.3,
           ),
         ),
@@ -756,7 +785,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
                 color: _lokasiCtrl.text.isNotEmpty
-                    ? const Color(0xFF4CAF50)
+                    ? AppColors.primary
                     : Colors.grey.shade200,
                 width: _lokasiCtrl.text.isNotEmpty ? 2 : 1,
               ),
@@ -774,7 +803,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
                   padding: const EdgeInsets.all(8),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF2E7D32), Color(0xFF4CAF50)],
+                      colors: [AppColors.gradientStart, AppColors.gradientEnd],
                     ),
                     borderRadius: BorderRadius.circular(10),
                   ),
@@ -795,7 +824,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
                           _lokasiCtrl.text,
                           style: const TextStyle(
                             fontSize: 13,
-                            color: Color(0xFF1A1A1A),
+                            color: AppColors.textPrimary,
                             fontWeight: FontWeight.w500,
                             height: 1.4,
                           ),
@@ -810,18 +839,18 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
                         height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Color(0xFF2E7D32),
+                          color: AppColors.primary,
                         ),
                       )
                     : Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFE8F5E9),
+                          color: AppColors.cardBg,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Icon(
                           Icons.my_location_rounded,
-                          color: Color(0xFF2E7D32),
+                          color: AppColors.primary,
                           size: 16,
                         ),
                       ),
@@ -842,7 +871,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
             letterSpacing: 0.3,
           ),
         ),
@@ -868,7 +897,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
               hintStyle: TextStyle(color: Colors.grey),
               filled: true,
               fillColor: Colors.white,
-              prefixIcon: Icon(Icons.scale_rounded, color: Color(0xFF2E7D32)),
+              prefixIcon: Icon(Icons.scale_rounded, color: AppColors.primary),
               suffixText: 'kg',
               suffixStyle: TextStyle(
                 color: Colors.grey,
@@ -905,7 +934,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF1B5E20),
+            color: AppColors.primaryDark,
             letterSpacing: 0.3,
           ),
         ),
@@ -931,7 +960,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
               hintStyle: TextStyle(color: Colors.grey),
               filled: true,
               fillColor: Colors.white,
-              prefixIcon: Icon(Icons.notes_rounded, color: Color(0xFF2E7D32)),
+              prefixIcon: Icon(Icons.notes_rounded, color: AppColors.primary),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.all(Radius.circular(12)),
                 borderSide: BorderSide.none,
@@ -958,7 +987,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: _isLoading
                   ? Colors.grey[400]
-                  : const Color(0xFF2E7D32),
+                  : AppColors.primary,
               foregroundColor: Colors.white,
               disabledBackgroundColor: Colors.grey[400],
               disabledForegroundColor: Colors.white,
@@ -966,7 +995,7 @@ class _FormPenjemputanScreenState extends State<FormPenjemputanScreen> {
                 borderRadius: BorderRadius.circular(14),
               ),
               elevation: _isLoading ? 0 : 4,
-              shadowColor: const Color(0xFF2E7D32).withOpacity(0.4),
+              shadowColor: AppColors.primary.withOpacity(0.4),
             ),
             child: _isLoading
                 ? const Row(
