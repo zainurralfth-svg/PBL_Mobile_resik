@@ -85,19 +85,6 @@ class B3DetailJemputScreen extends StatelessWidget {
         ? 'Limbah B3'
         : items.map((i) => '${i['jenis_b3']}').join(', ');
 
-    // Menghitung jumlah per item, mis. "Oli 2 kg" per baris.
-    // Coba jumlah_petugas dulu, kalau tidak ada baru jumlah.
-    final jumlahText = items.isEmpty
-        ? '-'
-        : items.map((i) {
-            final jml = double.tryParse('${i['jumlah_petugas']}') ??
-                double.tryParse('${i['jumlah']}');
-            final sat = (i['satuan'] ?? '').toString();
-            return jml != null
-                ? '${i['jenis_b3']} ${_f(jml)} $sat'.trim()
-                : '${i['jenis_b3']}';
-          }).join('\n'); 
-
     // Menghitung estimasi: "4 kg + 2 liter" (hanya tampil kalau > 0).
     final estKg = double.tryParse('${dataWarga?['est_berat']}') ?? 0;
     final estLt = double.tryParse('${dataWarga?['est_liter']}') ?? 0;
@@ -225,11 +212,6 @@ class B3DetailJemputScreen extends StatelessWidget {
                       icon: Icons.battery_charging_full_rounded,
                       title: 'Jenis B3',
                       value: jenisB3,
-                    ),
-                    _buildDetailRow(
-                      icon: Icons.inventory_2_outlined,
-                      title: 'Jumlah barang',
-                      value: jumlahText,
                     ),
                     _buildDetailRow(
                       icon: Icons.scale_outlined,
