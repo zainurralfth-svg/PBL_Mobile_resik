@@ -4,34 +4,46 @@ import 'b3_ditandai_dijemput_screen.dart';
 import 'b3_tidak_ada_sheet.dart';
 import 'package:resik/theme/app_colors.dart';
 
+// Ini seperti halaman "tanpa otak" yang hanya menampilkan titipan.
+// StatelessWidget = data tidak berubah di dalam halaman ini.
+// Halaman ini menerima satu objek dataWarga (boleh null) dari halaman Daftar.
 class B3DetailJemputScreen extends StatelessWidget {
   final Map<String, dynamic>? dataWarga;
   const B3DetailJemputScreen({super.key, this.dataWarga});
 
-  List<Map<String, dynamic>> get _items => ((dataWarga?['items'] as List?) ?? [])
-      .map((e) => Map<String, dynamic>.from(e as Map))
-      .toList();
+  // Ini seperti "panggilan singkat" untuk nama warga.
+  // Kalau nama tidak ada (null), pakai default 'Warga RESIK'.
+  // Dibuat getter supaya tidak menulis ulang logika ini berkali-kali.
+  String get _nama => dataWarga?['masyarakat']?['name']?.toString() ?? 'Warga RESIK';
 
-  static String _fmt(dynamic v) {
-    final n = double.tryParse('$v') ?? 0;
-    return n % 1 == 0 ? n.toInt().toString() : n.toString().replaceAll('.', ',');
-  }
-
+  /// Logika "tidak ada di tempat" (alasan, foto, kirim ke server) ada di
+  /// [B3TidakAdaSheet]. Di sini hanya membuka sheet dan menangani hasilnya.
+  //
+  // Ini seperti pintu darurat "warga tidak ada":
+  // buka sheet -> tunggu user memilih -> kalau berhasil (true) -> snackbar ->
+  // tutup halaman dengan mengembalikan 0.0 sebagai sinyal "ada perubahan".
+  // 0.0 BUKAN berat aktual — hanya penanda agar daftar refresh.
   Future<void> _tandaiTidakAda(BuildContext context) async {
-    final ok = await B3TidakAdaSheet.show(
+    final berhasil = await B3TidakAdaSheet.show(
       context,
       idTask: dataWarga?['id'],
-      nama: dataWarga?['masyarakat']?['name']?.toString() ?? 'Warga',
+      nama: _nama,
     );
-    if (ok == true && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Ditandai tidak ada di tempat.')),
-      );
-      Navigator.pop(context, 0.0); // non-null -> daftar warga refresh
-    }
+    if (berhasil != true || !context.mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Ditandai tidak ada di tempat.')),
+    );
+    Navigator.pop(context, 0.0); // non-null -> daftar warga refresh
   }
 
-  Future<void> _tandaiDijemput(BuildContext context, List<Map<String, dynamic>> items) async {
+  // Ini seperti pintu utama "warga dijemput":
+  // buka form input -> tunggu hasil (double berat) -> kalau berhasil,
+  // TERUSKAN hasil ke Daftar lewat pop berantai supaya Daftar tahu harus refresh.
+  Future<void> _tandaiDijemput(
+    BuildContext context,
+    List<Map<String, dynamic>> items,
+  ) async {
     final hasil = await Navigator.push<double>(
       context,
       MaterialPageRoute(
@@ -39,45 +51,88 @@ class B3DetailJemputScreen extends StatelessWidget {
           idTask: dataWarga?['id'],
           nama: dataWarga?['masyarakat']?['name']?.toString() ?? 'Warga',
           estimasiKg: double.tryParse(
-                  '${dataWarga?['berat_dijemput'] ?? dataWarga?['est_berat']}') ??
+                '${dataWarga?['berat_dijemput'] ?? dataWarga?['est_berat']}',
+              ) ??
               0.0,
           items: items,
         ),
       ),
     );
-    if (hasil != null && context.mounted) Navigator.pop(context, hasil);
+    if (hasil != null && context.mounted) {
+      Navigator.pop(context, hasil);
+    }
+  }
+
+  // Ini seperti penerjemah angka:
+  // angka bulat 4.0 -> "4"; angka desimal 2.5 -> "2,5" (format Indonesia).
+  // static = milik class, bisa dipanggil tanpa membuat objek.
+  static String _f(dynamic v) {
+    final n = double.tryParse('$v') ?? 0;
+    return n % 1 == 0 ? n.toInt().toString() : n.toString().replaceAll('.', ',');
   }
 
   @override
   Widget build(BuildContext context) {
-    final items = _items;
+    // Ini seperti menyiapkan daftar barang dengan aman:
+    // data JSON tipenya bebas -> dipaksa jadi list Map, null -> list kosong.
+    final items = ((dataWarga?['items'] as List?) ?? [])
+        .map((e) => Map<String, dynamic>.from(e as Map))
+        .toList();
 
-    final jenisB3 = items.isEmpty ? 'Limbah B3' : items.map((i) => i['jenis_b3']).join(', ');
+    // Menggabungkan label barang jadi satu kalimat:
+    // ["Oli", "Baterai"] -> "Oli, Baterai". Kalau kosong -> "Limbah B3".
+    final jenisB3 = items.isEmpty
+        ? 'Limbah B3'
+        : items.map((i) => '${i['jenis_b3']}').join(', ');
 
+    // Menghitung jumlah per item, mis. "Oli 2 kg" per baris.
+    // Coba jumlah_petugas dulu, kalau tidak ada baru jumlah.
     final jumlahText = items.isEmpty
         ? '-'
         : items.map((i) {
             final jml = double.tryParse('${i['jumlah_petugas']}') ??
                 double.tryParse('${i['jumlah']}');
             final sat = (i['satuan'] ?? '').toString();
-            return jml != null ? '${i['jenis_b3']} ${_fmt(jml)} $sat'.trim() : '${i['jenis_b3']}';
-          }).join('\n');
+            return jml != null
+                ? '${i['jenis_b3']} ${_f(jml)} $sat'.trim()
+                : '${i['jenis_b3']}';
+          }).join('\n'); 
 
+    // Menghitung estimasi: "4 kg + 2 liter" (hanya tampil kalau > 0).
     final estKg = double.tryParse('${dataWarga?['est_berat']}') ?? 0;
     final estLt = double.tryParse('${dataWarga?['est_liter']}') ?? 0;
     final estimasiText = [
-      if (estKg > 0) '${_fmt(estKg)} kg',
-      if (estLt > 0) '${_fmt(estLt)} liter',
+      if (estKg > 0) '${_f(estKg)} kg',
+      if (estLt > 0) '${_f(estLt)} liter',
     ].join(' + ');
 
-    final foto = ApiConfig.imageUrl(dataWarga?['foto_bukti']?.toString());
+    // Menghitung jumlah AKTUAL yang sudah dijemput (kg + liter).
+    // Hanya tampil kalau ada isinya.
+    final aktualKg = double.tryParse('${dataWarga?['berat_dijemput']}') ?? 0;
+    final aktualLt = double.tryParse('${dataWarga?['liter_dijemput']}') ?? 0;
+    final aktualText = [
+      if (aktualKg > 0) '${_f(aktualKg)} kg',
+      if (aktualLt > 0) '${_f(aktualLt)} liter',
+    ].join(' + ');
+
+    // Menggabungkan alasan + catatan "tidak ada" jadi satu kalimat.
+    // Buang yang null/kosong, gabung dengan ". ".
     final statusDb = dataWarga?['status_db'];
+    final tidakAdaText = [
+      dataWarga?['alasan_tidak_ada_label'],
+      dataWarga?['catatan_tidak_ada'],
+    ].where((e) => e != null && e.toString().trim().isNotEmpty).join('. ');
+
+    // Menyiapkan bahan tampilan: URL foto & ATURAN TOMBOL (business rule).
+    // Aturan ini mencegah aksi tidak sah (mis. menjemput padahal belum waktunya).
+    final foto = ApiConfig.imageUrl(dataWarga?['foto_bukti']?.toString());
     final sudahDijemput = statusDb == 'menunggu_verifikasi';
     final bisaDijemput = dataWarga?['bisa_dijemput'] == true;
     final terkunci = !bisaDijemput || statusDb == 'diverifikasi';
-    final bisaTandaiTidakAda =
-        bisaDijemput && const ['terdaftar', 'dijadwalkan', 'tidak_ada_di_tempat'].contains(statusDb);
+    final bolehTandaiTidakAda = bisaDijemput &&
+        const ['terdaftar', 'dijadwalkan', 'tidak_ada_di_tempat'].contains(statusDb);
 
+    // Memasang atap + tombol back.
     return Scaffold(
       backgroundColor: AppColors.pageBg,
       appBar: AppBar(
@@ -89,16 +144,21 @@ class B3DetailJemputScreen extends StatelessWidget {
         ),
         title: const Text(
           'Detail Penjemputan',
-          style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18),
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+          ),
         ),
       ),
       body: Column(
         children: [
+          // Membuka map dokumen: konten bisa digeser ke bawah kalau panjang.
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(16.0),
               child: Container(
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(20.0),
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
@@ -113,6 +173,7 @@ class B3DetailJemputScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Kartu identitas di bagian atas: ikon orang + nama + telepon.
                     Row(
                       children: [
                         Container(
@@ -121,8 +182,10 @@ class B3DetailJemputScreen extends StatelessWidget {
                             color: AppColors.cardBg,
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.person_outline_rounded,
-                              color: AppColors.primaryDark),
+                          child: const Icon(
+                            Icons.person_outline_rounded,
+                            color: AppColors.primaryDark,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -130,7 +193,7 @@ class B3DetailJemputScreen extends StatelessWidget {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                dataWarga?['masyarakat']?['name'] ?? 'Warga RESIK',
+                                _nama,
                                 style: const TextStyle(
                                   fontWeight: FontWeight.bold,
                                   fontSize: 16,
@@ -150,6 +213,9 @@ class B3DetailJemputScreen extends StatelessWidget {
                     const SizedBox(height: 16),
                     const Divider(color: Color(0xFFEEEEEE), thickness: 1),
                     const SizedBox(height: 12),
+
+                    // Daftar isi dokumen: baris-baris detail.
+                    // Beberapa baris hanya muncul kondisional (kalau datanya ada).
                     _buildDetailRow(
                       icon: Icons.location_on_outlined,
                       title: 'Alamat',
@@ -170,35 +236,38 @@ class B3DetailJemputScreen extends StatelessWidget {
                       title: 'Perkiraan',
                       value: estimasiText.isEmpty ? '-' : estimasiText,
                     ),
-                    if (dataWarga?['berat_dijemput'] != null)
+                    // Baris KONDISIONAL: hanya muncul kalau ada jumlah aktual.
+                    if (aktualText.isNotEmpty)
                       _buildDetailRow(
                         icon: Icons.scale,
-                        title: 'Berat aktual',
-                        value: '${dataWarga?['berat_dijemput']} kg',
+                        title: 'Jumlah aktual',
+                        value: aktualText,
                       ),
+                    // Baris KONDISIONAL: hanya muncul kalau status "tidak_ada_di_tempat".
                     if (statusDb == 'tidak_ada_di_tempat')
                       _buildDetailRow(
                         icon: Icons.person_off_outlined,
                         title: 'Tidak ada di tempat',
-                        value: [
-                          dataWarga?['alasan_tidak_ada_label'],
-                          dataWarga?['catatan_tidak_ada'],
-                        ]
-                            .where((e) => e != null && e.toString().trim().isNotEmpty)
-                            .join('. '),
+                        value: tidakAdaText.isEmpty ? '-' : tidakAdaText,
                       ),
                     _buildDetailRow(
                       icon: Icons.note_alt_outlined,
                       title: 'Keterangan',
-                      value: dataWarga?['catatan_verifikasi']?.toString() ?? 'Tidak ada catatan',
+                      value: dataWarga?['catatan_verifikasi']?.toString() ??
+                          'Tidak ada catatan',
                       isLast: foto.isEmpty,
                     ),
+                    // Foto bukti: hanya tampil kalau ada foto.
+                    // Kalau gambar gagal dimuat, tampilkan teks pengganti.
                     if (foto.isNotEmpty) ...[
                       const SizedBox(height: 4),
                       const Text(
                         'Foto bukti',
                         style: TextStyle(
-                            fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w500),
+                          fontSize: 11,
+                          color: Colors.grey,
+                          fontWeight: FontWeight.w500,
+                        ),
                       ),
                       const SizedBox(height: 8),
                       ClipRRect(
@@ -211,8 +280,10 @@ class B3DetailJemputScreen extends StatelessWidget {
                           errorBuilder: (_, __, ___) => const SizedBox(
                             height: 60,
                             child: Center(
-                              child: Text('Foto tidak dapat dimuat',
-                                  style: TextStyle(fontSize: 11, color: Colors.grey)),
+                              child: Text(
+                                'Foto tidak dapat dimuat',
+                                style: TextStyle(fontSize: 11, color: Colors.grey),
+                              ),
                             ),
                           ),
                         ),
@@ -223,6 +294,10 @@ class B3DetailJemputScreen extends StatelessWidget {
               ),
             ),
           ),
+
+          // Tombol aksi yang DIKUNCI sesuai aturan.
+          // Kalau terkunci -> tombol disabled (null). Teks tombol juga dinamis.
+          // Tombol "Tidak Ada" hanya muncul kalau diizinkan.
           Container(
             padding: const EdgeInsets.all(16),
             decoration: const BoxDecoration(color: AppColors.pageBg),
@@ -238,7 +313,9 @@ class B3DetailJemputScreen extends StatelessWidget {
                         backgroundColor: AppColors.primaryDark,
                         disabledBackgroundColor: Colors.grey,
                         padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                       ),
                       child: Text(
                         !bisaDijemput
@@ -247,11 +324,15 @@ class B3DetailJemputScreen extends StatelessWidget {
                                 ? 'Perbarui Data Penjemputan'
                                 : 'Tandai Dijemput',
                         style: const TextStyle(
-                            color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 14,
+                        ),
                       ),
                     ),
                   ),
-                  if (bisaTandaiTidakAda) ...[
+                  // Tombol "Tidak Ada" HANYA muncul kalau diizinkan ("..." = spread).
+                  if (bolehTandaiTidakAda) ...[
                     const SizedBox(height: 8),
                     SizedBox(
                       width: double.infinity,
@@ -261,11 +342,14 @@ class B3DetailJemputScreen extends StatelessWidget {
                           foregroundColor: Colors.red.shade700,
                           side: BorderSide(color: Colors.red.shade700),
                           padding: const EdgeInsets.symmetric(vertical: 14),
-                          shape:
-                              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
                         ),
-                        child: const Text('Tidak Ada di Tempat',
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                        child: const Text(
+                          'Tidak Ada di Tempat',
+                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 14),
+                        ),
                       ),
                     ),
                   ],
@@ -278,6 +362,9 @@ class B3DetailJemputScreen extends StatelessWidget {
     );
   }
 
+  // Ini seperti "cetakan" baris detail yang bisa dipakai berulang.
+  // Satu cetakan: ikon kecil + judul abu-abu + nilai tebal + garis
+  // (kecuali baris terakhir). Dipakai berkali-kali -> hindari duplikasi kode.
   Widget _buildDetailRow({
     required IconData icon,
     required String title,
@@ -285,7 +372,7 @@ class B3DetailJemputScreen extends StatelessWidget {
     bool isLast = false,
   }) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 12.0),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -302,15 +389,23 @@ class B3DetailJemputScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(title,
-                    style: const TextStyle(
-                        fontSize: 11, color: Colors.grey, fontWeight: FontWeight.w500)),
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: Colors.grey,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
                 const SizedBox(height: 4),
-                Text(value,
-                    style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.bold,
-                        color: AppColors.primaryDark)),
+                Text(
+                  value,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: AppColors.primaryDark,
+                  ),
+                ),
                 const SizedBox(height: 8),
                 if (!isLast)
                   const Divider(color: Color(0xFFEEEEEE), thickness: 1, height: 1),

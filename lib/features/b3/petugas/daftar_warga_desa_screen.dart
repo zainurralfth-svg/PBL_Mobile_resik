@@ -1,3 +1,5 @@
+// Ini seperti mengambil bahan masakan dari kulkas — kita butuh alat dari luar.
+// Tanpa import, kode tidak kenal alat-alat ini.
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -6,6 +8,8 @@ import 'b3_detail_jemput_screen.dart';
 import 'petugas_session.dart';
 import 'package:resik/theme/app_colors.dart';
 
+// Ini seperti membuat "kartu undangan".
+// Kamu harus tulis nama (wajib), tapi nomor meja boleh dikosongkan.
 class DaftarWargaDesaScreen extends StatefulWidget {
   final String namaDesa;
   final int? idDesa;
@@ -15,21 +19,32 @@ class DaftarWargaDesaScreen extends StatefulWidget {
     this.idDesa,
   });
 
+  // Ini seperti memisahkan "wajah" dan "otak" halaman.
+  // createState() = "buatkan OTAK untuk wajah ini".
   @override
   State<DaftarWargaDesaScreen> createState() => _DaftarWargaDesaScreenState();
 }
 
+// Ini OTAK halaman — semua data dan logika disimpan di sini.
 class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
+  // Ini seperti menyiapkan papan tulis kosong.
+  // Ada 3 tempat: filter aktif, daftar warga, dan lampu "sedang memuat".
   String _selectedFilter = 'Semua';
   List<dynamic> _wargaList = [];
   bool _isLoading = true;
 
+  // Ini seperti "saat pintu dibuka, langsung nyalakan lampu".
+  // initState() otomatis jalan SEKALI saat halaman pertama dibuka.
   @override
   void initState() {
     super.initState();
     _fetchWargaFromDatabase();
   }
 
+  // Ini seperti menelepon kantor pusat minta daftar tugas.
+  // Alurnya: tanya "siapa saya?" (ID petugas) -> susun alamat (URL) -> telepon ->
+  // tunggu jawaban -> kalau "OK", catat data & matikan lampu loading ->
+  // kalau error, tangkap di catch dan matikan lampu juga.
   Future<void> _fetchWargaFromDatabase() async {
     try {
       final idPetugas = await PetugasSession.getId();
@@ -51,6 +66,8 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
     }
   }
 
+  // Ini seperti menyaring daftar belanja.
+  // "Semua" -> pakai semua; selain itu -> saring satu per satu sesuai status.
   @override
   Widget build(BuildContext context) {
     final filteredList = _selectedFilter == 'Semua'
@@ -63,6 +80,8 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
             return false;
           }).toList();
 
+    // Ini seperti memasang atap dan papan nama rumah.
+    // Scaffold = kerangka halaman, AppBar = papan nama di atas.
     return Scaffold(
       backgroundColor: AppColors.pageBg,
       appBar: AppBar(
@@ -80,6 +99,8 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
       ),
       body: Column(
         children: [
+          // Ini seperti barisan tombol kategori yang bisa digeser ke samping
+          // (seperti tab "Semua / Motor / Mobil" di aplikasi ojek online).
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: SingleChildScrollView(
@@ -97,6 +118,11 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
               ),
             ),
           ),
+
+          // Ini seperti memilih apa yang ditampilkan di etalase:
+          // (1) masih loading -> spinner berputar,
+          // (2) data kosong -> teks "Belum ada data",
+          // (3) ada data -> daftar kartu yang bisa digeser.
           Expanded(
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator(color: AppColors.primaryDark))
@@ -121,6 +147,8 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
     );
   }
 
+  // Ini seperti tombol kategori yang menyala saat diklik.
+  // Aktif -> warna gelap + teks putih tebal. Tidak aktif -> warna kartu + teks biasa.
   Widget _buildFilterChip(String label) {
     final isSelected = _selectedFilter == label;
     return GestureDetector(
@@ -143,25 +171,35 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
     );
   }
 
+  // Ini seperti memilih "seragam" badge sesuai status,
+  // lalu menata isi kartu dari atas ke bawah.
   Widget _buildWargaCard(Map<String, dynamic> item) {
-  String statusDb = item['status'] ?? 'pending';
-  String statusText = 'Dijadwalkan';
-  Color statusBgColor = AppColors.tealLight;
-  Color statusTextColor = const Color(0xFF045DBF);
-   if (statusDb == 'selesai') {
-    statusText = 'Selesai Dijemput';
-    statusBgColor = AppColors.cardBg;
-    statusTextColor = AppColors.primary;
-   } else if (statusDb == 'tidak_ada') {
-    statusText = 'Tidak Ada di Tempat';
-    statusBgColor = AppColors.b3Bg;
-    statusTextColor = AppColors.b3;
-   }
+    // Memilih seragam badge sesuai status:
+    // pending -> biru "Dijadwalkan", selesai -> hijau, tidak_ada -> oranye.
+    String statusDb = item['status'] ?? 'pending';
+    String statusText = 'Dijadwalkan';
+    Color statusBgColor = AppColors.tealLight;
+    Color statusTextColor = const Color(0xFF045DBF);
+    if (statusDb == 'selesai') {
+      statusText = 'Selesai Dijemput';
+      statusBgColor = AppColors.cardBg;
+      statusTextColor = AppColors.primary;
+    } else if (statusDb == 'tidak_ada') {
+      statusText = 'Tidak Ada di Tempat';
+      statusBgColor = AppColors.b3Bg;
+      statusTextColor = AppColors.b3;
+    }
+
+    // Menggabungkan label barang jadi satu kalimat:
+    // ["Oli", "Baterai"] -> "Oli, Baterai". Kalau kosong -> "Limbah B3".
     String jenisB3 = 'Limbah B3';
     if (item['items'] != null && (item['items'] as List).isNotEmpty) {
       jenisB3 = item['items'].map((i) => i['jenis_b3']).join(', ');
     }
 
+    // Ini seperti pintu yang bisa dibuka ke halaman lain.
+    // Tap kartu -> buka Detail sambil menitipkan data -> tunggu sampai ditutup ->
+    // kalau Detail mengembalikan nilai (ada aksi berhasil) -> refresh daftar.
     return GestureDetector(
       onTap: () async {
         final result = await Navigator.push(
@@ -170,11 +208,12 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
             builder: (_) => B3DetailJemputScreen(dataWarga: item),
           ),
         );
-
         if (result != null && mounted) {
           _fetchWargaFromDatabase();
         }
       },
+      // Ini seperti membuat kartu nama yang cantik:
+      // kotak putih, sudut bulat, bayangan tipis.
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -188,9 +227,11 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
             ),
           ],
         ),
+        // Menata isi kartu dari atas ke bawah.
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Baris 1: nama + alamat (kiri, mengisi ruang) dan badge status (kanan).
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -234,14 +275,13 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
               ],
             ),
             const SizedBox(height: 12),
+            // Baris 2: jenis B3 (kiri, mengisi ruang) + estimasi berat & panah ">" (kanan).
+            // Panah ">" = tanda "bisa dibuka".
             Row(
               children: [
                 Expanded(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: AppColors.cardBg,
                       borderRadius: BorderRadius.circular(8),
