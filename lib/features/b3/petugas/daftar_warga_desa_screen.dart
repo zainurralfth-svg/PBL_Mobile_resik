@@ -11,7 +11,7 @@ class DaftarWargaDesaScreen extends StatefulWidget {
   final int? idDesa;
   const DaftarWargaDesaScreen({
     super.key,
-    this.namaDesa = 'Desa Bagor',
+    required this.namaDesa,
     this.idDesa,
   });
 
@@ -24,8 +24,6 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
   List<dynamic> _wargaList = [];
   bool _isLoading = true;
 
-  String get baseUrl => ApiConfig.baseUrl;
-
   @override
   void initState() {
     super.initState();
@@ -35,7 +33,7 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
   Future<void> _fetchWargaFromDatabase() async {
     try {
       final idPetugas = await PetugasSession.getId();
-      var url = '$baseUrl/petugas/b3-tasks?id_petugas=$idPetugas';
+      var url = '${ApiConfig.baseUrl}/petugas/b3-tasks?id_petugas=$idPetugas';
       if (widget.idDesa != null) url += '&id_desa=${widget.idDesa}';
       final response = await http.get(Uri.parse(url));
       if (response.statusCode == 200) {
@@ -70,10 +68,7 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.primaryDark,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
-        ),
+        foregroundColor: Colors.white,
         title: Text(
           widget.namaDesa,
           style: const TextStyle(
