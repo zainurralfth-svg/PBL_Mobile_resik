@@ -6,10 +6,10 @@
 import 'package:flutter/material.dart';
 import 'package:resik/theme/app_colors.dart';
 
-class B3PanduanKemasScreen extends StatelessWidget {
+class B3PanduanKemasScreen extends StatelessWidget { 
   const B3PanduanKemasScreen({super.key});
 
-  static const _umum = <String>[
+  static const _umum = <String>[ // ATURAN UMUM 
     'Pisahkan B3 dari sampah organik dan anorganik. Jangan dimasukkan ke kantong sampah rumah tangga.',
     'Jangan mencampur jenis B3 dalam satu wadah, misalnya cat dengan baterai.',
     'Gunakan wadah yang kuat dan tertutup rapat. Ikat atau lakban supaya tidak terbuka saat diangkat.',
@@ -319,7 +319,7 @@ class B3PanduanKemasScreen extends StatelessWidget {
     ),
   );
 
-  Widget _larangan() => Container(
+  Widget _larangan() => Container( 
     width: double.infinity,
     padding: const EdgeInsets.all(14),
     decoration: BoxDecoration(

@@ -90,9 +90,9 @@ class B3Periode {
   String get judul =>
       'Periode ${_namaBulanPanjang[tglJemput.month - 1]} ${tglJemput.year}';
 
-  bool get pendaftaranDibuka => status == 'Dibuka';
+  bool get pendaftaranDibuka => status == 'Dibuka';// ini buat ngecek status periode apakah dibuka atau tidak 
 
-  factory B3Periode.fromJson(Map<String, dynamic> json) {
+  factory B3Periode.fromJson(Map<String, dynamic> json) { //mengubah json dari backend ke object b3 periode 
     return B3Periode(
       id: int.tryParse(json['id_periode'].toString()) ?? 0,
       kecamatan: (json['kecamatan'] ?? '').toString(),
@@ -140,7 +140,7 @@ class B3Pendaftaran {
     return '$est$jemput';
   }
 
-  factory B3Pendaftaran.fromJson(Map<String, dynamic> json) {
+  factory B3Pendaftaran.fromJson(Map<String, dynamic> json) { // mengubah json dari backen ke object b3 pendaftaran
     return B3Pendaftaran(
       id: int.tryParse(json['id_pendaftaran'].toString()) ?? 0,
       jenisTeks: (json['jenis_teks'] ?? '').toString(),

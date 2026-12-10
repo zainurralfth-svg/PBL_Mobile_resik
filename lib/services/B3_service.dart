@@ -95,14 +95,14 @@ class B3Service {
         status: 'Dibuka',
       );
     }
-
+// get periode aktif dari backend 
     final uri = Uri.parse(
-      '${ApiConfig.baseUrl}/b3/periode-aktif',
+      '${ApiConfig.baseUrl}/b3/periode-aktif', 
     ).replace(queryParameters: {'id_desa': idDesa ?? ''});
     final body = await _get(uri);
     final data = body['data'];
     if (data == null) return null;
-    return B3Periode.fromJson(Map<String, dynamic>.from(data as Map));
+    return B3Periode.fromJson(Map<String, dynamic>.from(data as Map)); //mengembalikan data periode dari backend jadi b3 periode object 
   }
 
   /// Ringkasan pendaftaran B3 milik warga.
@@ -132,8 +132,8 @@ class B3Service {
         ),
       ];
     }
-
-    final uri = Uri.parse('${ApiConfig.baseUrl}/b3/riwayat').replace(
+   // get pendaftaran saya dari backend 
+    final uri = Uri.parse('${ApiConfig.baseUrl}/b3/riwayat').replace( 
       queryParameters: {
         'user_id': userId,
         'tipe': tipe,
@@ -143,7 +143,7 @@ class B3Service {
     final body = await _get(uri);
     final list = (body['data'] as List? ?? const []);
     return list
-        .map((e) => B3Pendaftaran.fromJson(Map<String, dynamic>.from(e as Map)))
+        .map((e) => B3Pendaftaran.fromJson(Map<String, dynamic>.from(e as Map))) // mengubah json dari backend ke object be pendaftaran
         .toList();
   }
 
@@ -152,7 +152,7 @@ class B3Service {
   ///
   /// TODO: samakan nama field di bawah dengan B3WargaController@store / Postman yang
   /// sudah berhasil menyimpan ke database.
-  static Future<Map<String, dynamic>> daftar({
+  static Future<Map<String, dynamic>> daftar({ // kirim pendafatran ke backend 
     required int idPeriode,
     required List<String> jenis,
     double beratKg = 0,
@@ -189,7 +189,7 @@ class B3Service {
     return data is Map ? Map<String, dynamic>.from(data) : <String, dynamic>{};
   }
 
-  /// Jenis B3 yang aktif, dari tabel Jenis & Harga (kategori B3) di web.
+  /// Jenis B3 yang aktif, dari tabel Jenis & Harga (kategori B3) di web ,MUNCUL DI MOBILE 
   static Future<List<Map<String, dynamic>>> getJenis() async {
     final body = await _get(Uri.parse(ApiConfig.b3Jenis));
     final data = body['data'];
