@@ -10,12 +10,18 @@ import 'package:resik/theme/app_colors.dart';
 
 /// Satu-satunya tempat logika "Tandai Tidak Ada di Tempat".
 /// Dipanggil lewat [B3TidakAdaSheet.show]; hasil `true` = berhasil disimpan.
+
+// Ini seperti membuat "formulir panel bawah" untuk menandai warga tidak ada.
+// StatefulWidget karena isi formulir berubah-ubah (pilihan alasan, foto, catatan).
 class B3TidakAdaSheet extends StatefulWidget {
   final dynamic idTask;
   final String nama;
 
   const B3TidakAdaSheet({super.key, required this.idTask, required this.nama});
 
+  // Ini seperti "pintu" untuk membuka panel dari file lain.
+  // Mengembalikan Future<bool?>: true = tersimpan, false = batal, null = ditutup.
+  // isScrollControlled: true -> panel boleh tinggi saat keyboard muncul.
   static Future<bool?> show(
     BuildContext context, {
     required dynamic idTask,
@@ -33,11 +39,14 @@ class B3TidakAdaSheet extends StatefulWidget {
   State<B3TidakAdaSheet> createState() => _B3TidakAdaSheetState();
 }
 
+// Ini OTAK panel: menyimpan pilihan alasan, bytes foto, catatan, error, dan loading.
 class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
   static const _hijau = AppColors.primaryDark;
   static const _oranye = AppColors.b3;
 
-  // kode (dikirim ke server) -> label. Harus sama dengan B3Pendaftaran::ALASAN_TIDAK_ADA
+  // Ini seperti "daftar menu" alasan yang tersedia.
+  // Kode (dikirim ke server) dipisah dari label (ditampilkan ke user).
+  // Harus sama dengan backend -> kontrak API.
   static const Map<String, String> _alasan = {
     'rumah_kosong': 'Rumah kosong',
     'tidak_bisa_dihubungi': 'Warga tidak bisa dihubungi',
@@ -52,12 +61,17 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
   bool _loading = false;
   String? _error;
 
+  // Ini seperti "bersih-bersih saat pindah rumah".
+  // Wajib hapus controller supaya tidak bocor memori (memory leak).
   @override
   void dispose() {
     _catatanCtrl.dispose();
     super.dispose();
   }
 
+  // Ini seperti mengambil foto bukti dengan kamera/galeri.
+  // Foto dikompres (kualitas 70%, lebar maks 1280) supaya upload ringan.
+  // Kalau berhasil: simpan bytes ke state, hapus error.
   Future<void> _ambilFoto(ImageSource sumber) async {
     try {
       final f = await _picker.pickImage(
@@ -79,8 +93,10 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
     }
   }
 
+  // Ini seperti menu pilihan "Kamera atau Galeri?".
+  // Kalau di web -> langsung galeri (web tidak punya kamera).
+  // Kalau di HP -> tampilkan bottom sheet dengan 2 pilihan.
   void _pilihFoto() {
-    // Web/desktop umumnya tidak punya kamera: langsung galeri.
     if (kIsWeb) {
       _ambilFoto(ImageSource.gallery);
       return;
@@ -113,6 +129,10 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
     );
   }
 
+  // Ini seperti "satpam" yang memeriksa formulir sebelum dikirim.
+  // Tiga validasi: (1) alasan wajib dipilih, (2) kalau "Lainnya" catatan wajib,
+  // (3) foto bukti wajib ada. Kalau gagal -> tampilkan error dan berhenti.
+  // Kalau lolos -> cek sesi petugas, lalu kirim paket (foto + data) ke server.
   Future<void> _kirim() async {
     final catatan = _catatanCtrl.text.trim();
 
@@ -140,6 +160,9 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
         throw Exception('Sesi petugas tidak ditemukan. Silakan login ulang.');
       }
 
+      // Ini seperti mengirim paket berisi foto + data ke kantor pusat.
+      // MultipartRequest = paket yang bisa berisi file + teks sekaligus.
+      // Timeout 60 detik karena upload foto bisa lambat.
       final req = http.MultipartRequest(
         'POST',
         Uri.parse(ApiConfig.petugasB3TaskTidakAda(widget.idTask)),
@@ -155,6 +178,8 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
       final streamed = await req.send().timeout(const Duration(seconds: 60));
       final response = await http.Response.fromStream(streamed);
 
+      // Ini seperti membaca balasan kantor pusat dengan aman.
+      // Kalau server balas HTML (bukan JSON), beri pesan jelas, bukan crash.
       Map<String, dynamic> body;
       try {
         body = jsonDecode(response.body) as Map<String, dynamic>;
@@ -164,6 +189,9 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
         );
       }
 
+      // Ini seperti memeriksa balasan dengan "dua kunci":
+      // cek status HTTP DAN flag success di body.
+      // Karena beberapa API balas 200 tapi success: false.
       if (response.statusCode != 200 || body['success'] == false) {
         throw Exception(
           (body['message'] ?? 'Gagal menyimpan (kode ${response.statusCode}).')
@@ -171,8 +199,11 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
         );
       }
 
+      // Sukses -> tutup panel, kembalikan true (sinyal "berhasil disimpan").
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
+      // Kalau error -> tampilkan DI DALAM panel (bukan snackbar),
+      // supaya user bisa perbaiki tanpa menutup.
       if (!mounted) return;
       setState(() {
         _loading = false;
@@ -183,6 +214,9 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
 
   @override
   Widget build(BuildContext context) {
+    // Ini seperti panel yang "naik" saat keyboard muncul.
+    // Padding bawah = 16 + tinggi keyboard -> field tidak tertutup keyboard.
+    // Sudut bulat hanya di atas + ada "handle" garis kecil di atas.
     return Container(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -201,6 +235,7 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // "Handle" kecil di atas panel (garis abu-abu).
               Center(
                 child: Container(
                   width: 40,
@@ -212,6 +247,8 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
                 ),
               ),
               const SizedBox(height: 16),
+
+              // Judul + deskripsi panel.
               const Text(
                 'Tandai Tidak Ada di Tempat',
                 style: TextStyle(
@@ -228,6 +265,9 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
                 style: const TextStyle(fontSize: 12, color: Colors.grey, height: 1.4),
               ),
               const SizedBox(height: 12),
+
+              // Ini seperti daftar pilihan radio (alasan).
+              // "..." = spread: masukkan semua widget hasil map sekaligus.
               ..._alasan.entries.map(
                 (e) => RadioListTile<String>(
                   value: e.key,
@@ -245,6 +285,11 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
                 ),
               ),
               const SizedBox(height: 8),
+
+              // Ini seperti area unggah foto bukti (wajib).
+              // Kalau belum ada foto: tampilkan ikon + teks.
+              // Kalau sudah ada: tampilkan gambarnya.
+              // Border jadi merah kalau ada error dan foto belum diisi.
               const Text(
                 'Foto Bukti (wajib)',
                 style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold),
@@ -286,6 +331,7 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
                         ),
                 ),
               ),
+              // Tombol "Ganti foto" hanya muncul kalau sudah ada foto.
               if (_foto != null)
                 TextButton.icon(
                   onPressed: _loading ? null : _pilihFoto,
@@ -293,6 +339,9 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
                   label: const Text('Ganti foto'),
                 ),
               const SizedBox(height: 8),
+
+              // Ini seperti kolom catatan.
+              // Label berubah jadi "wajib" kalau pilih "Lainnya".
               TextField(
                 controller: _catatanCtrl,
                 enabled: !_loading,
@@ -309,6 +358,8 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
                   ),
                 ),
               ),
+
+              // Ini seperti pesan error yang muncul kalau ada masalah.
               if (_error != null) ...[
                 const SizedBox(height: 4),
                 Text(
@@ -317,6 +368,11 @@ class _B3TidakAdaSheetState extends State<B3TidakAdaSheet> {
                 ),
               ],
               const SizedBox(height: 12),
+
+              // Ini seperti dua tombol di bawah: "Batal" dan "Simpan".
+              // Batal -> tutup panel, kembalikan false.
+              // Simpan -> panggil _kirim, berubah jadi spinner saat loading.
+              // Keduanya disabled saat loading -> cegah double submit.
               Row(
                 children: [
                   Expanded(
