@@ -205,7 +205,13 @@ class _DaftarWargaDesaScreenState extends State<DaftarWargaDesaScreen> {
         final result = await Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => B3DetailJemputScreen(dataWarga: item),
+            builder: (_) => B3DetailJemputScreen(
+              dataWarga: item,
+              fallbackBuilder: (_) => DaftarWargaDesaScreen(
+                namaDesa: widget.namaDesa,
+                idDesa: widget.idDesa,
+              ),
+            ),
           ),
         );
         if (result != null && mounted) {

@@ -583,6 +583,7 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
     final String jenisLayanan = (data['jenis_layanan'] ?? 'e-wallet')
         .toString();
     final String namaBank = (data['nama_bank'] ?? '').toString();
+    final buktiTransfer = _getBuktiTransfer(data);
 
     final statusLower = status.toLowerCase().trim();
 
@@ -820,6 +821,27 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
                 ],
               ),
             ),
+            if (buktiTransfer != null) ...[
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Icon(
+                    Icons.receipt_long_rounded,
+                    size: 16,
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: 6),
+                  const Text(
+                    'Bukti transfer tersedia',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppColors.primary,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
+              ),
+            ],
 
             // Alasan Penolakan (jika ada)
             if (statusLower == 'ditolak' &&
@@ -880,6 +902,22 @@ class _RiwayatPenarikanScreenState extends State<RiwayatPenarikanScreen>
         ),
       ),
     );
+  }
+
+  String? _getBuktiTransfer(Map<String, dynamic> data) {
+    for (final key in const [
+      'bukti_transfer',
+      'foto_bukti_transfer',
+      'bukti_penarikan',
+      'foto_bukti',
+      'bukti_pembayaran',
+    ]) {
+      final value = data[key]?.toString().trim();
+      if (value != null && value.isNotEmpty && value.toLowerCase() != 'null') {
+        return value;
+      }
+    }
+    return null;
   }
 
   Widget _buildInfoRow(String label, String value, IconData icon) {

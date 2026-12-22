@@ -9,6 +9,7 @@ import 'qr_barcode_screen.dart';
 import '../home/artikel_detail_screen.dart';
 import '../home/artikel_list_screen.dart';
 import 'form_penjemputan_screen.dart';
+import 'petugas_bottom_nav.dart';
 import '../shared/jenis_sampah_list_screen.dart';
 import 'riwayat_setor_admin_screen.dart';
 import 'riwayat_penjemputan_admin_screen.dart';
@@ -371,47 +372,35 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   }
 
   Widget _buildConsistentBottomNavWithBubbles() {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            transitionBuilder: (Widget child, Animation<double> animation) {
-              return SlideTransition(
-                position: Tween<Offset>(
-                  begin: const Offset(0, 0.5),
-                  end: Offset.zero,
-                ).animate(animation),
-                child: FadeTransition(opacity: animation, child: child),
-              );
-            },
-            child: (_isBankSampah &&
-                    _selectedIndex < _navKeys.length &&
-                    _navKeys[_selectedIndex] == 'riwayat')
-                ? Container(
-                    key: const ValueKey<String>('riwayat_bubbles'),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 20,
-                      vertical: 10,
-                    ),
-                    child: _buildRiwayatBubbles(),
-                  )
-                : const SizedBox.shrink(),
-          ),
-          _buildNavItems(),
-        ],
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          transitionBuilder: (Widget child, Animation<double> animation) {
+            return SlideTransition(
+              position: Tween<Offset>(
+                begin: const Offset(0, 0.5),
+                end: Offset.zero,
+              ).animate(animation),
+              child: FadeTransition(opacity: animation, child: child),
+            );
+          },
+          child: (_isBankSampah &&
+                  _selectedIndex < _navKeys.length &&
+                  _navKeys[_selectedIndex] == 'riwayat')
+              ? Container(
+                  key: const ValueKey<String>('riwayat_bubbles'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 10,
+                  ),
+                  child: _buildRiwayatBubbles(),
+                )
+              : const SizedBox.shrink(),
+        ),
+        _buildNavItems(),
+      ],
     );
   }
 
@@ -511,74 +500,27 @@ class _HomeAdminScreenState extends State<HomeAdminScreen> {
   }
 
   Widget _buildNavItems() {
-    final semuaItem = <String, Map<String, dynamic>>{
-      'home': {
-        'icon': Icons.home_outlined,
-        'active': Icons.home,
-        'label': 'Beranda',
-      },
-      'scan': {
-        'icon': Icons.qr_code_scanner,
-        'active': Icons.qr_code,
-        'label': 'Scan',
-      },
-      'penjemputan': {
-        'icon': Icons.local_shipping,
-        'active': Icons.local_shipping,
-        'label': 'Penjemputan',
-      },
-      'riwayat': {
-        'icon': Icons.history_outlined,
-        'active': Icons.history,
-        'label': 'Riwayat',
-      },
+    final selectedIndex = _selectedIndex < _navKeys.length ? _selectedIndex : 0;
+    final activeItem = switch (_navKeys[selectedIndex]) {
+      'scan' => PetugasNavItem.scan,
+      'penjemputan' => PetugasNavItem.penjemputan,
+      'riwayat' => PetugasNavItem.riwayat,
+      _ => PetugasNavItem.home,
     };
-    // Menu Scan otomatis hilang untuk petugas non-bank sampah (lihat _navKeys).
-    final items = _navKeys.map((k) => semuaItem[k]!).toList();
 
-    return Container(
-      height: 65,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(items.length, (index) {
-          final isActive = _selectedIndex == index;
-          final item = items[index];
-          return GestureDetector(
-            onTap: () => _onNavTap(index),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: isActive
-                  ? BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(20),
-                    )
-                  : null,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    isActive
-                        ? item['active'] as IconData
-                        : item['icon'] as IconData,
-                    color: isActive ? Colors.white : Colors.grey,
-                    size: 22,
-                  ),
-                  if (isActive) const SizedBox(width: 6),
-                  if (isActive)
-                    Text(
-                      item['label'] as String,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          );
-        }),
-      ),
+    return PetugasBottomNav(
+      active: activeItem,
+      showScan: _isBankSampah,
+      onSelected: (item) {
+        final key = switch (item) {
+          PetugasNavItem.home => 'home',
+          PetugasNavItem.scan => 'scan',
+          PetugasNavItem.penjemputan => 'penjemputan',
+          PetugasNavItem.riwayat => 'riwayat',
+        };
+        final index = _navKeys.indexOf(key);
+        if (index >= 0) _onNavTap(index);
+      },
     );
   }
 

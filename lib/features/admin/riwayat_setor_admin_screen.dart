@@ -8,6 +8,7 @@ import 'home_admin_screen.dart';
 import 'form_penjemputan_screen.dart';
 import 'riwayat_penjemputan_admin_screen.dart';
 import 'qr_barcode_screen.dart';
+import 'petugas_bottom_nav.dart';
 import 'package:provider/provider.dart';
 import '../../providers/statistik_provider.dart';
 import 'package:resik/theme/app_colors.dart';
@@ -27,7 +28,6 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
   List<dynamic> _jenisSampahList = [];
   Map<String, dynamic> _statistics = {};
   bool _isLoading = true;
-  int _selectedIndex = 3;
   String _activeBubble = 'setor';
   String _selectedFilter = 'all';
 
@@ -1417,95 +1417,35 @@ class _RiwayatSetorAdminScreenState extends State<RiwayatSetorAdminScreen> {
   }
 
   Widget _buildBottomNav() {
-    final items = [
-      {'icon': Icons.home_outlined, 'active': Icons.home, 'label': 'Beranda'},
-      {'icon': Icons.qr_code_scanner, 'active': Icons.qr_code, 'label': 'Scan'},
-      {
-        'icon': Icons.local_shipping,
-        'active': Icons.local_shipping,
-        'label': 'Penjemputan',
-      },
-      {
-        'icon': Icons.history_outlined,
-        'active': Icons.history,
-        'label': 'Riwayat',
-      },
-    ];
-
-    return Container(
-      height: 65,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 10,
-            offset: const Offset(0, -5),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceAround,
-        children: List.generate(items.length, (index) {
-          final isActive = _selectedIndex == index;
-          final item = items[index];
-          return GestureDetector(
-            onTap: () {
-              if (index == 0) {
-                Navigator.pushAndRemoveUntil(
-                  context,
-                  MaterialPageRoute(builder: (_) => const HomeAdminScreen()),
-                  (route) => false,
-                );
-              } else if (index == 1) {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const QrBarcodeScreen()),
-                );
-              } else if (index == 2) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const FormPenjemputanScreen(),
-                  ),
-                );
-              }
-              setState(() => _selectedIndex = index);
-            },
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: isActive
-                  ? BoxDecoration(
-                      color: AppColors.primary,
-                      borderRadius: BorderRadius.circular(20),
-                    )
-                  : null,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    isActive
-                        ? item['active'] as IconData
-                        : item['icon'] as IconData,
-                    color: isActive ? Colors.white : Colors.grey,
-                    size: 22,
-                  ),
-                  if (isActive) const SizedBox(width: 6),
-                  if (isActive)
-                    Text(
-                      item['label'] as String,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 12,
-                      ),
-                    ),
-                ],
+    return PetugasBottomNav(
+      active: PetugasNavItem.riwayat,
+      onSelected: (item) {
+        switch (item) {
+          case PetugasNavItem.home:
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(builder: (_) => const HomeAdminScreen()),
+              (route) => false,
+            );
+            break;
+          case PetugasNavItem.scan:
+            Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const QrBarcodeScreen()),
+            );
+            break;
+          case PetugasNavItem.penjemputan:
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const FormPenjemputanScreen(),
               ),
-            ),
-          );
-        }),
-      ),
+            );
+            break;
+          case PetugasNavItem.riwayat:
+            break;
+        }
+      },
     );
   }
 }

@@ -8,9 +8,6 @@ import '../../../config/api_config.dart';
 import 'package:resik/theme/app_colors.dart';
 import 'b3_panduan_kemas_screen.dart';
 
-/// Ubah ke false setelah endpoint detail B3 siap.
-const bool kB3DetailUseDummy = false;
-
 class _C {
   static const green = AppColors.primary;
   static const cream = AppColors.pageBg;
@@ -168,78 +165,22 @@ class _B3DetailScreenState extends State<B3DetailScreen> {
       _error = null;
     });
     try {
-      if (kB3DetailUseDummy) {
-        await Future.delayed(const Duration(milliseconds: 300));
-        _data = _dummyDetail(widget.idB3);
+      final res = await http
+          .get(
+            Uri.parse('${ApiConfig.baseUrl}/b3/${widget.idB3}'),
+            headers: ApiConfig.headers,
+          )
+          .timeout(const Duration(seconds: 10));
+      final body = jsonDecode(res.body);
+      if (res.statusCode == 200 && body['status'] == 'success') {
+        _data = B3Detail.fromJson(body['data'] as Map<String, dynamic>);
       } else {
-        final res = await http
-            .get(
-              Uri.parse('${ApiConfig.baseUrl}/b3/${widget.idB3}'),
-              headers: ApiConfig.headers,
-            )
-            .timeout(const Duration(seconds: 10));
-        final body = jsonDecode(res.body);
-        if (res.statusCode == 200 && body['status'] == 'success') {
-          _data = B3Detail.fromJson(body['data'] as Map<String, dynamic>);
-        } else {
-          throw body['message'] ?? 'Gagal memuat data';
-        }
+        throw body['message'] ?? 'Gagal memuat data';
       }
     } catch (e) {
       _error = '$e';
     }
     if (mounted) setState(() => _loading = false);
-  }
-
-  /// Data contoh. ID mengikuti data contoh di Riwayat B3:
-  /// 1 = Dijadwalkan, 2 = Diverifikasi, 3 = Tidak sesuai.
-  B3Detail _dummyDetail(int id) {
-    switch (id) {
-      case 2:
-        return const B3Detail(
-          noPendaftaran: '#B3-00018',
-          jenis: 'Baterai',
-          estimasiBerat: '3 kg',
-          beratDijemput: '3.5 kg',
-          alamat: 'Jl. Wilangan Kulon No. 12, Desa Bagor',
-          jadwalJemput: 'Senin, 28 Sep 2026',
-          petugas: 'Budi Santoso',
-          tanggalDaftar: '14 Sep 2026 · 10:30',
-          tanggalDijadwalkan: '22 Sep 2026',
-          tanggalDijemput: '28 Sep 2026',
-          tanggalDiperiksa: '29 Sep 2026',
-          status: B3DetailStatus.diverifikasi,
-        );
-      case 3:
-        return const B3Detail(
-          noPendaftaran: '#B3-00014',
-          jenis: 'Obat Kedaluwarsa',
-          estimasiBerat: '2 kg',
-          beratDijemput: '1.5 kg',
-          alamat: 'Jl. Wilangan Kulon No. 12, Desa Bagor',
-          jadwalJemput: 'Senin, 31 Agu 2026',
-          petugas: 'Budi Santoso',
-          tanggalDaftar: '25 Agu 2026 · 09:12',
-          tanggalDijadwalkan: '28 Agu 2026',
-          tanggalDijemput: '31 Agu 2026',
-          tanggalDiperiksa: '1 Sep 2026',
-          status: B3DetailStatus.tidakSesuai,
-          alasan:
-              'Terdapat sampah non-B3 (organik) yang tercampur dalam kemasan.',
-        );
-      default:
-        return const B3Detail(
-          noPendaftaran: '#B3-00021',
-          jenis: 'Baterai, Lampu',
-          estimasiBerat: '4 kg',
-          alamat: 'Jl. Wilangan Kulon No. 12, Desa Bagor',
-          jadwalJemput: 'Kamis, 29 Okt 2026',
-          petugas: 'Budi Santoso',
-          tanggalDaftar: '18 Okt 2026 · 22:05',
-          tanggalDijadwalkan: '26 Okt 2026',
-          status: B3DetailStatus.dijadwalkan,
-        );
-    }
   }
 
   @override

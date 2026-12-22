@@ -6,13 +6,10 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../config/api_config.dart';
-import '../../../services/B3_service.dart';
+import '../../../services/b3_service.dart';
 import 'b3_detail_screen.dart';
 import 'b3_info_screen.dart';
 import 'package:resik/theme/app_colors.dart';
-
-/// Ubah ke false setelah endpoint API B3 siap.
-const bool kB3UseDummyData = false;
 
 // ==================== PALET WARNA ====================
 class _C {
@@ -113,6 +110,18 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
   bool _loading = true;
   String? _error;
 
+  void _kembali(BuildContext context) {
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+      return;
+    }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const B3InfoScreen()),
+    );
+  }
+
   static const _hari = [
     'Senin',
     'Selasa',
@@ -151,36 +160,31 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
     });
 
     try {
-      if (kB3UseDummyData) {
-        await Future.delayed(const Duration(milliseconds: 400));
-        _items = _dummy();
+      final prefs = await SharedPreferences.getInstance();
+      final userDataStr = prefs.getString('user_data');
+      if (userDataStr == null) {
+        throw 'Silakan login ulang';
+      }
+      final user = jsonDecode(userDataStr);
+      final identity = B3Service.userQueryParameters(
+        Map<String, dynamic>.from(user as Map),
+      );
+
+      final uri = Uri.parse(
+        '${ApiConfig.baseUrl}/b3/riwayat',
+      ).replace(queryParameters: identity);
+
+      final res = await http
+          .get(uri, headers: ApiConfig.headers)
+          .timeout(const Duration(seconds: 10));
+      final body = jsonDecode(res.body);
+
+      if (res.statusCode == 200 && body['status'] == 'success') {
+        _items = (body['data'] as List? ?? [])
+            .map((e) => B3RiwayatItem.fromJson(e as Map<String, dynamic>))
+            .toList();
       } else {
-        final prefs = await SharedPreferences.getInstance();
-        final userDataStr = prefs.getString('user_data');
-        if (userDataStr == null) {
-          throw 'Silakan login ulang';
-        }
-        final user = jsonDecode(userDataStr);
-        final identity = B3Service.userQueryParameters(
-          Map<String, dynamic>.from(user as Map),
-        );
-
-        final uri = Uri.parse(
-          '${ApiConfig.baseUrl}/b3/riwayat',
-        ).replace(queryParameters: identity);
-
-        final res = await http
-            .get(uri, headers: ApiConfig.headers)
-            .timeout(const Duration(seconds: 10));
-        final body = jsonDecode(res.body);
-
-        if (res.statusCode == 200 && body['status'] == 'success') {
-          _items = (body['data'] as List? ?? [])
-              .map((e) => B3RiwayatItem.fromJson(e as Map<String, dynamic>))
-              .toList();
-        } else {
-          throw body['message'] ?? 'Gagal memuat data';
-        }
+        throw body['message'] ?? 'Gagal memuat data';
       }
       _items.sort((a, b) => b.tanggal.compareTo(a.tanggal));
     } catch (e) {
@@ -189,35 +193,6 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
 
     if (mounted) setState(() => _loading = false);
   }
-
-  List<B3RiwayatItem> _dummy() => [
-    B3RiwayatItem(
-      id: 1,
-      tanggal: DateTime(2026, 10, 29),
-      periode: 'Oktober',
-      jenis: 'Baterai, Lampu',
-      estimasiBerat: 4,
-      status: B3Status.dijadwalkan,
-    ),
-    B3RiwayatItem(
-      id: 2,
-      tanggal: DateTime(2026, 9, 28),
-      periode: 'September',
-      jenis: 'Baterai',
-      estimasiBerat: 3,
-      beratTerverifikasi: 3.5,
-      status: B3Status.diverifikasi,
-    ),
-    B3RiwayatItem(
-      id: 3,
-      tanggal: DateTime(2026, 8, 31),
-      periode: 'Agustus',
-      jenis: 'Obat Kedaluwarsa',
-      estimasiBerat: 2,
-      status: B3Status.tidakSesuai,
-      alasan: 'Berisi sampah non-B3.',
-    ),
-  ];
 
   // Kelompokkan per tanggal (urutan sudah desc)
   Map<DateTime, List<B3RiwayatItem>> _grouped(List<B3RiwayatItem> list) {
@@ -272,7 +247,7 @@ class _B3RiwayatScreenState extends State<B3RiwayatScreen> {
               Material(
                 color: Colors.transparent,
                 child: InkWell(
-                  onTap: () => Navigator.maybePop(context),
+                  onTap: () => _kembali(context),
                   borderRadius: BorderRadius.circular(12),
                   child: Container(
                     padding: const EdgeInsets.all(10),

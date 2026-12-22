@@ -1,7 +1,6 @@
 // lib/features/b3/warga/b3_terkirim_screen.dart
 //
-// W6 · Pendaftaran Terkirim (warga) — TAMPILAN SAJA.
-// Nomor pendaftaran & status masih contoh (belum dari backend).
+// W6 · Pendaftaran Terkirim (warga).
 // Alur: W5 Konfirmasi -> [W6 Terkirim] -> Riwayat B3 / Beranda
 
 import 'package:flutter/material.dart';
@@ -11,18 +10,16 @@ import 'b3_riwayat_screen.dart';
 import 'package:resik/theme/app_colors.dart';
 
 class B3TerkirimScreen extends StatelessWidget {
-  /// Kalau tidak diisi, dipakai data contoh (bisa dibuka sendiri).
   final B3FormData data;
 
-  /// Contoh. Nanti diisi dari response backend.
   final String noPendaftaran;
   final String status;
 
   const B3TerkirimScreen({
     super.key,
-    this.data = const B3FormData(),
-    this.noPendaftaran = '#B3-00021',
-    this.status = 'Terdaftar',
+    required this.data,
+    required this.noPendaftaran,
+    required this.status,
   });
 
   static const _green = AppColors.primary;

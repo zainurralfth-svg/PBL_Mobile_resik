@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:resik/services/B3_service.dart';
+import 'package:resik/services/b3_service.dart';
 
 void main() {
   group('B3Service.userQueryParameters', () {

@@ -2,7 +2,7 @@
 // P6 · Ringkasan Muatan (petugas) — tersambung ke API:
 //   GET  /api/petugas/b3-muatan?id_petugas=..      (ringkasan & muatan per jenis)
 //   POST /api/petugas/b3-rute/selesai              (tombol "Selesaikan Rute")
-// Muatan per jenis dihitung dalam jumlah item (pcs): berat tersimpan per warga, bukan per jenis.
+// Ringkasan jenis menampilkan jumlah warga; berat aktual ditampilkan sebagai total terpisah.
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
@@ -20,15 +20,13 @@ class _C {
   static const divider = AppColors.cardBg;
   static const note = AppColors.warningBg;
   static const noteText = AppColors.warningText;
-  static const text = AppColors.textPrimary;
   static const muted = AppColors.textSecondary;
 }
 
 class _Muatan {
   final String jenis;
   final int warga;
-  final int jumlah;
-  const _Muatan(this.jenis, this.warga, this.jumlah);
+  const _Muatan(this.jenis, this.warga);
 
   IconData get ikon {
     final j = jenis.toLowerCase();
@@ -46,11 +44,7 @@ class B3RingkasanScreen extends StatefulWidget {
   final int dijemput;
   final int totalWarga;
 
-  const B3RingkasanScreen({
-    super.key,
-    this.dijemput = 0,
-    this.totalWarga = 0,
-  });
+  const B3RingkasanScreen({super.key, this.dijemput = 0, this.totalWarga = 0});
 
   @override
   State<B3RingkasanScreen> createState() => _B3RingkasanScreenState();
@@ -63,9 +57,8 @@ class _B3RingkasanScreenState extends State<B3RingkasanScreen> {
   late int _dijemput = widget.dijemput;
   late int _totalWarga = widget.totalWarga;
   double _beratAktual = 0;
+  double _literAktual = 0;
   List<_Muatan> _muatan = [];
-
-  int get _totalItem => _muatan.fold(0, (a, m) => a + m.jumlah);
 
   @override
   void initState() {
@@ -89,24 +82,29 @@ class _B3RingkasanScreenState extends State<B3RingkasanScreen> {
         throw 'Sesi petugas tidak ditemukan. Silakan login ulang.';
       }
       final res = await http
-          .get(Uri.parse('${ApiConfig.petugasB3Muatan}?id_petugas=$idPetugas'), headers: ApiConfig.headers)
+          .get(
+            Uri.parse('${ApiConfig.petugasB3Muatan}?id_petugas=$idPetugas'),
+            headers: ApiConfig.headers,
+          )
           .timeout(const Duration(seconds: 15));
       if (res.statusCode != 200) {
         throw 'Gagal memuat ringkasan (${res.statusCode}).';
       }
       final data = json.decode(res.body)['data'];
       final list = (data['muatan'] as List? ?? [])
-          .map((m) => _Muatan(
-                (m['jenis'] ?? '-').toString(),
-                int.tryParse(m['warga'].toString()) ?? 0,
-                int.tryParse(m['jumlah'].toString()) ?? 0,
-              ))
+          .map(
+            (m) => _Muatan(
+              (m['jenis'] ?? '-').toString(),
+              int.tryParse(m['warga'].toString()) ?? 0,
+            ),
+          )
           .toList();
       if (!mounted) return;
       setState(() {
         _dijemput = int.tryParse(data['dijemput'].toString()) ?? 0;
         _totalWarga = int.tryParse(data['total_warga'].toString()) ?? 0;
         _beratAktual = double.tryParse(data['berat_aktual'].toString()) ?? 0;
+        _literAktual = double.tryParse('${data['liter_aktual'] ?? 0}') ?? 0;
         _muatan = list;
         _loading = false;
       });
@@ -135,7 +133,9 @@ class _B3RingkasanScreenState extends State<B3RingkasanScreen> {
             body: json.encode({'id_petugas': idPetugas}),
           )
           .timeout(const Duration(seconds: 15));
-      var msg = res.statusCode == 200 ? 'Rute berhasil diselesaikan.' : 'Gagal menyelesaikan rute (${res.statusCode}).';
+      var msg = res.statusCode == 200
+          ? 'Rute berhasil diselesaikan.'
+          : 'Gagal menyelesaikan rute (${res.statusCode}).';
       try {
         msg = (json.decode(res.body)['message'] ?? msg).toString();
       } catch (_) {}
@@ -150,6 +150,14 @@ class _B3RingkasanScreenState extends State<B3RingkasanScreen> {
   }
 
   String _kg(double v) => v.toStringAsFixed(1);
+
+  String get _jumlahAktual {
+    final jumlah = [
+      if (_beratAktual > 0) '${_kg(_beratAktual)} kg',
+      if (_literAktual > 0) '${_kg(_literAktual)} liter',
+    ];
+    return jumlah.isEmpty ? '${_kg(_beratAktual)} kg' : jumlah.join(' + ');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -169,56 +177,84 @@ class _B3RingkasanScreenState extends State<B3RingkasanScreen> {
         children: [
           Expanded(
             child: _loading
-                ? const Center(child: CircularProgressIndicator(color: _C.green))
+                ? const Center(
+                    child: CircularProgressIndicator(color: _C.green),
+                  )
                 : _error != null
-                    ? Center(
-                        child: Padding(
-                          padding: const EdgeInsets.all(24),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(_error!, textAlign: TextAlign.center, style: const TextStyle(color: _C.muted)),
-                              const SizedBox(height: 12),
-                              OutlinedButton(onPressed: _muat, child: const Text('Coba lagi')),
-                            ],
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _error!,
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: _C.muted),
                           ),
-                        ),
-                      )
-                    : RefreshIndicator(
-                        color: _C.green,
-                        onRefresh: _muat,
-                        child: SingleChildScrollView(
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(child: _statKartu('$_dijemput / $_totalWarga', 'Warga dijemput', _C.olive)),
-                                  const SizedBox(width: 12),
-                                  Expanded(child: _statKartu('${_kg(_beratAktual)} kg', 'Berat aktual', _C.biru)),
-                                ],
-                              ),
-                              const SizedBox(height: 20),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                children: [
-                                  const Text(
-                                    'Muatan per Jenis',
-                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _C.green),
-                                  ),
-                                  Text('Total $_totalItem item', style: const TextStyle(fontSize: 11, color: _C.muted)),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              _daftarMuatan(),
-                              const SizedBox(height: 14),
-                              _catatan(),
-                            ],
+                          const SizedBox(height: 12),
+                          OutlinedButton(
+                            onPressed: _muat,
+                            child: const Text('Coba lagi'),
                           ),
-                        ),
+                        ],
                       ),
+                    ),
+                  )
+                : RefreshIndicator(
+                    color: _C.green,
+                    onRefresh: _muat,
+                    child: SingleChildScrollView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(16),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: _statKartu(
+                                  '$_dijemput / $_totalWarga',
+                                  'Warga dijemput',
+                                  _C.olive,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: _statKartu(
+                                  _jumlahAktual,
+                                  'Jumlah aktual',
+                                  _C.biru,
+                                  nilaiFontSize:
+                                      _beratAktual > 0 && _literAktual > 0
+                                      ? 14
+                                      : 24,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 20),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              const Text(
+                                'Muatan per Jenis',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.bold,
+                                  color: _C.green,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 10),
+                          _daftarMuatan(),
+                          const SizedBox(height: 14),
+                          _catatan(),
+                        ],
+                      ),
+                    ),
+                  ),
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
@@ -226,36 +262,63 @@ class _B3RingkasanScreenState extends State<B3RingkasanScreen> {
               width: double.infinity,
               height: 48,
               child: ElevatedButton(
-                onPressed: (_loading || _menyelesaikan) ? null : _selesaikanRute,
+                onPressed: (_loading || _menyelesaikan)
+                    ? null
+                    : _selesaikanRute,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _C.green,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                  ),
                 ),
                 child: _menyelesaikan
                     ? const SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2.5,
+                        ),
                       )
-                    : const Text('Selesaikan Rute', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                    : const Text(
+                        'Selesaikan Rute',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
               ),
             ),
           ),
-          const _BarBawahPetugas(),
         ],
       ),
     );
   }
 
-  Widget _statKartu(String nilai, String label, Color warna) {
+  Widget _statKartu(
+    String nilai,
+    String label,
+    Color warna, {
+    double nilaiFontSize = 24,
+  }) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 16),
-      decoration: BoxDecoration(color: warna, borderRadius: BorderRadius.circular(14)),
+      decoration: BoxDecoration(
+        color: warna,
+        borderRadius: BorderRadius.circular(14),
+      ),
       child: Column(
         children: [
-          Text(nilai, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: _C.green)),
+          Text(
+            nilai,
+            style: TextStyle(
+              fontSize: nilaiFontSize,
+              fontWeight: FontWeight.bold,
+              color: _C.green,
+            ),
+          ),
           const SizedBox(height: 2),
           Text(label, style: const TextStyle(fontSize: 11, color: _C.muted)),
         ],
@@ -291,7 +354,8 @@ class _B3RingkasanScreenState extends State<B3RingkasanScreen> {
         children: [
           for (int i = 0; i < _muatan.length; i++) ...[
             _barisMuatan(_muatan[i]),
-            if (i < _muatan.length - 1) const Divider(height: 1, color: _C.divider),
+            if (i < _muatan.length - 1)
+              const Divider(height: 1, color: _C.divider),
           ],
         ],
       ),
@@ -306,7 +370,10 @@ class _B3RingkasanScreenState extends State<B3RingkasanScreen> {
           Container(
             width: 30,
             height: 30,
-            decoration: BoxDecoration(color: _C.iconBg, borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(
+              color: _C.iconBg,
+              borderRadius: BorderRadius.circular(8),
+            ),
             child: Icon(m.ikon, size: 17, color: _C.green),
           ),
           const SizedBox(width: 12),
@@ -314,12 +381,21 @@ class _B3RingkasanScreenState extends State<B3RingkasanScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(m.jenis, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _C.green)),
-                Text('${m.warga} warga', style: const TextStyle(fontSize: 10.5, color: _C.muted)),
+                Text(
+                  m.jenis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.bold,
+                    color: _C.green,
+                  ),
+                ),
+                Text(
+                  '${m.warga} warga',
+                  style: const TextStyle(fontSize: 10.5, color: _C.muted),
+                ),
               ],
             ),
           ),
-          Text('${m.jumlah} item', style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: _C.green)),
         ],
       ),
     );
@@ -328,7 +404,10 @@ class _B3RingkasanScreenState extends State<B3RingkasanScreen> {
   Widget _catatan() {
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: _C.note, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(
+        color: _C.note,
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -345,59 +424,4 @@ class _B3RingkasanScreenState extends State<B3RingkasanScreen> {
       ),
     );
   }
-}
-
-/// Bar bawah petugas: Home · Scan · Penjemputan (aktif) · Riwayat.
-/// TAMPILAN SAJA — tombol belum berpindah halaman.
-class _BarBawahPetugas extends StatelessWidget {
-  const _BarBawahPetugas();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-      decoration: const BoxDecoration(
-        color: _C.card,
-        border: Border(top: BorderSide(color: _C.divider)),
-      ),
-      child: SafeArea(
-        top: false,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _ikon(Icons.home_outlined),
-            _ikon(Icons.qr_code_scanner),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              decoration: BoxDecoration(
-                color: _C.green,
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: const Row(
-                children: [
-                  Icon(Icons.local_shipping_outlined,
-                      size: 18, color: Colors.white),
-                  SizedBox(width: 6),
-                  Text(
-                    'Penjemputan',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            _ikon(Icons.history),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _ikon(IconData i) => Padding(
-        padding: const EdgeInsets.all(6),
-        child: Icon(i, size: 22, color: _C.green),
-      );
 }

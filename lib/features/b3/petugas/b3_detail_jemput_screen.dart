@@ -4,25 +4,33 @@ import 'b3_ditandai_dijemput_screen.dart';
 import 'b3_tidak_ada_sheet.dart';
 import 'package:resik/theme/app_colors.dart';
 
-// Ini seperti halaman "tanpa otak" yang hanya menampilkan titipan.
-// StatelessWidget = data tidak berubah di dalam halaman ini.
-// Halaman ini menerima satu objek dataWarga (boleh null) dari halaman Daftar.
 class B3DetailJemputScreen extends StatelessWidget {
   final Map<String, dynamic>? dataWarga;
-  const B3DetailJemputScreen({super.key, this.dataWarga});
+  final WidgetBuilder fallbackBuilder;
 
-  // Ini seperti "panggilan singkat" untuk nama warga.
-  // Kalau nama tidak ada (null), pakai default 'Warga RESIK'.
-  // Dibuat getter supaya tidak menulis ulang logika ini berkali-kali.
+  const B3DetailJemputScreen({
+    super.key,
+    this.dataWarga,
+    required this.fallbackBuilder,
+  });
+
   String get _nama => dataWarga?['masyarakat']?['name']?.toString() ?? 'Warga RESIK';
+
+  void _kembali(BuildContext context, [double? result]) {
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context, result);
+      return;
+    }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: fallbackBuilder),
+    );
+  }
 
   /// Logika "tidak ada di tempat" (alasan, foto, kirim ke server) ada di
   /// [B3TidakAdaSheet]. Di sini hanya membuka sheet dan menangani hasilnya.
   //
-  // Ini seperti pintu darurat "warga tidak ada":
-  // buka sheet -> tunggu user memilih -> kalau berhasil (true) -> snackbar ->
-  // tutup halaman dengan mengembalikan 0.0 sebagai sinyal "ada perubahan".
-  // 0.0 BUKAN berat aktual — hanya penanda agar daftar refresh.
   Future<void> _tandaiTidakAda(BuildContext context) async {
     final berhasil = await B3TidakAdaSheet.show(
       context,
@@ -34,12 +42,8 @@ class B3DetailJemputScreen extends StatelessWidget {
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(content: Text('Ditandai tidak ada di tempat.')),
     );
-    Navigator.pop(context, 0.0); // non-null -> daftar warga refresh
+    _kembali(context, 0.0); // non-null -> daftar warga refresh
   }
-
-  // Ini seperti pintu utama "warga dijemput":
-  // buka form input -> tunggu hasil (double berat) -> kalau berhasil,
-  // TERUSKAN hasil ke Daftar lewat pop berantai supaya Daftar tahu harus refresh.
   Future<void> _tandaiDijemput(
     BuildContext context,
     List<Map<String, dynamic>> items,
@@ -59,7 +63,7 @@ class B3DetailJemputScreen extends StatelessWidget {
       ),
     );
     if (hasil != null && context.mounted) {
-      Navigator.pop(context, hasil);
+      _kembali(context, hasil);
     }
   }
 
@@ -104,7 +108,10 @@ class B3DetailJemputScreen extends StatelessWidget {
 
     // Menggabungkan alasan + catatan "tidak ada" jadi satu kalimat.
     // Buang yang null/kosong, gabung dengan ". ".
-    final statusDb = dataWarga?['status_db'];
+    final statusDb = (dataWarga?['status_db'] ?? dataWarga?['status'])
+        ?.toString()
+        .toLowerCase()
+        .trim();
     final tidakAdaText = [
       dataWarga?['alasan_tidak_ada_label'],
       dataWarga?['catatan_tidak_ada'],
@@ -114,8 +121,9 @@ class B3DetailJemputScreen extends StatelessWidget {
     // Aturan ini mencegah aksi tidak sah (mis. menjemput padahal belum waktunya).
     final foto = ApiConfig.imageUrl(dataWarga?['foto_bukti']?.toString());
     final sudahDijemput = statusDb == 'menunggu_verifikasi';
+    final selesaiDijemput = const ['selesai', 'selesai_dijemput'].contains(statusDb);
     final bisaDijemput = dataWarga?['bisa_dijemput'] == true;
-    final terkunci = !bisaDijemput || statusDb == 'diverifikasi';
+    final terkunci = !bisaDijemput || selesaiDijemput || statusDb == 'diverifikasi';
     final bolehTandaiTidakAda = bisaDijemput &&
         const ['terdaftar', 'dijadwalkan', 'tidak_ada_di_tempat'].contains(statusDb);
 
@@ -127,7 +135,7 @@ class B3DetailJemputScreen extends StatelessWidget {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.white),
-          onPressed: () => Navigator.pop(context),
+          onPressed: () => _kembali(context),
         ),
         title: const Text(
           'Detail Penjemputan',
@@ -302,7 +310,9 @@ class B3DetailJemputScreen extends StatelessWidget {
                       child: Text(
                         !bisaDijemput
                             ? 'Bisa dijemput mulai ${dataWarga?['mulai_jemput'] ?? '-'}'
-                            : sudahDijemput
+                            : (selesaiDijemput || statusDb == 'diverifikasi')
+                                ? 'Sudah Dijemput'
+                                : sudahDijemput
                                 ? 'Perbarui Data Penjemputan'
                                 : 'Tandai Dijemput',
                         style: const TextStyle(

@@ -4,20 +4,18 @@ import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'b3_konfirmasi_screen.dart';
-import '../../../services/B3_service.dart';
+import '../../../services/b3_service.dart';
 import 'package:resik/theme/app_colors.dart';
 import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/services.dart';
+
 /// Data isian form. Dioper ke W5 supaya ringkasannya sama dengan isian.
 class B3FormData {
   final int idPeriode;
   final String periodeLabel;
   final String tanggalJemput;
   final List<String> jenis;
-
-  /// nama jenis -> satuan (Kg / Lt / Pcs), untuk tampilan ringkasan.
-  final Map<String, String> satuan;
 
   /// Perkiraan berat (kg). 0 = tidak dipakai (tidak ada jenis bersatuan Kg).
   final double beratKg;
@@ -27,23 +25,25 @@ class B3FormData {
   final String desa;
   final String alamat;
   final String keterangan;
+
   /// data isian form b3 yang di oper ke konfirmasi screen biar sama
-  const B3FormData({ 
-    this.idPeriode = 0,
-    this.periodeLabel = '',
-    this.tanggalJemput = '',
-    this.jenis = const [],
-    this.satuan = const {},
-    this.beratKg = 0,
-    this.literL = 0,
-    this.desa = '-',
-    this.alamat = '',
-    this.keterangan = '',
+  const B3FormData({
+    required this.idPeriode,
+    required this.periodeLabel,
+    required this.tanggalJemput,
+    required this.jenis,
+    required this.beratKg,
+    required this.literL,
+    required this.desa,
+    required this.alamat,
+    required this.keterangan,
   });
-/// format dobel ke string dmn kalo bulat ga pake koma, kalo desimal pake koma
+
+  /// format dobel ke string dmn kalo bulat ga pake koma, kalo desimal pake koma
   static String _fmt(double v) =>
       v % 1 == 0 ? v.toInt().toString() : v.toString().replaceAll('.', ',');
-/// join jenis b3 dan join perkiraan berat dan satuannya 
+
+  /// join jenis b3 dan join perkiraan berat dan satuannya
   String get jenisText => jenis.join(', ');
   String get beratText => '${_fmt(beratKg)} kg';
   String get literText => '${_fmt(literL)} liter';
@@ -54,30 +54,28 @@ class B3FormData {
     return p.isEmpty ? 'Dicatat petugas saat penjemputan' : p.join(' + ');
   }
 }
+
 /// dikasih dari info screen . yang asalnya dari B3 WC 51-54 DAN B3 SERVICE 82, ID 51, DESA 54
 class B3FormScreen extends StatefulWidget {
   final int idPeriode;
   final String periodeLabel;
   final String tanggalJemput;
-
-  /// Desa yang dilayani periode ini (dari W2: `p.desa`).
-  /// Kalau null -> mode contoh (form terisi data contoh seperti Figma).
-  final List<String>? desaOptions;
-
-  /// Batas berat per pendaftaran (dari W2: `p.beratMin` / `p.beratMax`).
+  final List<String> desaOptions;
   final double beratMin;
   final double beratMax;
-
+  final double literMin;
+  final double literMax;
   const B3FormScreen({
     super.key,
-    this.idPeriode = 0,
-    this.periodeLabel = 'Periode Oktober 2026 · Rute Kec. Bogor',
-    this.tanggalJemput = 'Kamis, 29 Okt 2026',
-    this.desaOptions,
-    this.beratMin = 2,
-    this.beratMax = 20,
+    required this.idPeriode,
+    required this.periodeLabel,
+    required this.tanggalJemput,
+    required this.desaOptions,
+    required this.beratMin,
+    required this.beratMax,
+    required this.literMin,
+    required this.literMax,
   });
-/// alur dari form b3 ke konfirmasi.
   @override
   State<B3FormScreen> createState() => _B3FormScreenState();
 }
@@ -90,14 +88,13 @@ class _B3FormScreenState extends State<B3FormScreen> {
   static const _chipIdle = AppColors.cardBg;
   static const _banner = AppColors.cardBg;
 
-  bool get _isiContoh => widget.desaOptions == null;
-
   // Dimuat dari server (Jenis & Harga kategori B3 di web)
   List<_JenisB3> _jenisOptions = [];
   bool _jenisLoading = true;
   String? _jenisGagal;
 
-  IconData _ikonJenis(String nama) { // jenis  jenis sampah b3 
+  IconData _ikonJenis(String nama) {
+    // jenis  jenis sampah b3
     final n = nama.toLowerCase();
     if (n.contains('bater') || n.contains('aki')) {
       return Icons.battery_charging_full_rounded;
@@ -116,10 +113,12 @@ class _B3FormScreenState extends State<B3FormScreen> {
     }
     return Icons.inventory_2_outlined;
   }
+
   /// MEMUAT JENIS DARI AAPI SERVICE 58 DAN B3WC 139, NAMA 141-142, KIRIM NAMA 147-148
   Future<void> _muatJenis() async {
     try {
-      final list = await B3Service.getJenis(); // backend alur. api dipanggil  get jenis, api nembak get jenis sampah, baru warga controlleer nampilkan ke form 
+      final list =
+          await B3Service.getJenis(); // backend alur. api dipanggil  get jenis, api nembak get jenis sampah, baru warga controlleer nampilkan ke form
       if (!mounted) return;
       final opts = list.map((m) {
         final nama = (m['nama'] ?? '').toString();
@@ -131,7 +130,9 @@ class _B3FormScreenState extends State<B3FormScreen> {
       }).toList();
       setState(() {
         _jenisOptions = opts;
-        _selectedJenis.removeWhere((j) => !opts.any((o) => o.label == j)); /// kalo jenis dihapus dari server akan dibuang dari pilihan jenis 
+        _selectedJenis.removeWhere((j) => !opts.any((o) => o.label == j));
+
+        /// kalo jenis dihapus dari server akan dibuang dari pilihan jenis
         _jenisLoading = false;
         _jenisGagal = null;
       });
@@ -148,16 +149,8 @@ class _B3FormScreenState extends State<B3FormScreen> {
   List<_JenisB3> get _terpilih =>
       _jenisOptions.where((o) => _selectedJenis.contains(o.label)).toList();
 
-  // Contoh daftar desa, dipakai kalau W2 belum mengoper desaOptions.
-  static const _desaContoh = <String>[
-    'Desa Bogor',
-    'Desa Wilangan',
-    'Desa Sukomoro',
-    'Desa Kertosono',
-  ];
+  List<String> get _desaOptions => widget.desaOptions;
 
-  List<String> get _desaOptions => widget.desaOptions ?? _desaContoh;
- 
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _alamatCtrl;
   final _keteranganCtrl = TextEditingController();
@@ -168,6 +161,8 @@ class _B3FormScreenState extends State<B3FormScreen> {
   bool get _perluLiter => _terpilih.any((o) => o.ukur == 'liter');
   double get _minBerat => widget.beratMin;
   double get _maxBerat => widget.beratMax;
+  double get _minLiter => widget.literMin;
+  double get _maxLiter => widget.literMax;
 
   String _fmt(double v) => v % 1 == 0 ? v.toInt().toString() : v.toString();
 
@@ -181,7 +176,6 @@ class _B3FormScreenState extends State<B3FormScreen> {
   bool _lokasiLoading = false;
 
   Future<void> _muatDesaAkun() async {
-    if (_isiContoh) return; // mode contoh: biarkan seperti semula
     try {
       final prefs = await SharedPreferences.getInstance();
       final user =
@@ -198,16 +192,12 @@ class _B3FormScreenState extends State<B3FormScreen> {
     }
   }
 
-  @override // alamat penjemputaan 
+  @override // alamat penjemputaan
   void initState() {
     super.initState();
-    _alamatCtrl = TextEditingController(
-      text: _isiContoh ? 'Jl. Wilangan Kulon No. 12' : '',
-    );
+    _alamatCtrl = TextEditingController();
     _selectedJenis = <String>{};
-    _desa = (_isiContoh && _desaOptions.contains('Desa Bogor'))
-        ? 'Desa Bogor'
-        : null;
+    _desa = null;
     _muatJenis();
     _muatDesaAkun();
   }
@@ -223,11 +213,15 @@ class _B3FormScreenState extends State<B3FormScreen> {
 
   void _onLanjut() {
     FocusScope.of(context).unfocus();
-    setState(() => _jenisError = _selectedJenis.isEmpty); // eror kalo belum di milih sampah  sebelum ke konfIr
-    if (_selectedJenis.isEmpty || !_formKey.currentState!.validate()) return; // sampah belum di isi 
+    setState(
+      () => _jenisError = _selectedJenis.isEmpty,
+    ); // eror kalo belum di milih sampah  sebelum ke konfIr
+    if (_selectedJenis.isEmpty || !_formKey.currentState!.validate())
+      return; // sampah belum di isi
 
     final terpilih = _terpilih;
-    final data = B3FormData( // objek konfir  di isi disini 
+    final data = B3FormData(
+      // objek konfir  di isi disini
       idPeriode: widget.idPeriode,
       periodeLabel: widget.periodeLabel.replaceFirst(
         RegExp(r'^Periode\s+'),
@@ -235,7 +229,6 @@ class _B3FormScreenState extends State<B3FormScreen> {
       ),
       tanggalJemput: widget.tanggalJemput,
       jenis: terpilih.map((o) => o.label).toList(),
-      satuan: {for (final o in terpilih) o.label: o.satuan},
       beratKg: _perluKg ? _angka(_beratCtrl) : 0,
       literL: _perluLiter ? _angka(_literCtrl) : 0,
       desa: _desa ?? '-',
@@ -290,7 +283,7 @@ class _B3FormScreenState extends State<B3FormScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                          _label('Jenis B3 *'),
+                            _label('Jenis B3 *'),
                             _jenisChips(),
                             const SizedBox(height: 18),
                             _estimasiBagian(),
@@ -539,7 +532,7 @@ class _B3FormScreenState extends State<B3FormScreen> {
     ],
   );
 
-    Widget _estimasiBagian() {
+  Widget _estimasiBagian() {
     if (_selectedJenis.isEmpty) return const SizedBox.shrink();
 
     final children = <Widget>[];
@@ -556,11 +549,13 @@ class _B3FormScreenState extends State<B3FormScreen> {
         ..add(const SizedBox(height: 18));
     }
     children
-      ..add(_infoCatatan(
-        (_perluKg || _perluLiter)
-            ? 'Perkiraan saja. Jumlah per jenis dicatat petugas saat penjemputan.'
-            : 'Jumlah barang akan dicatat petugas saat penjemputan.',
-      ))
+      ..add(
+        _infoCatatan(
+          (_perluKg || _perluLiter)
+              ? 'Perkiraan saja. Jumlah per jenis dicatat petugas saat penjemputan.'
+              : 'Jumlah barang akan dicatat petugas saat penjemputan.',
+        ),
+      )
       ..add(const SizedBox(height: 18));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -580,7 +575,7 @@ class _B3FormScreenState extends State<B3FormScreen> {
           ],
           decoration: _decoration(
             icon: Icons.scale_outlined,
-            hint: 'Contoh: 5',
+            hint: 'Masukkan berat',
             suffix: _suffix('kg'),
           ),
           validator: (v) {
@@ -604,23 +599,39 @@ class _B3FormScreenState extends State<B3FormScreen> {
     );
   }
 
-  Widget _literField() {
-    return TextFormField(
-      controller: _literCtrl,
-      keyboardType: const TextInputType.numberWithOptions(decimal: true),
-      inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
-      decoration: _decoration(
-        icon: Icons.water_drop_outlined,
-        hint: 'Contoh: 2',
-        suffix: _suffix('liter'),
-      ),
-      validator: (v) {
-        if (!_perluLiter) return null;
-        final n = double.tryParse((v ?? '').replaceAll(',', '.').trim());
-        if (n == null) return 'Isi perkiraan volume';
-        if (n < 0.1 || n > 1000) return 'Volume harus antara 0,1–1000 liter';
-        return null;
-      },
+    Widget _literField() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        TextFormField(
+          controller: _literCtrl,
+          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+          inputFormatters: [
+            FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+          ],
+          decoration: _decoration(
+            icon: Icons.water_drop_outlined,
+            hint: 'Masukkan volume',
+            suffix: _suffix('liter'),
+          ),
+          validator: (v) {
+            if (!_perluLiter) return null;
+            final n = double.tryParse((v ?? '').replaceAll(',', '.').trim());
+            if (n == null) return 'Isi perkiraan volume';
+            if (n < _minLiter || n > _maxLiter) {
+              return 'Volume harus antara ${_fmt(_minLiter)}–${_fmt(_maxLiter)} liter';
+            }
+            return null;
+          },
+        ),
+        Padding(
+          padding: const EdgeInsets.only(top: 6, left: 4),
+          child: Text(
+            'Minimal ${_fmt(_minLiter)} liter, maksimal ${_fmt(_maxLiter)} liter per pendaftaran',
+            style: const TextStyle(color: Color(0xFF6B7A5E), fontSize: 11),
+          ),
+        ),
+      ],
     );
   }
 
@@ -631,7 +642,7 @@ class _B3FormScreenState extends State<B3FormScreen> {
       style: const TextStyle(color: _greenDark, fontWeight: FontWeight.w600),
     ),
   );
-    Widget _desaField() {
+  Widget _desaField() {
     // Desa diambil dari alamat registrasi akun dan dikunci.
     if (_desaDariAkun && _desa != null) {
       return TextFormField(
@@ -672,13 +683,14 @@ class _B3FormScreenState extends State<B3FormScreen> {
       validator: (v) => v == null ? 'Pilih desa' : null,
     );
   }
+
   Widget _alamatField() {
     return TextFormField(
       controller: _alamatCtrl,
       textInputAction: TextInputAction.next,
       decoration: _decoration(
         icon: Icons.near_me_outlined,
-        hint: 'Jl. Wilangan Kulon No. 12',
+        hint: 'Masukkan alamat lengkap',
         suffix: _lokasiLoading
             ? const SizedBox(
                 width: 20,
@@ -695,7 +707,8 @@ class _B3FormScreenState extends State<B3FormScreen> {
                 onPressed: _gunakanLokasi,
               ),
       ),
-      validator: (v) { // validasi wajib isi alamat 
+      validator: (v) {
+        // validasi wajib isi alamat
         if ((v ?? '').trim().isEmpty) return 'Isi alamat penjemputan';
         if (v!.trim().length < 8) return 'Alamat terlalu singkat';
         return null;
@@ -703,7 +716,8 @@ class _B3FormScreenState extends State<B3FormScreen> {
     );
   }
 
-  Future<void> _gunakanLokasi() async { // fungsi awal mendapatkan alamat maps di browser 
+  Future<void> _gunakanLokasi() async {
+    // fungsi awal mendapatkan alamat maps di browser
     if (_lokasiLoading) return;
     setState(() => _lokasiLoading = true);
 
@@ -734,7 +748,9 @@ class _B3FormScreenState extends State<B3FormScreen> {
         permission = await Geolocator.requestPermission();
       }
       if (permission == LocationPermission.denied) {
-        _showLocationMessage('Izin lokasi ditolak. Izinkan akses lokasi untuk melanjutkan.');
+        _showLocationMessage(
+          'Izin lokasi ditolak. Izinkan akses lokasi untuk melanjutkan.',
+        );
         return;
       }
       if (permission == LocationPermission.deniedForever) {
@@ -773,18 +789,19 @@ class _B3FormScreenState extends State<B3FormScreen> {
         ).timeout(const Duration(seconds: 10));
         if (placemarks.isNotEmpty) {
           final place = placemarks.first;
-          final bagianAlamat = [
-            place.name,
-            place.street,
-            place.subLocality,
-            place.locality,
-            place.subAdministrativeArea,
-            place.administrativeArea,
-            place.postalCode,
-          ]
-              .where((bagian) => bagian != null && bagian.trim().isNotEmpty)
-              .toSet()
-              .join(', ');
+          final bagianAlamat =
+              [
+                    place.name,
+                    place.street,
+                    place.subLocality,
+                    place.locality,
+                    place.subAdministrativeArea,
+                    place.administrativeArea,
+                    place.postalCode,
+                  ]
+                  .where((bagian) => bagian != null && bagian.trim().isNotEmpty)
+                  .toSet()
+                  .join(', ');
           if (bagianAlamat.isNotEmpty) {
             alamat = bagianAlamat;
             alamatDitemukan = true;
@@ -804,14 +821,22 @@ class _B3FormScreenState extends State<B3FormScreen> {
         );
       }
     } on TimeoutException {
-      _showLocationMessage('Lokasi terlalu lama didapatkan. Coba lagi di area terbuka.');
+      _showLocationMessage(
+        'Lokasi terlalu lama didapatkan. Coba lagi di area terbuka.',
+      );
     } on LocationServiceDisabledException {
-      _showLocationMessage('GPS belum aktif. Aktifkan lokasi perangkat, lalu coba lagi.');
+      _showLocationMessage(
+        'GPS belum aktif. Aktifkan lokasi perangkat, lalu coba lagi.',
+      );
     } on PermissionDeniedException {
-      _showLocationMessage('Izin lokasi ditolak. Izinkan akses lokasi untuk melanjutkan.');
+      _showLocationMessage(
+        'Izin lokasi ditolak. Izinkan akses lokasi untuk melanjutkan.',
+      );
     } catch (e) {
       debugPrint('Gagal mendapatkan lokasi penjemputan B3: $e');
-      _showLocationMessage('Gagal mendapatkan lokasi. Periksa GPS dan izin lokasi.');
+      _showLocationMessage(
+        'Gagal mendapatkan lokasi. Periksa GPS dan izin lokasi.',
+      );
     } finally {
       if (mounted) setState(() => _lokasiLoading = false);
     }
@@ -903,11 +928,12 @@ class _B3FormScreenState extends State<B3FormScreen> {
   }
 }
 
-class _JenisB3 { // agar data satu jenis B3 tersimpan rapi dalam satu objek
+class _JenisB3 {
+  // agar data satu jenis B3 tersimpan rapi dalam satu objek
   final String label;
   final IconData icon;
   final String satuan;
-  const _JenisB3(this.label, this.icon, {this.satuan = ''}); 
+  const _JenisB3(this.label, this.icon, {this.satuan = ''});
 
   /// 'kg' | 'liter' | 'lain' (Pcs dan sejenisnya: tanpa perkiraan)
   String get ukur {

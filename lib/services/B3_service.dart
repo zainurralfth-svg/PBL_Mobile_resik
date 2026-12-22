@@ -6,22 +6,7 @@ import '../config/api_config.dart';
 import '../models/b3_model.dart';
 
 /// Semua panggilan API B3 untuk warga.
-///
-/// Dua bagian punya saklar sendiri supaya bisa dipakai bertahap:
-/// - [useDummyPeriode]     : periode dari web (sudah ada API-nya)
-/// - [useDummyPendaftaran] : pendaftaran/riwayat warga (API-nya belum dibuat)
 class B3Service {
-  /// false = ambil periode asli yang dibuat admin di web.
-  /// true  = data contoh (tanpa server).
-  static const bool useDummyPeriode = false;
-
-  /// true = data contoh sampai API pendaftaran B3 selesai.
-  static const bool useDummyPendaftaran = false;
-
-  /// Hanya berlaku saat [useDummyPeriode] = true:
-  /// true -> contoh "periode dibuka" (W2), false -> "belum ada periode" (W3).
-  static const bool dummyAdaPeriode = true;
-
   static Map<String, String> userQueryParameters(
     Map<String, dynamic> storedUser,
   ) {
@@ -80,21 +65,6 @@ class B3Service {
 
   /// Periode B3 untuk desa warga. null = belum ada periode.
   static Future<B3Periode?> getPeriodeAktif({String? idDesa}) async {
-    if (useDummyPeriode) {
-      await Future.delayed(const Duration(milliseconds: 500));
-      if (!dummyAdaPeriode) return null;
-      return B3Periode(
-        id: 1,
-        kecamatan: 'Bagor',
-        desa: const ['Bagor', 'Balongrejo', 'Kedungsumber', 'Banaran'],
-        tglBuka: DateTime(2026, 10, 12),
-        tglTutup: DateTime(2026, 10, 25),
-        tglJemput: DateTime(2026, 10, 29),
-        beratMin: 2,
-        beratMax: 20,
-        status: 'Dibuka',
-      );
-    }
 // get periode aktif dari backend 
     final uri = Uri.parse(
       '${ApiConfig.baseUrl}/b3/periode-aktif', 
@@ -119,19 +89,6 @@ class B3Service {
       );
     }
 
-    if (useDummyPendaftaran) {
-      await Future.delayed(const Duration(milliseconds: 500));
-      // Riwayat contoh, tidak bergantung pada ada/tidaknya periode.
-      return [
-        B3Pendaftaran(
-          id: 2,
-          jenisTeks: 'Baterai',
-          status: 'Diverifikasi',
-          beratVerifikasiKg: 3.5,
-          tglVerifikasi: DateTime(2026, 9, 28),
-        ),
-      ];
-    }
    // get pendaftaran saya dari backend 
     final uri = Uri.parse('${ApiConfig.baseUrl}/b3/riwayat').replace( 
       queryParameters: {
@@ -157,9 +114,6 @@ class B3Service {
     required List<String> jenis,
     double beratKg = 0,
     double literL = 0,
-    required String desa,
-    required String alamat,
-    String keterangan = '',
   }) async {
     final prefs = await SharedPreferences.getInstance();
     final user =
@@ -177,7 +131,6 @@ class B3Service {
 
     // Nama field harus sama dengan validasi B3WargaController@store.
     // id_desa tidak dikirim: server mengambilnya dari data pengguna.
-    // alamat/keterangan belum punya kolom di server, jadi tidak dikirim.
     final body = await _post(Uri.parse('${ApiConfig.baseUrl}/b3'), {
       'id_periode': idPeriode,
       if (isPns) 'id_pns': userId else 'id_masyarakat': userId,

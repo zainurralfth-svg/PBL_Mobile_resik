@@ -1,19 +1,3 @@
-// ===================================================================
-// 📌 CONTEKAN SIDANG: b3_info_screen.dart
-//
-// Layar "Sampah B3" buat WARGA. Alur besarnya:
-//   1. Layar kebuka -> 🔌 ambil data dari backend (periode + pendaftaran user)
-//   2. Ada periode aktif -> 🎨 kartu periode + tombol "Daftar Sekarang" (W2)
-//   3. Gak ada periode   -> 🎨 kartu kosong "Belum ada periode B3" (W3)
-//   4. Di bawahnya: daftar pendaftaran user, jenis B3, panduan kemas
-//
-// LEGENDA PENANDA:
-//   🔌 = bagian yang nyambung ke BACKEND / data
-//   🎨 = bagian yang cuma TAMPILAN (UI)
-//   🧠 = bagian LOGIKA (kondisi, state)
-//   ⭐ = KEMUNGKINAN BESAR DITANYA DI SIDANG (ada contoh jawabannya)
-// ===================================================================
-
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,7 +20,7 @@ const Color _krem = AppColors.pageBg;
 const Color _hijauChip = AppColors.cardBg;
 const Color _hijauBadge = Color(0xFFCDE8C0);
 
-// ⭐ SIDANG:  pada file ini memakai stataeful widget dikarenakan sistem nya dapat berubah sesuai dengan kondisi servernya 
+// ⭐ SIDANG:  pada file ini memakai stataeful widget dikarenakan sistem nya dapat berubah sesuai dengan kondisi servernya
 // (loading -> data muncul / error). Perubahan itu disimpen di variabel state
 // dan di-update lewat setState().
 /// W2: ada periode dibuka. W3: belum ada periode.
@@ -47,9 +31,10 @@ class B3InfoScreen extends StatefulWidget {
   State<B3InfoScreen> createState() => _B3InfoScreenState();
 }
 
-class _B3InfoScreenState extends State<B3InfoScreen> { //
+class _B3InfoScreenState extends State<B3InfoScreen> {
+  //
   // 🧠 BLOK STATE (variabel penentu tampilan)
-  // _loading : true -> muncul loading pas habis login 
+  // _loading : true -> muncul loading pas habis login
   // _error   : isi pesan error, null kalo aman
   // _periode : data periode aktif, null kalo gak ada (-> muncul kartu kosong W3)
   // _pendaftaran : list pendaftaran milik user yang login
@@ -59,7 +44,7 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
   List<B3Pendaftaran> _pendaftaran = [];
 
   // 🧠 BLOK INIT
-  // initState jalan sekali pas layar pertama dibuka, langsung manggil _muat() tanpa user ngapa ngapain 
+  // initState jalan sekali pas layar pertama dibuka, langsung manggil _muat() tanpa user ngapa ngapain
   @override
   void initState() {
     super.initState();
@@ -82,33 +67,42 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
   // ⭐ SIDANG: "Kenapa ada if (!mounted) return;?"
   // Jawab: kalo user keburu pindah layar sebelum data balik, memanggil
   // setState di layar yang udah ditutup bisa bikin error. Jadi dicek dulu.
-  Future<void> _muat() async { // FUNGSINYA AMBIL DATA DARI BACKEND PENDAFTARAN DAN PERIODE
+  Future<void> _muat() async {
+    // FUNGSINYA AMBIL DATA DARI BACKEND PENDAFTARAN DAN PERIODE
     setState(() {
       _loading = true;
       _error = null;
     });
 
     try {
-      final prefs = await SharedPreferences.getInstance(); // fungsi ini buat ambil data user  dari peyimpanan HP
+      final prefs =
+          await SharedPreferences.getInstance(); // fungsi ini buat ambil data user  dari peyimpanan HP
       final user =
-          jsonDecode(prefs.getString('user_data') ?? '{}')// INI DIAMBIL DARI SHARED DIATAS DATA USER LOKALNYA 
+          jsonDecode(
+                prefs.getString('user_data') ?? '{}',
+              ) // INI DIAMBIL DARI SHARED DIATAS DATA USER LOKALNYA
               as Map<String, dynamic>;
 
-      final idDesa = user['id_desa']?.toString(); //AMBIL ID DESA DARI DATA USERNYA 
+      final idDesa = user['id_desa']
+          ?.toString(); //AMBIL ID DESA DARI DATA USERNYA
       final identity = B3Service.userQueryParameters(user);
 
-      final hasil = await Future.wait([ // manggil 2 api sekaligus periode aktif dan pendaftaran saya 
-        B3Service.getPeriodeAktif(idDesa: idDesa), // manggil get periode aktif backend 
+      final hasil = await Future.wait([
+        // manggil 2 api sekaligus periode aktif dan pendaftaran saya
+        B3Service.getPeriodeAktif(
+          idDesa: idDesa,
+        ), // manggil get periode aktif backend
         B3Service.getPendaftaranSaya(
-          userId: identity['user_id']!,// manggil get pendaftran di backend 
+          userId: identity['user_id']!, // manggil get pendaftran di backend
           tipe: identity['tipe']!,
         ),
       ]);
 
-      if (!mounted) return; // ini itu fungsinyaPas warga buka menu B3, aplikasi ngambil data dari server. Kalau warganya keburu keluar sebelum datanya selesai, begitu data balik aplikasi ngecek dulu layarnya masih ada atau nggak. Kalau udah nggak ada, prosesnya berhenti biar nggak error
+      if (!mounted)
+        return; // ini itu fungsinyaPas warga buka menu B3, aplikasi ngambil data dari server. Kalau warganya keburu keluar sebelum datanya selesai, begitu data balik aplikasi ngecek dulu layarnya masih ada atau nggak. Kalau udah nggak ada, prosesnya berhenti biar nggak error
       setState(() {
         _periode = hasil[0] as B3Periode?;
-        _pendaftaran = hasil[1] as List<B3Pendaftaran>;//
+        _pendaftaran = hasil[1] as List<B3Pendaftaran>; //
         _loading = false;
       });
     } catch (e) {
@@ -123,40 +117,49 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
   // 🎨 BLOK KERANGKA LAYAR b3
   // Susunan layar dari atas ke bawah: Header -> Tab Daftar/Riwayat -> Konten.
   @override
-  Widget build(BuildContext context) { 
+  Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: _krem,
       body: Column(
         children: [
           _buildHeader(context),
-          const B3TabSwitch(riwayatAktif: false), // ini karena daftar yang aktif makanya hijau 
+          const B3TabSwitch(
+            riwayatAktif: false,
+          ), // ini karena daftar yang aktif makanya hijau
           Expanded(
-            child: RefreshIndicator( //user bisa tarik kebawah buat resfrsh data manggil muat lgi 
+            child: RefreshIndicator(
+              //user bisa tarik kebawah buat resfrsh data manggil muat lgi
               color: _hijauTua,
-              onRefresh: _muat, 
+              onRefresh: _muat,
               child: _buildBody(),
             ),
           ),
         ],
       ),
-      bottomNavigationBar: const B3BottomBar(), //ini navigasi bawah yang ada di semua tampilan warga 
+      bottomNavigationBar:
+          const B3BottomBar(), //ini navigasi bawah yang ada di semua tampilan warga
     );
   }
 
   // 🎨 BLOK HEADER
   // Murni tampilan, gak ada hubungan ke backend.
-  Widget _buildHeader(BuildContext context) { //header pada layar b3 
-    return Container( 
+  Widget _buildHeader(BuildContext context) {
+    //header pada layar b3
+    return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [AppColors.gradientStart, AppColors.gradientEnd], // gradasinya 
+          colors: [
+            AppColors.gradientStart,
+            AppColors.gradientEnd,
+          ], // gradasinya
         ),
       ),
-      child: SafeArea(  // biar ga ketututup status bar hp diatas, baterai wifi dll 
+      child: SafeArea(
+        // biar ga ketututup status bar hp diatas, baterai wifi dll
         bottom: false,
-        child: Padding( 
+        child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
           child: Row(
             children: [
@@ -170,7 +173,7 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
                   ),
                 ),
                 child: const Icon(
-                  Icons.warning_amber_rounded, // ikon segitiga peringatan 
+                  Icons.warning_amber_rounded, // ikon segitiga peringatan
                   color: Colors.white,
                   size: 22,
                 ),
@@ -222,7 +225,8 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
       );
     }
 
-    if (_error != null) {// jika koondisi error makan muncul ini
+    if (_error != null) {
+      // jika koondisi error makan muncul ini
       return ListView(
         padding: const EdgeInsets.all(24),
         children: [
@@ -256,17 +260,20 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
       children: [
-        if (periode != null) _kartuPeriode(periode) else _kartuKosong(), //kalo aktif muncul halaman pendaftaram kalo ga muncul halamannya kosong 
+        if (periode != null)
+          _kartuPeriode(periode)
+        else
+          _kartuKosong(), //kalo aktif muncul halaman pendaftaram kalo ga muncul halamannya kosong
         const SizedBox(height: 20),
         _judulSeksi(
           'Pendaftaran Saya',
-          'Lihat Semua', // ini akan mengarahkan ke halaman riwayat pendaftaran 
+          'Lihat Semua', // ini akan mengarahkan ke halaman riwayat pendaftaran
           () => Navigator.pushReplacement(
             context,
             MaterialPageRoute(builder: (_) => const B3RiwayatScreen()),
           ),
         ),
-        const SizedBox(height: 8),// jika tidak ada pendaftaran akan muncul ini
+        const SizedBox(height: 8), // jika tidak ada pendaftaran akan muncul ini
         if (_pendaftaran.isEmpty)
           _kartuPutih(
             child: const Text(
@@ -275,10 +282,12 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
             ),
           )
         else
-          ..._pendaftaran.map(_itemPendaftaran),// menampilkan daftar pendaftara yang dilakukan user sebelumnya 
+          ..._pendaftaran.map(
+            _itemPendaftaran,
+          ), // menampilkan daftar pendaftara yang dilakukan user sebelumnya
         const SizedBox(height: 20),
         const Text(
-          'Jenis B3 yang Diterima',// ini menampilkan jenis b3 nya apa ; oli dll
+          'Jenis B3 yang Diterima', // ini menampilkan jenis b3 nya apa ; oli dll
           style: TextStyle(
             color: _hijauTua,
             fontWeight: FontWeight.bold,
@@ -287,7 +296,10 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
         ),
         const SizedBox(height: 12),
         _jenisB3(),
-        if (periode != null) ...[const SizedBox(height: 20), _kartuPanduan()], // dan jika ada periode aktif akan muncul kartus panduan kemas b3
+        if (periode != null) ...[
+          const SizedBox(height: 20),
+          _kartuPanduan(),
+        ], // dan jika ada periode aktif akan muncul kartus panduan kemas b3
       ],
     );
   }
@@ -300,7 +312,7 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
   Widget _kartuPeriode(B3Periode p) {
     return _kartuPutih(
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start, 
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
@@ -311,7 +323,10 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
                   color: _hijauChip,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(Icons.eco_outlined, color: _hijauTua), // ikon daun diatas kiri 
+                child: const Icon(
+                  Icons.eco_outlined,
+                  color: _hijauTua,
+                ), // ikon daun diatas kiri
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -336,15 +351,18 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
                   ],
                 ),
               ),
-              _badge(p.status),// nampilin status periode dibuka,ditutup,selesai dll dari backend b3 WC 52 BUKA DAN 56 TUTUP
+              _badge(
+                p.status,
+              ), // nampilin status periode dibuka,ditutup,selesai dll dari backend b3 WC 52 BUKA DAN 56 TUTUP
             ],
           ),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            children: p.desa // ini nampilin desa yang dipilih di backend  b3 wc 54
-                .map( 
+            children: p
+                .desa // ini nampilin desa yang dipilih di backend  b3 wc 54
+                .map(
                   (d) => Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
@@ -368,55 +386,57 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
           ),
           const Divider(height: 24),
           _baris(
-            Icons.calendar_today_outlined, // munculin gambar kalender di daftar card 
+            Icons
+                .calendar_today_outlined, // munculin gambar kalender di daftar card
             'Pendaftaran',
-            formatRentang(p.tglBuka, p.tglTutup), // ini ngambil tanggal buka dan tutup dari backend 
+            formatRentang(
+              p.tglBuka,
+              p.tglTutup,
+            ), // ini ngambil tanggal buka dan tutup dari backend
           ),
           const SizedBox(height: 12),
           _baris(
-            Icons.local_shipping_outlined,// gambar truk di daftar card 
+            Icons.local_shipping_outlined, // gambar truk di daftar card
             'Tanggal jemput',
-            formatTanggalHari(p.tglJemput),// ambil dari backend tanggal jemput B3 WC 57
+            formatTanggalHari(
+              p.tglJemput,
+            ), // ambil dari backend tanggal jemput B3 WC 57
           ),
           const SizedBox(height: 12),
           _baris(
-            Icons.shopping_bag_outlined, // gambar tas belanja di daftar card 
+            Icons.shopping_bag_outlined, // gambar tas belanja di daftar card
             'Batas berat per pendaftaran',
-            '${formatKg(p.beratMin)} – ${formatKg(p.beratMax)} kg', // ambil dari backend batas berat min dan max 
+            '${formatKg(p.beratMin)} – ${formatKg(p.beratMax)} kg', // ambil dari backend batas berat min dan max
           ),
-          const SizedBox(height: 16),
-          // 🧠 BLOK TOMBOL "DAFTAR SEKARANG"  ⭐⭐⭐ (SERING DITANYA)
-          // Dua hal penting di tombol ini:
-          //  (a) onPressed: kalo p.pendaftaranDibuka true -> klik buka layar
-          //      B3FormScreen (sambil ngirim data periode ke form). Kalo false
-          //      -> onPressed null, otomatis tombol DISABLED (abu-abu).
-          //  (b) Teks tombol berubah sesuai status periode:
-          //      dibuka -> "Daftar Sekarang"
-          //      Ditutup/Selesai -> "Pendaftaran Ditutup <tgl> <bulan>"
-          //      selain itu -> "Pendaftaran belum dibuka"
-          //
-          // ⭐ SIDANG: "Gimana cara mencegah warga daftar di luar periode?"
-          // Jawab: tombolnya dinonaktifkan lewat onPressed: null kalo
-          // pendaftaranDibuka false. (Validasi tetap sebaiknya ada di backend juga.)
-          //
-          // ⭐ SIDANG: "Data dikirim ke form lewat mana?"
-          // Jawab: lewat constructor B3FormScreen (idPeriode, desaOptions,
-          // beratMin, beratMax, dst), jadi form gak perlu ambil data ulang.
+          const SizedBox(height: 12),
+          _baris(
+            // tambah
+            Icons.water_drop_outlined,
+            'Batas volume per pendaftaran',
+            '${formatKg(p.literMin)} – ${formatKg(p.literMax)} liter',
+          ),
+
           SizedBox(
             width: double.infinity,
             height: 48,
-            child: ElevatedButton( // ini tombol daftar sekarang 
-              onPressed: p.pendaftaranDibuka //akan di arahkan form jika pendaftaran dibuka 
-                  ? () => Navigator.push( 
+            child: ElevatedButton(
+              // ini tombol daftar sekarang
+              onPressed:
+                  p
+                      .pendaftaranDibuka //akan di arahkan form jika pendaftaran dibuka
+                  ? () => Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => B3FormScreen( // ini adalah data periode yang dibawa ke form screen 
+                        builder: (_) => B3FormScreen(
+                          // ini adalah data periode yang dibawa ke form screen
                           idPeriode: p.id,
                           periodeLabel: '${p.judul} · Rute Kec. ${p.kecamatan}',
                           tanggalJemput: formatTanggalHari(p.tglJemput),
                           desaOptions: p.desa,
                           beratMin: p.beratMin.toDouble(),
                           beratMax: p.beratMax.toDouble(),
+                          literMin: p.literMin.toDouble(),
+                          literMax: p.literMax.toDouble(),
                         ),
                       ),
                     )
@@ -430,7 +450,8 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
                 ),
               ),
               child: Text(
-                p.pendaftaranDibuka // ini akan menampilkan teks tombol sesuai status periode dari bakend 
+                p
+                        .pendaftaranDibuka // ini akan menampilkan teks tombol sesuai status periode dari bakend
                     ? 'Daftar Sekarang'
                     : (p.status == 'Ditutup' || p.status == 'Selesai')
                     ? 'Pendaftaran Ditutup ${p.tglTutup.day} ${formatTanggal(p.tglTutup).split(' ')[1]}'
@@ -504,9 +525,10 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
               height: 72,
               decoration: const BoxDecoration(
                 color: Color(0xFFE9E3B5),
-                shape: BoxShape.circle, // ;ingkaran ikon belanja 
+                shape: BoxShape.circle, // ;ingkaran ikon belanja
               ),
-              child: const Icon( // ikon belanja 
+              child: const Icon(
+                // ikon belanja
                 Icons.calendar_today_outlined,
                 size: 30,
                 color: _hijauTua,
@@ -524,7 +546,7 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
             const SizedBox(height: 6),
             const Text(
               'Pendaftaran dibuka oleh DLH per periode.\n'
-              'Cek lagi nanti atau lihat riwayat Anda.', // deskripsi 
+              'Cek lagi nanti atau lihat riwayat Anda.', // deskripsi
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.black54, fontSize: 13),
             ),
@@ -573,7 +595,8 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
       padding: const EdgeInsets.only(bottom: 8),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: () => Navigator.push( // akan beralih kehalaman detail scree
+        onTap: () => Navigator.push(
+          // akan beralih kehalaman detail scree
           context,
           MaterialPageRoute(builder: (_) => B3DetailScreen(idB3: p.id)),
         ),
@@ -585,7 +608,7 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'B3 · ${p.jenisTeks}',// jenis b3 dri backend pendaftaran php 
+                      'B3 · ${p.jenisTeks}', // jenis b3 dri backend pendaftaran php
                       style: const TextStyle(
                         color: _hijauTua,
                         fontWeight: FontWeight.bold,
@@ -594,7 +617,7 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      p.keterangan,  // ini juga diambil dari b3 pendaftaran backend
+                      p.keterangan, // ini juga diambil dari b3 pendaftaran backend
                       style: const TextStyle(
                         color: Colors.black54,
                         fontSize: 12,
@@ -603,7 +626,7 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
                   ],
                 ),
               ),
-              _badge(p.status),// status dari backend dijemput atau dll di 
+              _badge(p.status), // status dari backend dijemput atau dll di
               const SizedBox(width: 4),
               const Icon(Icons.chevron_right, color: _hijauTua),
             ],
@@ -623,7 +646,8 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
   // DI DALAM ListView, jadi gak boleh scroll sendiri.
   // ⭐ SIDANG: "Kenapa grid ini gak ambil dari database?"
   // Jawab: jenis B3 yang diterima bersifat tetap, jadi cukup statis di aplikasi.
-  Widget _jenisB3() { // kode hardcore  jenis b3 
+  Widget _jenisB3() {
+    // kode hardcore  jenis b3
     const jenis = [
       (Icons.battery_full_rounded, 'Baterai'),
       (Icons.lightbulb_outline_rounded, 'Lampu'),
@@ -682,12 +706,14 @@ class _B3InfoScreenState extends State<B3InfoScreen> { //
   // Kartu "Cara mengemas B3 dengan aman" yang kalo diklik buka layar
   // B3PanduanKemasScreen. Cuma muncul kalo ada periode aktif
   // (lihat kondisi `if (periode != null)` di _buildBody).
-  Widget _kartuPanduan() {  
+  Widget _kartuPanduan() {
     return InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => const B3PanduanKemasScreen()), // kalo diclik akan pindah ke halaman panduan kemasan screen
+        MaterialPageRoute(
+          builder: (_) => const B3PanduanKemasScreen(),
+        ), // kalo diclik akan pindah ke halaman panduan kemasan screen
       ),
       child: _kartuPutih(
         child: Row(
@@ -849,7 +875,9 @@ class B3TabSwitch extends StatelessWidget {
               'Daftar',
               Icons.assignment_outlined,
               !riwayatAktif,
-              riwayatAktif ? () => _buka(context, const B3InfoScreen()) : null, // ini bakalan ngarah ke halaman daftar kalo tab riwayat aktif 
+              riwayatAktif
+                  ? () => _buka(context, const B3InfoScreen())
+                  : null, // ini bakalan ngarah ke halaman daftar kalo tab riwayat aktif
             ),
           ),
           const SizedBox(width: 10),
@@ -861,7 +889,10 @@ class B3TabSwitch extends StatelessWidget {
               riwayatAktif,
               riwayatAktif
                   ? null
-                  : () => _buka(context, const B3RiwayatScreen()), // ini bakal ngarah ke halaman riwayat 
+                  : () => _buka(
+                      context,
+                      const B3RiwayatScreen(),
+                    ), // ini bakal ngarah ke halaman riwayat
             ),
           ),
         ],

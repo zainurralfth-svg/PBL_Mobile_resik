@@ -4,7 +4,7 @@
 // Alur: W4 Form -> [W5 Konfirmasi] -> W6 Terkirim
 //
 // Penanda: 🔌 = nyambung backend/service/API | 🎨 = tampilan saja
- // seluruh data ini di kirim ke api line 181 
+// seluruh data ini di kirim ke api line 181
 // dia ga manggil backend tapi ngambil dari form, terus data ini dikirim ke b3 service trus lanjut ke back end. ada di line 181.
 import 'package:flutter/material.dart';
 
@@ -14,13 +14,12 @@ import 'b3_terkirim_screen.dart';
 import 'package:resik/theme/app_colors.dart';
 
 class B3KonfirmasiScreen extends StatefulWidget {
-  /// Kalau tidak diisi, dipakai data contoh (bisa dibuka sendiri tanpa W4).
   final B3FormData data;
 
-  const B3KonfirmasiScreen({super.key, this.data = const B3FormData()}); // data ini ngambil dari form screen
+  const B3KonfirmasiScreen({super.key, required this.data});
 
   @override
-  State<B3KonfirmasiScreen> createState() => _B3KonfirmasiScreenState(); 
+  State<B3KonfirmasiScreen> createState() => _B3KonfirmasiScreenState();
 }
 
 class _B3KonfirmasiScreenState extends State<B3KonfirmasiScreen> {
@@ -36,7 +35,7 @@ class _B3KonfirmasiScreenState extends State<B3KonfirmasiScreen> {
   static const _warnFg = Color(0xFF7A5B00);
 
   // 🔌 NYAMBUNG BACKEND: kirim pendaftaran ke server
-  // _kirim() -> B3Service.daftar() (B3_service.dart baris 155)
+  // _kirim() -> B3Service.daftar() (b3_service.dart baris 155)
   //          -> POST /api/b3 -> B3WargaController::store() baris 166
   // Dikirim: id_periode, id user, est_berat, est_liter, jenis.
   // Desa, alamat, keterangan TIDAK dikirim (cuma tampil di ringkasan).
@@ -45,14 +44,12 @@ class _B3KonfirmasiScreenState extends State<B3KonfirmasiScreen> {
     if (_loading) return; // cegah kepencet dua kali
     setState(() => _loading = true);
     try {
-      final hasil = await B3Service.daftar( // manggil service
+      final hasil = await B3Service.daftar(
+        // manggil service
         idPeriode: data.idPeriode,
         jenis: data.jenis,
         beratKg: data.beratKg,
         literL: data.literL,
-        desa: data.desa,
-        alamat: data.alamat,
-        keterangan: data.keterangan,
       );
       if (!mounted) return;
       Navigator.pushReplacement(
@@ -60,7 +57,8 @@ class _B3KonfirmasiScreenState extends State<B3KonfirmasiScreen> {
         MaterialPageRoute(
           builder: (_) => B3TerkirimScreen(
             data: data,
-            noPendaftaran: (hasil['no_pendaftaran'] ?? '-').toString(), // 🔌 dari response server (controller baris 371)
+            noPendaftaran: (hasil['no_pendaftaran'] ?? '-')
+                .toString(), // 🔌 dari response server (controller baris 371)
             status: 'Terdaftar', // ditulis di Flutter, bukan dari server
           ),
         ),

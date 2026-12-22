@@ -47,6 +47,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
   int _b3TotalWarga = 0;
   int _b3Dijemput = 0;
   double _b3TotalBerat = 0;
+  double _b3TotalLiter = 0;
   List<Map<String, dynamic>> _b3ListDesa = [];
 
   @override
@@ -91,6 +92,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
         _b3TotalWarga = int.tryParse('${data['total_warga']}') ?? 0;
         _b3Dijemput = int.tryParse('${data['dijemput']}') ?? 0;
         _b3TotalBerat = double.tryParse('${data['total_berat']}') ?? 0;
+        _b3TotalLiter = double.tryParse('${data['total_liter']}') ?? 0;
         _b3ListDesa = (data['list_desa'] as List? ?? [])
             .map((e) => Map<String, dynamic>.from(e as Map))
             .toList();
@@ -106,7 +108,15 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
     }
   }
 
-  String _fmtKg(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+  String _fmtAngka(double v) => v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1);
+
+  String _fmtEstimasi(double kg, double liter) {
+    final bagian = [
+      if (kg > 0) '${_fmtAngka(kg)} kg',
+      if (liter > 0) '${_fmtAngka(liter)} liter',
+    ];
+    return bagian.isEmpty ? '0 kg' : bagian.join(' + ');
+  }
 
   @override
   void dispose() {
@@ -883,7 +893,14 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
                   children: [
                     Expanded(child: _buildB3StatCard('$_b3TotalWarga', 'Warga', AppColors.pageBg, AppColors.primary)),
                     const SizedBox(width: 8),
-                    Expanded(child: _buildB3StatCard(_fmtKg(_b3TotalBerat), 'Est. kg', AppColors.tealLight, AppColors.teal)),
+                    Expanded(
+                      child: _buildB3StatCard(
+                        _fmtEstimasi(_b3TotalBerat, _b3TotalLiter),
+                        'Estimasi',
+                        AppColors.tealLight,
+                        AppColors.teal,
+                      ),
+                    ),
                     const SizedBox(width: 8),
                     Expanded(child: _buildB3StatCard('$_b3Dijemput', 'Dijemput', const Color(0xFFFFF3E0), const Color(0xFFF57C00))),
                   ],
@@ -954,7 +971,10 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
       decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(12)),
       child: Column(
         children: [
-          Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textColor)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: textColor)),
+          ),
           const SizedBox(height: 4),
           Text(label, style: TextStyle(fontSize: 11, color: textColor, fontWeight: FontWeight.w500)),
         ],
@@ -966,7 +986,8 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
     final namaDesa = (desa['nama_desa'] ?? 'Desa').toString();
     final dijemput = desa['dijemput_desa'] ?? 0;
     final total = desa['total_warga_desa'] ?? 0;
-    final est = desa['est_berat_desa'] ?? 0;
+    final estBerat = double.tryParse('${desa['est_berat_desa'] ?? 0}') ?? 0;
+    final estLiter = double.tryParse('${desa['est_liter_desa'] ?? 0}') ?? 0;
     final status = (desa['status_rute'] ?? 'Dijadwalkan').toString();
 
     return Container(
@@ -979,7 +1000,7 @@ class _PenjemputanScreenState extends State<PenjemputanScreen> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         title: Text(namaDesa, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
         subtitle: Text(
-          '$dijemput / $total warga dijemput • est. $est kg',
+          '$dijemput / $total warga dijemput • est. ${_fmtEstimasi(estBerat, estLiter)}',
           style: const TextStyle(fontSize: 11, color: Colors.grey),
         ),
         trailing: Container(

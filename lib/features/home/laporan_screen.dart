@@ -31,6 +31,18 @@ class _LaporanScreenState extends State<LaporanScreen> {
   bool _isGettingLocation = false;
   Map<String, dynamic>? _userData;
 
+  void _kembali() {
+    if (Navigator.canPop(context)) {
+      Navigator.pop(context);
+      return;
+    }
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const HomeUserScreen()),
+    );
+  }
+
   @override
   void initState() {
     super.initState();
@@ -551,7 +563,7 @@ class _LaporanScreenState extends State<LaporanScreen> {
                     Material(
                       color: Colors.transparent,
                       child: InkWell(
-                        onTap: () => Navigator.pop(context),
+                        onTap: _kembali,
                         borderRadius: BorderRadius.circular(12),
                         child: Container(
                           padding: const EdgeInsets.all(10),

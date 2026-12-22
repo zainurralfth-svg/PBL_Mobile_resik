@@ -1,22 +1,3 @@
-// Model data B3 untuk sisi mobile.
-// Bentuk JSON-nya adalah KONTRAK dengan backend (B3WargaController):
-//
-// GET /api/b3/periode-aktif?id_desa=..
-//   { "success": true, "data": null }                      -> belum ada periode
-//   { "success": true, "data": {
-//       "id_periode": 1, "kecamatan": "Bagor",
-//       "desa": ["Bagor", "Balongrejo"],
-//       "tgl_buka": "2026-10-12", "tgl_tutup": "2026-10-25",
-//       "tgl_jemput": "2026-10-29",
-//       "berat_min": 2, "berat_max": 20, "status": "Dibuka" } }
-//
-// GET /api/b3/riwayat?user_id=..&tipe=..
-//   { "success": true, "data": [
-//       { "id_pendaftaran": 1, "jenis_teks": "Baterai, Lampu",
-//         "status": "Dijadwalkan", "estimasi_kg": 4,
-//         "berat_verifikasi_kg": null,
-//         "tgl_jemput": "2026-10-29", "tgl_verifikasi": null } ] }
-
 const List<String> _namaBulan = [
   'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
   'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
@@ -72,6 +53,8 @@ class B3Periode {
   final DateTime tglJemput;
   final double beratMin;
   final double beratMax;
+  final double literMin;
+  final double literMax;
   final String status; // Dijadwalkan | Dibuka | Ditutup | Selesai
 
   const B3Periode({
@@ -83,6 +66,8 @@ class B3Periode {
     required this.tglJemput,
     required this.beratMin,
     required this.beratMax,
+    required this.literMin,
+    required this.literMax,
     required this.status,
   });
 
@@ -104,6 +89,8 @@ class B3Periode {
       tglJemput: _parseTanggal(json['tgl_jemput']) ?? DateTime.now(),
       beratMin: _parseDouble(json['berat_min']) ?? 0,
       beratMax: _parseDouble(json['berat_max']) ?? 0,
+      literMin: _parseDouble(json['liter_min']) ?? 0,
+      literMax: _parseDouble(json['liter_max']) ?? 0,
       status: (json['status'] ?? '').toString(),
     );
   }

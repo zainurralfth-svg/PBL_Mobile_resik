@@ -17,6 +17,7 @@ class _B3RuteScreenState extends State<B3RuteScreen> {
   bool _isLoading = true;
   int _totalWarga = 0;
   double _totalBerat = 0;
+  double _totalLiter = 0;
   int _dijemput = 0;
   List<dynamic> _listDesa = [];
   String _wilayah = '';
@@ -39,6 +40,7 @@ class _B3RuteScreenState extends State<B3RuteScreen> {
         setState(() {
           _totalWarga = data['total_warga'] ?? 0;
           _totalBerat = double.tryParse(data['total_berat'].toString()) ?? 0.0;
+          _totalLiter = double.tryParse('${data['total_liter'] ?? 0}') ?? 0.0;
           _dijemput = data['dijemput'] ?? 0;
           _listDesa = data['list_desa'] ?? [];
           _wilayah = (data['wilayah'] ?? '').toString();
@@ -51,6 +53,19 @@ class _B3RuteScreenState extends State<B3RuteScreen> {
       setState(() => _isLoading = false);
       print("Error fetching rute: $e");
     }
+  }
+
+  String _fmtAngka(double value) =>
+      value == value.roundToDouble() ? value.toInt().toString() : value.toStringAsFixed(1);
+
+  String _formatEstimasi(dynamic beratValue, dynamic literValue) {
+    final berat = double.tryParse('$beratValue') ?? 0;
+    final liter = double.tryParse('$literValue') ?? 0;
+    final jumlah = [
+      if (berat > 0) '${_fmtAngka(berat)} kg',
+      if (liter > 0) '${_fmtAngka(liter)} liter',
+    ];
+    return jumlah.isEmpty ? '0 kg' : jumlah.join(' + ');
   }
 
   @override
@@ -107,7 +122,13 @@ class _B3RuteScreenState extends State<B3RuteScreen> {
                           children: [
                             Expanded(child: _buildStatBox('$_totalWarga', 'Warga', AppColors.cardBg)),
                             const SizedBox(width: 8),
-                            Expanded(child: _buildStatBox('${_totalBerat.toStringAsFixed(1)} kg', 'Est. kg', AppColors.tealLight)),
+                            Expanded(
+                              child: _buildStatBox(
+                                _formatEstimasi(_totalBerat, _totalLiter),
+                                'Estimasi',
+                                AppColors.tealLight,
+                              ),
+                            ),
                             const SizedBox(width: 8),
                             Expanded(child: _buildStatBox('$_dijemput', 'Dijemput', const Color(0xFFFFE082))),
                           ],
@@ -154,7 +175,10 @@ class _B3RuteScreenState extends State<B3RuteScreen> {
                                 children: [
                                   Text(desa['nama_desa'] ?? 'Desa', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.primaryDark)),
                                   const SizedBox(height: 4),
-                                  Text('${desa['dijemput_desa']} / ${desa['total_warga_desa']} warga dijemput • est. ${desa['est_berat_desa']} kg', style: const TextStyle(fontSize: 11, color: Colors.grey)),
+                                  Text(
+                                    '${desa['dijemput_desa']} / ${desa['total_warga_desa']} warga dijemput • est. ${_formatEstimasi(desa['est_berat_desa'], desa['est_liter_desa'])}',
+                                    style: const TextStyle(fontSize: 11, color: Colors.grey),
+                                  ),
                                 ],
                               ),
                               Container(
@@ -186,7 +210,10 @@ class _B3RuteScreenState extends State<B3RuteScreen> {
       decoration: BoxDecoration(color: warna, borderRadius: BorderRadius.circular(12)),
       child: Column(
         children: [
-          Text(nilai, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(nilai, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
+          ),
           const SizedBox(height: 2),
           Text(label, style: const TextStyle(fontSize: 10.5, color: Colors.black54)),
         ],

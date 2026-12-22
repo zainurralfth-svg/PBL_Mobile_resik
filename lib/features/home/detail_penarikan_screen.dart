@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 import 'package:intl/intl.dart';
+import '../../config/api_config.dart';
 import 'package:resik/theme/app_colors.dart';
 
 class DetailPenarikanScreen extends StatefulWidget {
@@ -20,6 +21,124 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
 
   late AnimationController _fadeController;
   late Animation<double> _fadeAnimation;
+
+  String? _getBuktiTransfer(Map<String, dynamic> data) {
+    for (final key in const [
+      'bukti_transfer',
+      'foto_bukti_transfer',
+      'bukti_penarikan',
+      'foto_bukti',
+      'bukti_pembayaran',
+    ]) {
+      final value = data[key]?.toString().trim();
+      if (value != null && value.isNotEmpty && value.toLowerCase() != 'null') {
+        return value;
+      }
+    }
+    return null;
+  }
+
+  Widget _buildBuktiTransfer(String imagePath) {
+    final imageUrl = ApiConfig.imageUrl(imagePath);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Row(
+            children: [
+              Icon(Icons.receipt_long_rounded, color: AppColors.primary),
+              SizedBox(width: 8),
+              Text(
+                'Bukti Transfer',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primaryDark,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          GestureDetector(
+            onTap: () => showDialog<void>(
+              context: context,
+              builder: (dialogContext) => Dialog(
+                backgroundColor: Colors.black,
+                insetPadding: EdgeInsets.zero,
+                child: Stack(
+                  children: [
+                    Center(
+                      child: InteractiveViewer(
+                        minScale: 0.5,
+                        maxScale: 4,
+                        child: Image.network(
+                          imageUrl,
+                          fit: BoxFit.contain,
+                          errorBuilder: (context, error, stackTrace) =>
+                              const Icon(
+                                Icons.broken_image_outlined,
+                                size: 72,
+                                color: Colors.white54,
+                              ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: MediaQuery.of(dialogContext).padding.top + 16,
+                      right: 16,
+                      child: IconButton(
+                        onPressed: () => Navigator.pop(dialogContext),
+                        icon: const Icon(Icons.close, color: Colors.white),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: Image.network(
+                imageUrl,
+                width: double.infinity,
+                height: 190,
+                fit: BoxFit.cover,
+                loadingBuilder: (context, child, progress) {
+                  if (progress == null) return child;
+                  return const SizedBox(
+                    height: 190,
+                    child: Center(child: CircularProgressIndicator()),
+                  );
+                },
+                errorBuilder: (context, error, stackTrace) => Container(
+                  height: 190,
+                  color: AppColors.pageBg,
+                  alignment: Alignment.center,
+                  child: const Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        Icons.broken_image_outlined,
+                        size: 36,
+                        color: Colors.grey,
+                      ),
+                      SizedBox(height: 8),
+                      Text('Foto bukti tidak dapat dimuat'),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Ketuk foto untuk memperbesar',
+            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+          ),
+        ],
+      ),
+    );
+  }
 
   String _formatWIBFromString(dynamic value) {
     if (value == null || value.toString().isEmpty) return '-';
@@ -167,6 +286,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
     final String jenisLayanan = (_penarikanData!['jenis_layanan'] ?? 'e-wallet')
         .toString();
     final String namaBank = (_penarikanData!['nama_bank'] ?? '-').toString();
+    final buktiTransfer = _getBuktiTransfer(_penarikanData!);
 
     // PERBAIKAN: Ambil nama dengan fallback ke user_data
     String nama = (_penarikanData!['nama_penerima'] ?? '').toString().trim();
@@ -297,6 +417,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
                       jumlahUang: jumlahUang,
                       tanggalDisetujui: tanggalDisetujui,
                       alasanPenolakan: alasanPenolakan,
+                      buktiTransfer: buktiTransfer,
                     ),
                     const SizedBox(height: 20),
                   ],
@@ -415,6 +536,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
     required double jumlahUang,
     String? tanggalDisetujui,
     String? alasanPenolakan,
+    String? buktiTransfer,
   }) {
     return Container(
       width: double.infinity,
@@ -581,9 +703,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
                 colors: [AppColors.cardBg, AppColors.inactive],
               ),
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.primary.withOpacity(0.3),
-              ),
+              border: Border.all(color: AppColors.primary.withOpacity(0.3)),
             ),
             child: Column(
               children: [
@@ -609,6 +729,15 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
               ],
             ),
           ),
+
+          if (buktiTransfer != null) ...[
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: _buildDashedDivider(),
+            ),
+            const SizedBox(height: 16),
+            _buildBuktiTransfer(buktiTransfer),
+          ],
 
           // ===== ALASAN PENOLAKAN =====
           if (status == 'DITOLAK' &&
@@ -689,11 +818,7 @@ class _DetailPenarikanScreenState extends State<DetailPenarikanScreen>
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(
-                      Icons.eco_rounded,
-                      size: 14,
-                      color: AppColors.primary,
-                    ),
+                    Icon(Icons.eco_rounded, size: 14, color: AppColors.primary),
                     const SizedBox(width: 6),
                     const Text(
                       'RESIK - Bank Sampah Digital',
